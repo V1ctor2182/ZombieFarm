@@ -79,6 +79,9 @@ export function stopAutoSave(): void {
     autoSaveTimer = null;
   }
   enabled = false;
+  // Reset state for clean teardown (useful in tests)
+  getStateFunction = null;
+  lastSaveTime = null;
 }
 
 /**
@@ -116,8 +119,12 @@ export function setAutoSaveInterval(intervalMs: number): void {
 
   // Restart timer with new interval if enabled
   if (enabled) {
-    stopAutoSave();
-    enabled = true;
+    // Stop timer but preserve state
+    if (autoSaveTimer) {
+      clearInterval(autoSaveTimer);
+      autoSaveTimer = null;
+    }
+    // Restart with new interval
     startAutoSaveTimer();
   }
 }
@@ -181,6 +188,7 @@ function performSave(): void {
         ? error
         : new SaveLoadError(
             error instanceof Error ? error.message : 'Unknown error',
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-explicit-any
             'SERIALIZATION_ERROR' as any
           );
     currentConfig.onError(saveError);

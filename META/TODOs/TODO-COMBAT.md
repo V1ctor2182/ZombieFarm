@@ -57,6 +57,7 @@ This document tracks all tasks for implementing the Combat module following DOMA
 - [x] Set up fake timers for battle simulation (mockTimers from TEST module)
 
 **Test Coverage:**
+
 - 177 comprehensive combat helper tests passing
 - testHelpers.ts: 103 tests (createMockZombie, createMockEnemy, createMockBattle, etc.)
 - combatTestUtils.ts: 38 tests (simulateCombatRound, applyDamage, checkVictoryConditions, etc.)
@@ -64,6 +65,7 @@ This document tracks all tasks for implementing the Combat module following DOMA
 - statusEffectTestUtils.ts: 15 tests (applyStatusEffect, verifyStatusEffect, etc.)
 
 **Deliverables:**
+
 - Complete combat testing toolkit
 - Integration with TEST module utilities
 - Ready for Phase 2.1 (Battle Initialization)
@@ -83,12 +85,14 @@ This document tracks all tasks for implementing the Combat module following DOMA
   - [x] Test: Battle phase transitions
 
 **Test Results:**
+
 - 57 tests passing (unit + integration)
 - Battle state machine working correctly
 - Squad and enemy composition validated
 - Positioning system operational
 
 **Deliverables:**
+
 - battleInitialization.ts implementation
 - Full battle setup functionality
 - Integration with game state
@@ -107,12 +111,14 @@ This document tracks all tasks for implementing the Combat module following DOMA
 - [x] Create targeting.integration.test.ts (17 integration tests)
 
 **Test Results:**
+
 - 54 targeting tests passing (37 unit + 17 integration)
 - Full targeting system operational
 - All AI priority behaviors implemented
 - LOS and range calculations working correctly
 
 **Deliverables:**
+
 - Complete targeting system with all algorithms
 - AI target prioritization (CLOSEST, WEAKEST, HIGHEST_THREAT, LOWEST_ARMOR, SUPPORT, RANGED)
 - Line of sight obstacle checking
@@ -131,6 +137,7 @@ This document tracks all tasks for implementing the Combat module following DOMA
   - [x] Test: Command Center level affects squad size
 
 **Test Results:**
+
 - 45 deployment tests passing
 - Full coverage of squad selection logic
 - All edge cases and validation tested
@@ -151,6 +158,7 @@ This document tracks all tasks for implementing the Combat module following DOMA
   - [ ] Display zombie stats preview
 
 **Deliverables:**
+
 - deployment.ts service (397 lines)
 - 45 comprehensive tests passing
 - Squad size calculation based on Command Center level (3-10 zombies)
@@ -171,12 +179,23 @@ This document tracks all tasks for implementing the Combat module following DOMA
 - [x] Create fortification types
 - [x] Implement wave spawning system
 
+**Bug Fix (2025-11-14):**
+
+- [x] Fixed EnemyType import in enemyComposition.ts (type-only to value import)
+- [x] Changed from `import type { EnemyType }` to `import { EnemyType }`
+- [x] Fixed ReferenceError: EnemyType is not defined in switch statements
+- [x] Verified all 37 enemyComposition tests pass
+- [x] Verified all 43 waveSpawning tests pass
+- [x] Total: 80 previously failing tests now passing
+
 **Test Results:**
+
 - 117 new tests passing (37 enemy composition + 38 fortifications + 42 wave spawning)
 - Total combat tests: 450 passing
 - Full coverage of enemy composition, fortifications, and wave spawning
 
 **Deliverables:**
+
 - enemyComposition.ts service (604 lines)
   - Base stats database for all 13 enemy types
   - Difficulty scaling system (15% per difficulty level)
@@ -507,6 +526,7 @@ This document tracks all tasks for implementing the Combat module following DOMA
 **Damage Type Mechanics (60 tests)**
 
 **Physical Damage (10 tests)**
+
 - [ ] Test: Physical damage reduced by armor/defense
   - Setup: Unit with Attack 50, target with Defense 20
   - Action: Deal Physical damage
@@ -520,6 +540,7 @@ This document tracks all tasks for implementing the Combat module following DOMA
   - Expect: Normal armor calculation applies
 
 **Toxic Damage (10 tests)**
+
 - [ ] Test: Toxic damage bypasses armor completely
   - Setup: Spitter (Attack 30, Toxic) vs Knight (Defense 25)
   - Action: Spitter attacks
@@ -541,6 +562,7 @@ This document tracks all tasks for implementing the Combat module following DOMA
   - Edge case: Poison continues until duration expires
 
 **Fire Damage (15 tests)**
+
 - [ ] Test: Fire damage creates AoE explosion (3-tile radius)
   - Setup: Mage casts Fireball at target, 2 enemies within 3 tiles
   - Action: Fireball hits
@@ -571,6 +593,7 @@ This document tracks all tasks for implementing the Combat module following DOMA
   - Edge case: Fire zones last for duration (10 seconds)
 
 **Dark/Psychic Damage (10 tests)**
+
 - [ ] Test: Dark damage ignores armor completely
   - Setup: Lich (Attack 40, Dark) vs Paladin (Defense 30)
   - Action: Lich attacks
@@ -585,6 +608,7 @@ This document tracks all tasks for implementing the Combat module following DOMA
   - Edge case: Feared units cannot attack while fleeing
 
 **Explosive Damage (10 tests)**
+
 - [ ] Test: Explosive damage hits all units in radius
   - Setup: Grenadier throws explosive, 5 units within 4-tile radius
   - Action: Explosion occurs
@@ -599,6 +623,7 @@ This document tracks all tasks for implementing the Combat module following DOMA
   - Edge case: Explosive is Physical-type AoE
 
 **Holy Damage (15 tests)**
+
 - [ ] Test: Holy damage deals double damage to undead
   - Setup: Paladin (Attack 30, Holy) vs Zombie (undead)
   - Action: Paladin attacks
@@ -639,6 +664,7 @@ This document tracks all tasks for implementing the Combat module following DOMA
 **Status Effect System (100 tests)**
 
 **Framework & Stacking (20 tests)**
+
 - [ ] Test: Status effects can be applied to units
   - Setup: Zombie with no status effects
   - Action: Apply Poisoned status
@@ -675,6 +701,7 @@ This document tracks all tasks for implementing the Combat module following DOMA
   - Edge case: Status removal triggers cleanup event
 
 **Poisoned Effect (15 tests)**
+
 - [ ] Test: Poisoned deals continuous DoT (2% HP/sec)
   - Setup: Enemy with 200 HP, Poisoned
   - Action: Tick poison for 1 second
@@ -697,6 +724,7 @@ This document tracks all tasks for implementing the Combat module following DOMA
   - Edge case: Visual effect persists for entire duration
 
 **Burning Effect (15 tests)**
+
 - [ ] Test: Burning deals high DoT (5% HP/sec)
   - Setup: Enemy with 200 HP, Burning
   - Action: Tick burning for 1 second
@@ -728,6 +756,7 @@ This document tracks all tasks for implementing the Combat module following DOMA
   - Edge case: Fire animation loops continuously
 
 **Stunned Effect (10 tests)**
+
 - [ ] Test: Stunned prevents all actions (movement and attacks)
   - Setup: Zombie stunned for 2 seconds
   - Action: Attempt to move or attack
@@ -750,6 +779,7 @@ This document tracks all tasks for implementing the Combat module following DOMA
   - Edge case: Stars disappear when stun expires
 
 **Fear Effect (10 tests)**
+
 - [ ] Test: Feared units flee away from attacker
   - Setup: Soldier feared by Lich (at x=500, y=400)
   - Action: Update movement
@@ -772,6 +802,7 @@ This document tracks all tasks for implementing the Combat module following DOMA
   - Edge case: Cooldowns continue counting during fear
 
 **Bleeding Effect (10 tests)**
+
 - [ ] Test: Bleeding deals minor DoT (1% HP/sec)
   - Setup: Unit with 200 HP, Bleeding
   - Action: Tick bleeding for 1 second
@@ -793,6 +824,7 @@ This document tracks all tasks for implementing the Combat module following DOMA
   - Edge case: Blood drips faster when bleeding is fresh
 
 **Rooted Effect (10 tests)**
+
 - [ ] Test: Rooted prevents movement but allows attacks
   - Setup: Zombie rooted for 4 seconds
   - Action: Attempt to move
@@ -808,6 +840,7 @@ This document tracks all tasks for implementing the Combat module following DOMA
   - Expect: Rooted icon in status effect bar
 
 **Slowed Effect (10 tests)**
+
 - [ ] Test: Slowed reduces movement speed by 50%
   - Setup: Runner (Speed 6) slowed
   - Action: Update movement
@@ -856,6 +889,7 @@ This document tracks all tasks for implementing the Combat module following DOMA
 **Special Ability System (70 tests)**
 
 **Ability Framework (15 tests)**
+
 - [ ] Test: Abilities have cooldowns
   - Setup: Brute uses Smash ability (10-second cooldown)
   - Action: Use Smash, attempt to use again immediately
@@ -893,6 +927,7 @@ This document tracks all tasks for implementing the Combat module following DOMA
   - Edge case: Ability interrupted if caster dies mid-cast
 
 **Zombie Abilities (20 tests)**
+
 - [ ] Test: Brute Smash ability - AoE melee attack
   - Setup: Brute in melee range of 3 enemies (in 3x3 area)
   - Action: Brute uses Smash
@@ -926,6 +961,7 @@ This document tracks all tasks for implementing the Combat module following DOMA
   - Edge case: Acid Spit cooldown = 6 seconds
 
 **Enemy Abilities (20 tests)**
+
 - [ ] Test: Paladin Divine Shield ability - heal + buff
   - Setup: Paladin at 40/200 HP (20% HP, below 30% threshold)
   - Action: Divine Shield triggers automatically
@@ -963,6 +999,7 @@ This document tracks all tasks for implementing the Combat module following DOMA
   - Edge case: Stun can interrupt zombie abilities
 
 **Ability Interactions (15 tests)**
+
 - [ ] Test: Abilities respect cooldown during battle
   - Setup: Brute with Smash on cooldown (5s remaining)
   - Action: Wait 3 seconds, attempt to use Smash
@@ -2147,6 +2184,7 @@ This phase focuses on identifying, adapting, and integrating reusable components
 **Blockers:** None - All blockers resolved ✅
 
 **Dependencies:**
+
 - Core Phase 1-2 ✅ COMPLETE (infrastructure ready)
 - Core Phase 3.1 ✅ COMPLETE (all type definitions available)
 - Core Phase 3.2 ✅ COMPLETE (game configuration available)
@@ -2154,6 +2192,7 @@ This phase focuses on identifying, adapting, and integrating reusable components
 - Farm Phase 1.3 ✅ COMPLETE (zombie type contracts available)
 
 **Notes:**
+
 - Core Phase 1-2 complete: project structure and dependencies ready ✅
 - Testing infrastructure complete (test-qa-guardian) ✅
 - Phaser 3 integrated and ready for combat rendering ✅
@@ -2177,6 +2216,7 @@ This phase focuses on identifying, adapting, and integrating reusable components
   - Includes: Phaser scene setup, unit sprites, damage effects, status effects, fortifications, projectiles, HUD, all UI screens, component reuse strategy
 
 **Recent Updates (2025-11-13):**
+
 - Phase 2.1 (Battle Initialization) COMPLETE ✅
   - 57 comprehensive tests passing
   - battleInitialization.ts implementation complete
@@ -2212,6 +2252,7 @@ This phase focuses on identifying, adapting, and integrating reusable components
   - COMBAT: 450 tests (helpers + battle init + targeting + deployment + enemy composition + fortifications + waves) ✅
 
 **Previous Updates (2025-11-12):**
+
 - Core Phase 3.1 (Global Type Definitions) COMPLETE ✅
   - All combat types defined in src/types/combat.ts (442 lines)
   - Unit, BattleState, BattleResult, Ability interfaces complete

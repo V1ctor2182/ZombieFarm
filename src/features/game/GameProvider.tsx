@@ -12,10 +12,9 @@
  */
 
 import React, { createContext, useContext, ReactNode } from 'react';
-import { useActor, useSelector } from '@xstate/react';
+import { useSelector } from '@xstate/react';
 import { createActor, type ActorRefFrom, type SnapshotFrom } from 'xstate';
 import { gameMachine, type GameMachineEvent } from './gameMachine';
-import type { GameState } from '../../types/global';
 
 // ============================================================================
 // TYPES
@@ -112,8 +111,8 @@ function useGameContext(): GameContextValue {
  */
 export function useGameState(): GameSnapshot {
   const { actor } = useGameContext();
-  const [state] = useActor(actor);
-  return state;
+  // In XState v5 + @xstate/react v6, use useSelector to subscribe to the entire snapshot
+  return useSelector(actor, (snapshot) => snapshot);
 }
 
 /**
@@ -144,6 +143,7 @@ export function useGameDispatch() {
 
   return React.useCallback(
     (event: GameMachineEvent) => {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
       actor.send(event);
     },
     [actor]
