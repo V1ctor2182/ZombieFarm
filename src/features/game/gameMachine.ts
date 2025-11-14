@@ -186,10 +186,9 @@ export const gameMachine = setup({
      * Update player XP
      */
     updatePlayerXp: assign(({ context, event }) => {
-      // Note: This assumes the event type is correct since it's only called for player.xpGained
-      // Cast to get the payload (TypeScript limitation in XState v5)
-      const xpEvent = event as Extract<GameEvent, { type: 'player.xpGained' }>;
-      const newXp = context.player.xp + xpEvent.payload.amount;
+      if (event.type !== 'player.xpGained') return {};
+
+      const newXp = context.player.xp + event.payload.amount;
       const xpForNextLevel = context.player.xpToNextLevel;
 
       // Check if level up threshold reached

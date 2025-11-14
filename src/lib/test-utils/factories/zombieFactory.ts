@@ -84,8 +84,8 @@ export function createTestZombie(overrides?: Partial<Zombie>): Zombie {
       overrides?.position === null
         ? null
         : overrides?.position
-        ? { ...defaultZombie.position, ...overrides.position }
-        : defaultZombie.position,
+          ? { ...defaultZombie.position, ...overrides.position }
+          : defaultZombie.position,
     equipment: overrides?.equipment
       ? { ...defaultZombie.equipment, ...overrides.equipment }
       : defaultZombie.equipment,

@@ -368,10 +368,7 @@ describe('zombieManagement integration', () => {
       expect(zombie.aiState).toBe('following');
 
       // Act 4: Send zombie to Crypt
-      const storeResult = sendToCrypt(
-        { ...farmState, activeZombies: [zombie] },
-        zombie.id
-      );
+      const storeResult = sendToCrypt({ ...farmState, activeZombies: [zombie] }, zombie.id);
       expect(storeResult.success).toBe(true);
       if (!storeResult.success) return;
 

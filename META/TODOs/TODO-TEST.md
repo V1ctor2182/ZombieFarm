@@ -802,6 +802,1168 @@ You are responsible for:
 
 ---
 
+## Phase 10: Gameplay Integration Tests (NEW)
+
+This phase tests complete gameplay loops, cross-module integration, edge cases, performance, and game balance. These tests ensure that all systems work together seamlessly to deliver a polished player experience.
+
+### 10.1 Complete Game Loops (30 tests)
+
+**Tutorial Flow Tests (6 tests):**
+
+- [ ] Test: Full tutorial completes successfully
+  - Setup: New game, tutorial enabled
+  - Actions: Plant → Water → Wait 2 hours → Harvest → Feed → Select location → Deploy → Auto-battle → Win → Collect rewards
+  - Expect: All 10 tutorial steps complete without errors
+  - Expect: Player has 1 zombie with XP gained
+  - Edge case: Tutorial can be skipped at any step
+
+- [ ] Test: Tutorial teaches resource management
+  - Setup: Tutorial step 2 (planting)
+  - Action: Attempt to plant without seed
+  - Expect: Error message: "Need Shambler seed"
+  - Expect: Tutorial guidance: "Gather resources first"
+  - Edge case: Tutorial hints adjust based on player actions
+
+- [ ] Test: Tutorial teaches zombie care
+  - Setup: Tutorial step 5 (feeding)
+  - Action: Feed zombie with Rotten Meat
+  - Expect: Zombie happiness increases
+  - Expect: Tutorial explains decay prevention
+  - Edge case: Skipping feeding shows warning
+
+- [ ] Test: Tutorial teaches combat basics
+  - Setup: Tutorial battle (step 8)
+  - Actions: Auto-battle completes
+  - Expect: Combat HUD explained
+  - Expect: Damage types demonstrated
+  - Edge case: Losing tutorial battle shows retry option
+
+- [ ] Test: Tutorial completion unlocks features
+  - Setup: Complete all tutorial steps
+  - Action: Finish tutorial
+  - Expect: World map unlocked
+  - Expect: All buildings available
+  - Expect: Achievement: "Necromancer Apprentice"
+  - Edge case: Tutorial progress persists across sessions
+
+- [ ] Test: Tutorial state saves correctly
+  - Setup: Mid-tutorial (step 4 of 10)
+  - Action: Save and reload
+  - Expect: Tutorial resumes at step 4
+  - Expect: Tutorial progress preserved
+  - Edge case: Tutorial can restart from beginning
+
+**Daily Gameplay Loop Tests (8 tests):**
+
+- [ ] Test: Morning farm routine
+  - Setup: Day start (6 AM game time)
+  - Actions: Check farm → Harvest 2 plots → Feed 3 zombies
+  - Expect: All actions smooth, no errors
+  - Expect: Resources updated correctly
+  - Edge case: Morning routine with 50 zombies remains performant
+
+- [ ] Test: Resource gathering session
+  - Setup: Farm with 5 resource nodes
+  - Actions: Gather from all nodes (200 total resources)
+  - Expect: Inventory fills correctly
+  - Expect: Nodes cooldown after gathering
+  - Edge case: Inventory full = overflow warning
+
+- [ ] Test: Building construction session
+  - Setup: Enough resources for Mausoleum
+  - Actions: Select building → Place → Confirm → Wait 1 hour → Complete
+  - Expect: Resources deducted
+  - Expect: Building appears after timer
+  - Edge case: Canceling construction refunds resources
+
+- [ ] Test: Combat session (single battle)
+  - Setup: 5 zombies ready, location selected
+  - Actions: Deploy squad → Enter battle → Win → Collect rewards
+  - Expect: Smooth transition to battle
+  - Expect: Survivors return with current HP
+  - Edge case: Defeat doesn't corrupt game state
+
+- [ ] Test: Evening maintenance routine
+  - Setup: End of day (8 PM game time)
+  - Actions: Feed hungry zombies → Store excess in Crypt → Save game
+  - Expect: All zombies fed or stored
+  - Expect: Save successful
+  - Edge case: Forgetting to feed triggers decay warnings
+
+- [ ] Test: Full 24-hour game cycle
+  - Setup: Start of Day 1
+  - Actions: Complete morning, midday, and evening routines
+  - Expect: Day cycles to Day 2 at midnight
+  - Expect: Daily decay applied
+  - Edge case: Day transition smooth, no interruption
+
+- [ ] Test: Multi-day progression
+  - Setup: Day 1, new player
+  - Actions: Play for 7 game days (3.5 hours real-time)
+  - Expect: Progress saved each day
+  - Expect: Zombies level up over time
+  - Expect: Economy balanced (can progress steadily)
+  - Edge case: No resource starvation or bottlenecks
+
+- [ ] Test: Weekend play session
+  - Setup: Play 2 hours straight
+  - Actions: Mix of farming, combat, building
+  - Expect: No crashes or slowdowns
+  - Expect: Memory usage stable
+  - Edge case: Long session doesn't degrade performance
+
+**Offline Progress Tests (6 tests):**
+
+- [ ] Test: Short offline period (4 hours)
+  - Setup: Save game, 4 hours offline
+  - Action: Load game
+  - Expect: 8 game days progressed (48x ratio)
+  - Expect: Zombies grown, decay applied
+  - Edge case: Offline progress modal shows summary
+
+- [ ] Test: Medium offline period (24 hours)
+  - Setup: Save game, 24 hours offline
+  - Action: Load game
+  - Expect: 48 game days progressed (capped at 7 days)
+  - Expect: Multiple zombies grown and decayed
+  - Expect: Production buildings generated resources
+  - Edge case: Offline cap prevents abuse
+
+- [ ] Test: Long offline period (1 week)
+  - Setup: Save game, 1 week offline
+  - Action: Load game
+  - Expect: 7 days offline progress (cap)
+  - Expect: Farm in reasonable state
+  - Expect: No extreme decay (minimum stats enforced)
+  - Edge case: Welcome back modal with summary
+
+- [ ] Test: Offline zombie growth
+  - Setup: 5 plots planted, go offline 8 hours
+  - Action: Return to game
+  - Expect: All 5 zombies finished growing
+  - Expect: Ready to harvest
+  - Edge case: Growth timers processed correctly
+
+- [ ] Test: Offline zombie decay
+  - Setup: 10 zombies unfed, go offline 48 hours
+  - Action: Return to game
+  - Expect: All zombies decayed (stats reduced)
+  - Expect: Happiness decreased
+  - Expect: No deaths (decay has minimum)
+  - Edge case: Decay warnings shown on return
+
+- [ ] Test: Offline production buildings
+  - Setup: Blood Well + Composter running, go offline 12 hours
+  - Action: Return to game
+  - Expect: Blood Well generated 30 Blood Water (max cap)
+  - Expect: Composter finished 2 batches
+  - Edge case: Production caps prevent overflow
+
+**Achievement & Milestone Tests (10 tests):**
+
+- [ ] Test: First harvest achievement
+  - Setup: First zombie harvest
+  - Action: Complete harvest
+  - Expect: Achievement unlocked: "First Harvest"
+  - Expect: Notification displayed
+  - Edge case: Achievement persists after save/load
+
+- [ ] Test: Combat victory milestones
+  - Setup: Win 1, 10, 50, 100 battles
+  - Actions: Complete battles
+  - Expect: Achievements unlock at thresholds
+  - Expect: Titles unlocked: "Raider" → "Warlord" → "Conqueror"
+  - Edge case: Battle count persists across sessions
+
+- [ ] Test: Farm expansion milestones
+  - Setup: Reach 10, 25, 50, 100 zombies
+  - Actions: Grow zombie population
+  - Expect: Achievements unlock at milestones
+  - Expect: Titles unlocked: "Farmer" → "Ranch Owner" → "Necropolis Master"
+  - Edge case: Capacity milestones tracked correctly
+
+- [ ] Test: Resource gathering achievements
+  - Setup: Gather 1000, 10000, 100000 total resources
+  - Actions: Gather resources over time
+  - Expect: Achievements unlock at thresholds
+  - Expect: Titles unlocked: "Scavenger" → "Hoarder" → "Resource Baron"
+  - Edge case: Resource total tracked across all types
+
+- [ ] Test: Zombie quality achievements
+  - Setup: Harvest Uncommon, Rare, Epic, Legendary zombies
+  - Actions: Harvest high-quality zombies
+  - Expect: Achievements unlock for each tier
+  - Expect: Rare zombie spawn rates validated
+  - Edge case: Quality RNG validated (no exploits)
+
+- [ ] Test: Building construction achievements
+  - Setup: Build 1, 10, 25 structures
+  - Actions: Construct buildings
+  - Expect: Achievements unlock at milestones
+  - Expect: Titles unlocked: "Builder" → "Architect" → "City Planner"
+  - Edge case: Building count persists correctly
+
+- [ ] Test: Location conquest achievements
+  - Setup: Conquer 1, 5, 10, 20 locations
+  - Actions: Win raids and conquer locations
+  - Expect: Achievements unlock at milestones
+  - Expect: World map progress tracked
+  - Edge case: Conquest state persists
+
+- [ ] Test: Leveling achievements
+  - Setup: Reach player level 10, 25, 50, 100
+  - Actions: Gain XP over time
+  - Expect: Achievements unlock at level milestones
+  - Expect: Level cap = 100
+  - Edge case: XP overflow handled gracefully
+
+- [ ] Test: Special event achievements
+  - Setup: Participate in seasonal event
+  - Actions: Complete event objectives
+  - Expect: Event-specific achievements unlock
+  - Expect: Limited-time rewards granted
+  - Edge case: Event state cleared after event ends
+
+- [ ] Test: Secret achievements
+  - Setup: Discover hidden easter eggs
+  - Actions: Trigger secret conditions
+  - Expect: Hidden achievements unlock
+  - Expect: Secret rewards granted
+  - Edge case: Secrets don't break core gameplay
+
+### 10.2 Cross-Module Integration Tests (40 tests)
+
+**Farm-Combat Integration (12 tests):**
+
+- [ ] Test: Farm zombies transfer to combat correctly
+  - Setup: Farm with 5 zombies (varied stats)
+  - Action: Deploy all 5 to combat
+  - Expect: All 5 zombies in combat with correct stats
+  - Expect: Stats match farm data exactly
+  - Edge case: Stat modifiers applied (equipment, buffs)
+
+- [ ] Test: Combat survivors return to farm
+  - Setup: Battle with 5 zombies, 3 survive
+  - Action: Win battle
+  - Expect: 3 survivors return to farm
+  - Expect: HP values carried over
+  - Expect: XP gains applied
+  - Edge case: Dead zombies removed permanently
+
+- [ ] Test: Combat death triggers farm updates
+  - Setup: Battle where all zombies die
+  - Action: Lose battle
+  - Expect: All zombies removed from farm
+  - Expect: Farm count decreases
+  - Expect: Morale penalty applied
+  - Edge case: Permadeath = permanent loss
+
+- [ ] Test: Combat rewards added to inventory
+  - Setup: Battle victory (rewards: 100 Dark Coins, 50 Bones)
+  - Action: Complete battle
+  - Expect: Inventory updated immediately
+  - Expect: Rewards notification shown
+  - Edge case: Inventory full = overflow handled
+
+- [ ] Test: Combat XP distributed to survivors
+  - Setup: Battle with 4 zombies, all survive (100 XP reward)
+  - Action: Win battle
+  - Expect: Each zombie gains 25 XP
+  - Expect: Level-ups processed
+  - Edge case: Dead zombies don't receive XP
+
+- [ ] Test: Combat morale affects farm
+  - Setup: Farm morale = 100%
+  - Actions: Win battle → Morale +5%; Lose battle → Morale -20%
+  - Expect: Morale updates correctly
+  - Expect: Morale affects zombie stats
+  - Edge case: Morale capped at 0-100%
+
+- [ ] Test: Farm capacity limits combat deployment
+  - Setup: Farm with 3 zombies
+  - Action: Attempt to deploy 5 zombies
+  - Expect: Error: "Only 3 zombies available"
+  - Edge case: Can't deploy more than farm has
+
+- [ ] Test: Combat can't use Crypt zombies
+  - Setup: 5 zombies in Crypt
+  - Action: Attempt to deploy Crypt zombie
+  - Expect: Error: "Zombies in Crypt unavailable"
+  - Edge case: Only active farm zombies selectable
+
+- [ ] Test: Combat validates zombie states
+  - Setup: Zombie currently being fed
+  - Action: Attempt to deploy
+  - Expect: Error: "Zombie busy"
+  - Edge case: Wait for action to complete
+
+- [ ] Test: Combat retreat returns survivors
+  - Setup: Battle with 5 zombies, 2 alive when retreat
+  - Action: Retreat (10-second countdown)
+  - Expect: 2 survivors return to farm
+  - Expect: 3 dead zombies lost permanently
+  - Edge case: Deaths during countdown also lost
+
+- [ ] Test: Farm HP regeneration after combat
+  - Setup: Zombie returns with 50/100 HP
+  - Actions: Wait in farm, HP regenerates
+  - Expect: HP increases over time (1% per 10 minutes)
+  - Expect: Full HP after ~16 hours real-time
+  - Edge case: Regeneration pauses during combat
+
+- [ ] Test: Combat affects farm mood
+  - Setup: Win 5 battles in a row
+  - Action: Check farm atmosphere
+  - Expect: Zombie happiness increases (+2% per victory)
+  - Expect: Visual effects (cheering, positive animations)
+  - Edge case: Losing streaks decrease mood
+
+**Farm-Inventory Integration (8 tests):**
+
+- [ ] Test: Planting consumes seeds atomically
+  - Setup: 5 Shambler seeds
+  - Actions: Plant 3 plots
+  - Expect: 2 seeds remaining
+  - Expect: All-or-nothing transaction
+  - Edge case: Insufficient seeds aborts planting
+
+- [ ] Test: Watering consumes resources
+  - Setup: 10 Blood Water
+  - Actions: Water 5 plots
+  - Expect: 5 Blood Water remaining
+  - Edge case: No Blood Water = can't water
+
+- [ ] Test: Feeding consumes food
+  - Setup: 10 Rotten Meat
+  - Actions: Feed 7 zombies
+  - Expect: 3 Rotten Meat remaining
+  - Edge case: No food = can't feed
+
+- [ ] Test: Building consumes resources atomically
+  - Setup: Exact resources for Mausoleum
+  - Action: Build Mausoleum
+  - Expect: All resources deducted at once
+  - Edge case: Insufficient resources aborts build
+
+- [ ] Test: Gathering adds resources with capacity check
+  - Setup: Inventory at 990/999 capacity
+  - Action: Gather 20 Rotten Wood
+  - Expect: Only 9 added, 11 lost
+  - Expect: Warning: "Inventory full"
+  - Edge case: Full inventory rejects gathering
+
+- [ ] Test: Selling zombies adds Dark Coins
+  - Setup: Sell zombie (value = 50 Dark Coins)
+  - Action: Confirm sale
+  - Expect: Inventory += 50 Dark Coins
+  - Expect: Zombie removed from farm
+  - Edge case: Sale is irreversible
+
+- [ ] Test: Production buildings add to inventory
+  - Setup: Blood Well (generates 1 Blood Water per 10 min)
+  - Action: Advance time 30 minutes
+  - Expect: +3 Blood Water in inventory
+  - Edge case: Production cap = 10 (no overflow)
+
+- [ ] Test: Inventory capacity enforced everywhere
+  - Setup: Inventory at 999/999 capacity
+  - Actions: Attempt gathering, production, rewards
+  - Expect: All operations respect capacity
+  - Expect: Overflow warnings shown
+  - Edge case: Critical resources not lost
+
+**Inventory-Combat Integration (5 tests):**
+
+- [ ] Test: Combat rewards respect inventory capacity
+  - Setup: Inventory at 995/999 capacity
+  - Action: Win battle (rewards: 10 items)
+  - Expect: 4 items added, 6 lost
+  - Expect: Notification: "Inventory full (6 items lost)"
+  - Edge case: User warned before battle
+
+- [ ] Test: Combat consumables used during battle
+  - Setup: Deploy zombies with healing potions
+  - Action: Use potion during battle
+  - Expect: Inventory count decreases
+  - Expect: Zombie HP restored
+  - Edge case: No potions = can't heal
+
+- [ ] Test: Combat loot added immediately after battle
+  - Setup: Battle victory
+  - Action: Collect loot
+  - Expect: Inventory updated instantly
+  - Expect: No delay or corruption
+  - Edge case: Multiple loot sources merge correctly
+
+- [ ] Test: Rare loot guaranteed space
+  - Setup: Inventory at 998/999 capacity
+  - Action: Win battle (rare loot: Epic Seed)
+  - Expect: Epic Seed added (pushes capacity to 999)
+  - Expect: Common loot rejected
+  - Edge case: Rare items prioritized
+
+- [ ] Test: Currency rewards ignore capacity
+  - Setup: Inventory full
+  - Action: Win battle (rewards: 100 Dark Coins)
+  - Expect: Dark Coins added regardless of capacity
+  - Edge case: Currencies have separate limits
+
+**Core-Time Integration (8 tests):**
+
+- [ ] Test: Time affects farm growth timers
+  - Setup: Plot planted (2-hour growth)
+  - Action: Advance time by 2 hours
+  - Expect: Plot ready to harvest
+  - Edge case: Offline time processed correctly
+
+- [ ] Test: Time affects farm decay timers
+  - Setup: Zombie unfed for 24 hours
+  - Action: Advance time by 24 hours
+  - Expect: Zombie decayed (stats reduced)
+  - Edge case: Decay has minimum (doesn't reach 0)
+
+- [ ] Test: Time affects building construction
+  - Setup: Building (1-hour construction)
+  - Action: Advance time by 1 hour
+  - Expect: Building complete
+  - Edge case: Multiple buildings complete simultaneously
+
+- [ ] Test: Time affects production buildings
+  - Setup: Blood Well (generates 1 per 10 min)
+  - Action: Advance time by 30 minutes
+  - Expect: 3 Blood Water generated
+  - Edge case: Production caps enforced
+
+- [ ] Test: Day/night cycle affects stats
+  - Setup: Zombies in combat at night
+  - Action: Check zombie stats
+  - Expect: +15% stats at night
+  - Edge case: Day/night modifiers apply globally
+
+- [ ] Test: Time pauses during combat
+  - Setup: Enter combat
+  - Action: Complete 10-minute battle
+  - Expect: Farm timers paused
+  - Expect: No growth/decay during battle
+  - Edge case: Time resumes after battle
+
+- [ ] Test: Time synchronizes across modules
+  - Setup: Farm timer, combat duration, world cooldown
+  - Action: Advance time by 1 hour
+  - Expect: All timers advance by 1 hour
+  - Edge case: Pausing game pauses all timers
+
+- [ ] Test: Time speed changes (debug)
+  - Setup: Debug mode, time speed = 2x
+  - Action: Advance 1 real-time hour
+  - Expect: 2 game hours pass
+  - Edge case: Time speed only in debug mode
+
+**UI-State Synchronization (7 tests):**
+
+- [ ] Test: Farm state changes update UI immediately
+  - Setup: Farm with 5 zombies
+  - Action: Harvest zombie
+  - Expect: Farm count updates instantly in HUD
+  - Expect: Zombie appears in roster
+  - Edge case: UI updates smooth, no flicker
+
+- [ ] Test: Inventory changes update HUD counters
+  - Setup: Inventory with 100 Dark Coins
+  - Action: Spend 50 Dark Coins
+  - Expect: HUD shows 50 Dark Coins immediately
+  - Edge case: Multiple rapid updates batched
+
+- [ ] Test: Combat HP bars sync with game state
+  - Setup: Battle with zombies taking damage
+  - Action: Zombie loses 20 HP
+  - Expect: HP bar updates instantly
+  - Expect: HP number updates
+  - Edge case: Smooth animations, no jumps
+
+- [ ] Test: Time display updates every second
+  - Setup: Game running
+  - Action: Observe time display
+  - Expect: Time increments smoothly
+  - Expect: Day/night indicator updates
+  - Edge case: Time display never freezes
+
+- [ ] Test: Notifications appear for major events
+  - Setup: Complete various actions
+  - Actions: Harvest, feed, build, win battle
+  - Expect: Notification for each action
+  - Expect: Max 5 visible at once
+  - Edge case: Old notifications dismissed
+
+- [ ] Test: Modal state prevents game input
+  - Setup: Open modal (settings, plant, etc.)
+  - Action: Attempt to click farm
+  - Expect: Modal blocks clicks
+  - Expect: Game input disabled
+  - Edge case: ESC closes modal
+
+- [ ] Test: UI responds to rapid state changes
+  - Setup: Automate 100 actions per second
+  - Action: Stress test state updates
+  - Expect: UI remains responsive
+  - Expect: No UI corruption
+  - Edge case: Updates batched efficiently
+
+### 10.3 Edge Cases & Exploits (40 tests)
+
+**Boundary Condition Tests (10 tests):**
+
+- [ ] Test: Zero resource operations
+  - Setup: Inventory with 0 resources
+  - Actions: Attempt to plant, water, feed, build
+  - Expect: All operations rejected gracefully
+  - Expect: Clear error messages
+  - Edge case: Zero never causes crashes
+
+- [ ] Test: Maximum capacity operations
+  - Setup: Farm at 100/100 zombies (max capacity)
+  - Action: Attempt to harvest 101st zombie
+  - Expect: Overflow zombie sent to Crypt automatically
+  - Expect: Notification: "Farm full"
+  - Edge case: Max capacity enforced
+
+- [ ] Test: Minimum stat floor
+  - Setup: Zombie decayed for 100 days
+  - Action: Check zombie stats
+  - Expect: Stats never below minimum (10% of base)
+  - Edge case: Decay floor prevents useless zombies
+
+- [ ] Test: Maximum stat ceiling
+  - Setup: Zombie with all buffs/equipment
+  - Action: Check total stats
+  - Expect: Stats capped at reasonable maximum
+  - Edge case: Stat ceiling prevents exploits
+
+- [ ] Test: Empty farm operations
+  - Setup: Farm with 0 zombies
+  - Actions: Attempt combat, feeding, management
+  - Expect: Operations disabled or rejected
+  - Expect: Guidance: "Grow zombies first"
+  - Edge case: Empty farm handled gracefully
+
+- [ ] Test: Full inventory overflow
+  - Setup: Inventory at 999/999 capacity
+  - Actions: Gather, produce, win rewards
+  - Expect: All overflow items lost
+  - Expect: Warning shown
+  - Edge case: Critical items (rare loot) prioritized
+
+- [ ] Test: Negative number prevention
+  - Setup: Attempt negative inputs
+  - Actions: Try -1 seeds, -10 resources
+  - Expect: All negative inputs rejected
+  - Expect: Validation errors
+  - Edge case: Negatives never corrupt state
+
+- [ ] Test: Division by zero prevention
+  - Setup: Damage calculation with 0 defense
+  - Action: Calculate damage
+  - Expect: No crash, damage = attack value
+  - Edge case: Zero divisors handled
+
+- [ ] Test: Extreme time values
+  - Setup: Advance time by 10 years
+  - Action: Process offline time
+  - Expect: Capped at 7 days
+  - Expect: No overflow errors
+  - Edge case: Extreme values handled
+
+- [ ] Test: Unicode and special characters
+  - Setup: Enter unicode names/text
+  - Actions: Name zombie "测试🧟", save, load
+  - Expect: Unicode preserved correctly
+  - Expect: No corruption
+  - Edge case: Special chars handled
+
+**Exploit Prevention Tests (10 tests):**
+
+- [ ] Test: Duplication exploit prevention
+  - Setup: Attempt to duplicate resources/zombies
+  - Actions: Rapid clicks, double submissions
+  - Expect: Transactions atomic (no duplication)
+  - Expect: Rate limiting prevents spam
+  - Edge case: All duplication vectors blocked
+
+- [ ] Test: Negative resource exploit prevention
+  - Setup: Attempt to manipulate inventory to negatives
+  - Actions: Remove more than available, underflow attacks
+  - Expect: All operations validated
+  - Expect: Negatives impossible
+  - Edge case: Underflow attacks fail
+
+- [ ] Test: Infinite XP exploit prevention
+  - Setup: Attempt XP farming exploit
+  - Actions: Rapidly harvest/kill for XP
+  - Expect: XP gains diminish for repeated actions
+  - Expect: Cooldowns enforced
+  - Edge case: XP farming not viable
+
+- [ ] Test: Save scumming detection
+  - Setup: Save before battle, load after loss
+  - Action: Attempt save scumming
+  - Expect: Battle state locked after start
+  - Expect: Loading resets battle
+  - Edge case: Save scumming not exploitable
+
+- [ ] Test: Time manipulation prevention
+  - Setup: Attempt to manipulate system time
+  - Actions: Change device clock forward/backward
+  - Expect: Game detects time anomalies
+  - Expect: Offline progress capped
+  - Edge case: Time exploits don't work
+
+- [ ] Test: Memory editing protection
+  - Setup: Attempt to modify game state in memory
+  - Actions: Use external tools to edit values
+  - Expect: State validation catches tampering
+  - Expect: Corrupted state rejected
+  - Edge case: Save/load validates integrity
+
+- [ ] Test: Race condition prevention
+  - Setup: Simultaneous actions (multi-click)
+  - Actions: Click multiple actions at once
+  - Expect: Actions queued and processed serially
+  - Expect: No race conditions
+  - Edge case: Concurrency handled safely
+
+- [ ] Test: Overflow exploit prevention
+  - Setup: Attempt integer overflow attacks
+  - Actions: Set resources to MAX_INT + 1
+  - Expect: Values capped at safe maximum
+  - Expect: Overflow detected and prevented
+  - Edge case: No overflow bugs
+
+- [ ] Test: Injection attack prevention
+  - Setup: Input malicious strings (SQL, XSS)
+  - Actions: Enter '<script>alert(1)</script>' as zombie name
+  - Expect: Input sanitized
+  - Expect: No code execution
+  - Edge case: All injection vectors blocked
+
+- [ ] Test: API manipulation prevention
+  - Setup: Attempt to call internal functions directly
+  - Actions: Use console to call private methods
+  - Expect: Private methods not exposed
+  - Expect: Public API validated
+  - Edge case: API exploitation impossible
+
+**State Corruption Prevention (10 tests):**
+
+- [ ] Test: Invalid state rejection
+  - Setup: Load corrupted save data
+  - Actions: Attempt to load invalid state
+  - Expect: Corruption detected
+  - Expect: User offered: "Start New" or "Load Backup"
+  - Edge case: Partial corruption handled
+
+- [ ] Test: Missing data recovery
+  - Setup: Save with missing required fields
+  - Action: Load save
+  - Expect: Missing fields populated with defaults
+  - Expect: Warning: "Save partially recovered"
+  - Edge case: Recoverable corruption fixed
+
+- [ ] Test: Type mismatch handling
+  - Setup: Save with wrong data types
+  - Actions: Load save (string instead of number, etc.)
+  - Expect: Type mismatches detected
+  - Expect: Coercion or rejection
+  - Edge case: Type safety enforced
+
+- [ ] Test: Circular reference prevention
+  - Setup: Create circular references in state
+  - Actions: Save/load with circular refs
+  - Expect: Circular refs detected
+  - Expect: Serialization handles cycles
+  - Edge case: No infinite loops
+
+- [ ] Test: Dangling reference cleanup
+  - Setup: Delete zombie, reference remains
+  - Actions: Access deleted zombie ID
+  - Expect: Dangling ref detected
+  - Expect: Reference cleaned up
+  - Edge case: No null pointer errors
+
+- [ ] Test: State version migration
+  - Setup: Load old save version (0.9.x)
+  - Action: Migrate to current version (1.0.0)
+  - Expect: Migration successful
+  - Expect: All data preserved
+  - Edge case: Multi-version migration works
+
+- [ ] Test: State rollback on error
+  - Setup: Transaction fails mid-execution
+  - Action: State update error
+  - Expect: State rolled back to previous valid state
+  - Expect: No partial updates
+  - Edge case: Atomic transactions enforced
+
+- [ ] Test: Event replay recovery
+  - Setup: Game crashes mid-action
+  - Action: Reload game
+  - Expect: Last saved state restored
+  - Expect: In-progress action reset
+  - Edge case: No lost progress beyond last save
+
+- [ ] Test: State validation on load
+  - Setup: Load save
+  - Action: Validate all state fields
+  - Expect: All required fields present and valid
+  - Expect: Invalid data rejected
+  - Edge case: Strict validation enforced
+
+- [ ] Test: State consistency checks
+  - Setup: Run consistency checker
+  - Actions: Verify zombie count, inventory totals, etc.
+  - Expect: All counts match
+  - Expect: No discrepancies
+  - Edge case: Consistency maintained
+
+**Input Validation Tests (10 tests):**
+
+- [ ] Test: Text input length limits
+  - Setup: Enter zombie name
+  - Actions: Enter 1, 50, 100, 1000 character names
+  - Expect: Names capped at 50 chars
+  - Expect: Long names truncated
+  - Edge case: Unicode counted correctly
+
+- [ ] Test: Numeric input validation
+  - Setup: Enter resource amounts
+  - Actions: Enter -1, 0, 1, 999, 1000, 999999
+  - Expect: Negative rejected
+  - Expect: Values within valid range
+  - Edge case: Min/max enforced
+
+- [ ] Test: Enum value validation
+  - Setup: Set zombie type
+  - Actions: Enter invalid type "SuperZombie"
+  - Expect: Invalid type rejected
+  - Expect: Only valid types accepted
+  - Edge case: Enum validation strict
+
+- [ ] Test: File upload validation
+  - Setup: Import save file
+  - Actions: Upload valid JSON, invalid JSON, non-JSON
+  - Expect: Valid saves imported
+  - Expect: Invalid files rejected
+  - Edge case: File type validated
+
+- [ ] Test: URL parameter validation
+  - Setup: Load game with URL params
+  - Actions: Pass valid and invalid params
+  - Expect: Valid params applied
+  - Expect: Invalid params ignored
+  - Edge case: URL injection prevented
+
+- [ ] Test: Date/time input validation
+  - Setup: Enter dates for events
+  - Actions: Enter invalid dates (Feb 30, etc.)
+  - Expect: Invalid dates rejected
+  - Expect: Date range enforced
+  - Edge case: Timezone handling correct
+
+- [ ] Test: Array index validation
+  - Setup: Access zombie by index
+  - Actions: Access index -1, 0, 10, 999
+  - Expect: Out-of-bounds indexes rejected
+  - Expect: Bounds checking enforced
+  - Edge case: No array overflow
+
+- [ ] Test: Float precision handling
+  - Setup: Enter decimal values
+  - Actions: Enter 0.1, 0.123456789, 1e-10
+  - Expect: Values rounded correctly
+  - Expect: Precision maintained
+  - Edge case: Floating-point errors handled
+
+- [ ] Test: Boolean coercion validation
+  - Setup: Enter boolean values
+  - Actions: Enter true, false, "true", 1, 0, null
+  - Expect: Only true/false accepted
+  - Expect: Coercion rules consistent
+  - Edge case: Truthy/falsy handled
+
+- [ ] Test: Empty string handling
+  - Setup: Enter empty strings
+  - Actions: Enter "", " ", null for names/text
+  - Expect: Empty strings rejected or replaced
+  - Expect: Default values applied
+  - Edge case: Empty strings never cause errors
+
+### 10.4 Performance & Load Testing (30 tests)
+
+**Scale Testing (10 tests):**
+
+- [ ] Test: 100 zombies on farm performance
+  - Setup: Farm with 100 zombies
+  - Actions: Navigate farm, feed zombies, check stats
+  - Expect: FPS >30, no lag
+  - Expect: Memory usage <500MB
+  - Edge case: Max capacity remains playable
+
+- [ ] Test: 999 inventory items performance
+  - Setup: Inventory at max capacity (999 items)
+  - Actions: Add, remove, search items
+  - Expect: Operations <10ms
+  - Expect: UI responsive
+  - Edge case: Full inventory doesn't slow game
+
+- [ ] Test: 50 active plots performance
+  - Setup: 50 plots planted and growing
+  - Actions: Navigate farm, check plots
+  - Expect: Smooth scrolling, no stutter
+  - Edge case: Many plots doesn't impact performance
+
+- [ ] Test: 20 buildings on farm performance
+  - Setup: Farm with 20 buildings
+  - Actions: Navigate, check buildings
+  - Expect: Rendering smooth
+  - Expect: Collision detection fast
+  - Edge case: Many buildings doesn't lag
+
+- [ ] Test: 100 events in history performance
+  - Setup: 100 events logged
+  - Actions: View event history
+  - Expect: History renders quickly
+  - Expect: Scrolling smooth
+  - Edge case: Event cap at 100 prevents overflow
+
+- [ ] Test: Large save file performance
+  - Setup: Save with 100 zombies, 50 plots, 20 buildings
+  - Actions: Save and load
+  - Expect: Save <1s, load <2s
+  - Expect: No corruption
+  - Edge case: Large saves handled
+
+- [ ] Test: Long play session stability (8 hours)
+  - Setup: Play for 8 hours straight
+  - Actions: Mix of all gameplay activities
+  - Expect: No memory leaks
+  - Expect: Performance stable
+  - Edge case: Long sessions don't degrade
+
+- [ ] Test: Rapid state updates performance
+  - Setup: Automate 100 actions per second
+  - Actions: Stress test state machine
+  - Expect: State updates processed
+  - Expect: No queue overflow
+  - Edge case: High-frequency updates handled
+
+- [ ] Test: Asset loading performance
+  - Setup: 100 assets to load
+  - Actions: Load all assets
+  - Expect: Loading screen smooth
+  - Expect: Progress bar accurate
+  - Edge case: Parallel loading efficient
+
+- [ ] Test: Combat with 10v10 units performance
+  - Setup: Battle with 10 zombies vs 10 enemies
+  - Actions: Run full battle
+  - Expect: FPS >30 during battle
+  - Expect: Animations smooth
+  - Edge case: Large battles playable
+
+**Memory Management Tests (10 tests):**
+
+- [ ] Test: Memory usage baseline
+  - Setup: Fresh game start
+  - Actions: Monitor memory usage
+  - Expect: Initial memory <100MB
+  - Edge case: Baseline memory reasonable
+
+- [ ] Test: Memory growth during gameplay
+  - Setup: Play for 1 hour
+  - Actions: Monitor memory growth
+  - Expect: Memory increases slowly
+  - Expect: No sharp spikes
+  - Edge case: Gradual growth acceptable
+
+- [ ] Test: Memory cleanup after scene change
+  - Setup: Switch between farm and combat
+  - Actions: Monitor memory during transitions
+  - Expect: Memory freed after scene unload
+  - Expect: Garbage collection triggered
+  - Edge case: Scene assets unloaded
+
+- [ ] Test: Memory leak detection
+  - Setup: Play for 4 hours, monitor memory
+  - Actions: Perform repetitive actions
+  - Expect: Memory plateaus (no continuous growth)
+  - Expect: No memory leaks
+  - Edge case: Memory stable long-term
+
+- [ ] Test: Asset caching efficiency
+  - Setup: Load same assets multiple times
+  - Actions: Monitor cache hits
+  - Expect: Cache hit rate >90%
+  - Expect: Duplicate loads avoided
+  - Edge case: Caching saves bandwidth
+
+- [ ] Test: State size optimization
+  - Setup: Save game state
+  - Actions: Measure serialized size
+  - Expect: Save file <1MB for typical game
+  - Expect: Compression effective
+  - Edge case: State size reasonable
+
+- [ ] Test: Garbage collection performance
+  - Setup: Trigger garbage collection
+  - Actions: Monitor GC pauses
+  - Expect: GC pauses <100ms
+  - Expect: GC doesn't freeze game
+  - Edge case: GC doesn't impact UX
+
+- [ ] Test: DOM node count
+  - Setup: Run game, count DOM nodes
+  - Actions: Monitor DOM size
+  - Expect: DOM nodes <1000
+  - Expect: No runaway DOM growth
+  - Edge case: DOM size managed
+
+- [ ] Test: Event listener cleanup
+  - Setup: Add/remove event listeners
+  - Actions: Monitor listener count
+  - Expect: Listeners cleaned up after use
+  - Expect: No listener leaks
+  - Edge case: Memory freed correctly
+
+- [ ] Test: Texture memory management
+  - Setup: Load 50 sprite textures
+  - Actions: Unload unused textures
+  - Expect: Texture memory freed
+  - Expect: GPU memory managed
+  - Edge case: Texture cache efficient
+
+**Network & Offline Tests (10 tests):**
+
+- [ ] Test: Offline mode functionality
+  - Setup: Disable network
+  - Actions: Play game offline
+  - Expect: All features work
+  - Expect: No errors
+  - Edge case: Game fully offline-capable
+
+- [ ] Test: Save file persistence
+  - Setup: Save game
+  - Actions: Clear cache, reload
+  - Expect: Save persists in localStorage
+  - Expect: Game state restored
+  - Edge case: Saves survive cache clear
+
+- [ ] Test: Browser storage limits
+  - Setup: Fill localStorage to limit
+  - Actions: Attempt to save
+  - Expect: Warning: "Storage full"
+  - Expect: Graceful degradation
+  - Edge case: Storage limits handled
+
+- [ ] Test: Cross-browser compatibility
+  - Setup: Test in Chrome, Firefox, Safari, Edge
+  - Actions: Play game in each browser
+  - Expect: Game works in all browsers
+  - Expect: No browser-specific bugs
+  - Edge case: Cross-browser tested
+
+- [ ] Test: Mobile browser compatibility
+  - Setup: Test on mobile browsers
+  - Actions: Play game on mobile
+  - Expect: Game runs (may not be optimized)
+  - Expect: Touch controls work
+  - Edge case: Mobile playable
+
+- [ ] Test: Slow connection handling
+  - Setup: Simulate slow network (if using CDN)
+  - Actions: Load game
+  - Expect: Loading screen shown
+  - Expect: Assets eventually load
+  - Edge case: Slow networks handled
+
+- [ ] Test: Connection interruption handling
+  - Setup: Load game, disconnect network mid-load
+  - Actions: Monitor load behavior
+  - Expect: Error message shown
+  - Expect: Retry option available
+  - Edge case: Connection issues handled
+
+- [ ] Test: Asset CDN fallback
+  - Setup: Primary CDN fails
+  - Actions: Load assets from fallback
+  - Expect: Fallback CDN used
+  - Expect: Game loads successfully
+  - Edge case: Redundancy works
+
+- [ ] Test: Browser tab visibility handling
+  - Setup: Switch tabs while game running
+  - Actions: Return to game tab
+  - Expect: Game pauses when tab hidden
+  - Expect: Game resumes when tab visible
+  - Edge case: Background throttling handled
+
+- [ ] Test: Browser close/refresh handling
+  - Setup: Game running
+  - Actions: Close browser without saving
+  - Expect: Auto-save triggered on close
+  - Expect: Progress preserved
+  - Edge case: Unexpected close handled
+
+### 10.5 Balance & Feel Testing (20 tests)
+
+**Difficulty Curve Tests (5 tests):**
+
+- [ ] Test: Early game progression balanced
+  - Setup: New player, Day 1-7
+  - Actions: Play through tutorial and first week
+  - Expect: Progress feels rewarding
+  - Expect: Not too easy or too hard
+  - Edge case: New player can succeed
+
+- [ ] Test: Mid-game progression balanced
+  - Setup: Player level 25, 50 zombies
+  - Actions: Play for 2 hours
+  - Expect: Challenges remain engaging
+  - Expect: Resource economy balanced
+  - Edge case: Mid-game not grindy
+
+- [ ] Test: Late-game progression balanced
+  - Setup: Player level 75, 100 zombies
+  - Actions: Play endgame content
+  - Expect: Still challenging
+  - Expect: New goals available
+  - Edge case: Late-game engaging
+
+- [ ] Test: Battle difficulty scaling
+  - Setup: Progress through locations
+  - Actions: Complete 20 locations
+  - Expect: Difficulty increases gradually
+  - Expect: No sudden difficulty spikes
+  - Edge case: Scaling feels fair
+
+- [ ] Test: Resource scarcity vs abundance
+  - Setup: Play for 10 hours
+  - Actions: Monitor resource availability
+  - Expect: Resources neither too scarce nor too abundant
+  - Expect: Trade-offs feel meaningful
+  - Edge case: Economy balanced
+
+**Pacing Tests (5 tests):**
+
+- [ ] Test: Tutorial pacing
+  - Setup: New player
+  - Actions: Complete tutorial
+  - Expect: Tutorial takes 15-20 minutes
+  - Expect: Not too rushed or too slow
+  - Edge case: Tutorial pacing comfortable
+
+- [ ] Test: Growth timer pacing
+  - Setup: Plant zombie
+  - Actions: Wait for growth
+  - Expect: 2-hour growth feels reasonable
+  - Expect: Time ratios work (30 min real = 24 hours game)
+  - Edge case: Growth not too fast or slow
+
+- [ ] Test: Battle duration pacing
+  - Setup: Enter battle
+  - Actions: Complete battle
+  - Expect: Battles last 2-5 minutes
+  - Expect: Not too short (boring) or long (tedious)
+  - Edge case: Battle length feels right
+
+- [ ] Test: Building construction pacing
+  - Setup: Build Mausoleum
+  - Actions: Wait for construction
+  - Expect: 1-hour construction reasonable
+  - Expect: Can do other activities while waiting
+  - Edge case: Construction timers balanced
+
+- [ ] Test: Decay timer pacing
+  - Setup: Leave zombies unfed
+  - Actions: Wait 24 hours game time
+  - Expect: Decay noticeable but not punishing
+  - Expect: Encourages feeding without being stressful
+  - Edge case: Decay rate balanced
+
+**Reward Feedback Tests (5 tests):**
+
+- [ ] Test: Combat rewards feel rewarding
+  - Setup: Win battle
+  - Actions: Collect rewards
+  - Expect: Rewards displayed prominently
+  - Expect: Positive feedback (animations, sounds)
+  - Edge case: Rewards feel satisfying
+
+- [ ] Test: Leveling up feels impactful
+  - Setup: Zombie gains level
+  - Actions: Level up notification
+  - Expect: Level up animation plays
+  - Expect: Stat increases shown
+  - Edge case: Leveling feels good
+
+- [ ] Test: Achievement unlocks satisfying
+  - Setup: Unlock achievement
+  - Actions: Achievement notification
+  - Expect: Visual/audio feedback
+  - Expect: Achievement displayed
+  - Edge case: Achievements feel earned
+
+- [ ] Test: Building completion satisfying
+  - Setup: Complete building
+  - Actions: Building finishes
+  - Expect: Completion animation
+  - Expect: New feature unlocked
+  - Edge case: Building completion rewarding
+
+- [ ] Test: Rare zombie harvest exciting
+  - Setup: Harvest Legendary zombie
+  - Actions: Harvest completes
+  - Expect: Special animation/effects
+  - Expect: Rarity celebrated
+  - Edge case: Rare moments special
+
+**Quality of Life Tests (5 tests):**
+
+- [ ] Test: UI responsiveness feels snappy
+  - Setup: Click various UI elements
+  - Actions: Interact with game
+  - Expect: Clicks register instantly
+  - Expect: Animations smooth (60 FPS target)
+  - Edge case: Game feels responsive
+
+- [ ] Test: Navigation intuitive
+  - Setup: New player
+  - Actions: Try to find features
+  - Expect: Important features easy to find
+  - Expect: Menus organized logically
+  - Edge case: UI intuitive
+
+- [ ] Test: Error messages helpful
+  - Setup: Trigger various errors
+  - Actions: Read error messages
+  - Expect: Errors explain what went wrong
+  - Expect: Errors suggest solutions
+  - Edge case: Errors helpful, not cryptic
+
+- [ ] Test: Auto-save frequency appropriate
+  - Setup: Play game
+  - Actions: Monitor auto-save notifications
+  - Expect: Auto-save every 5 minutes
+  - Expect: Never lose >5 min progress
+  - Edge case: Auto-save not intrusive
+
+- [ ] Test: Loading times acceptable
+  - Setup: Start game, switch scenes
+  - Actions: Monitor load times
+  - Expect: Initial load <5s
+  - Expect: Scene transitions <1s
+  - Edge case: Loading not frustrating
+
+---
+
 ## Success Criteria
 
 Testing infrastructure is complete when:

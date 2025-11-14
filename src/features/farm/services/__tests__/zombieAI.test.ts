@@ -149,12 +149,7 @@ describe('zombieAI', () => {
     });
 
     it('should work from any commanded state', () => {
-      const commandedStates: ZombieAIState[] = [
-        'following',
-        'guarding',
-        'gathering',
-        'training',
-      ];
+      const commandedStates: ZombieAIState[] = ['following', 'guarding', 'gathering', 'training'];
 
       commandedStates.forEach((state) => {
         const zombie = createTestZombie({ aiState: state });

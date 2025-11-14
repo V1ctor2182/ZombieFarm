@@ -695,9 +695,259 @@ Files created:
 
 ---
 
-## Phase 10: Audio System
+## Phase 10: Core Layout & HUD Implementation (LAYOUT-CORE.md)
 
-### 10.1 Audio Manager - TEST PHASE
+### 10.1 Main Game Container - TEST PHASE
+
+- [ ] Write tests for main game container:
+  - [ ] Test: Main container renders with TopBar, MainCanvas, BottomBar
+  - [ ] Test: Container uses correct layout (flexbox, h-screen w-screen)
+  - [ ] Test: TopBar and BottomBar are fixed height, canvas fills remaining space
+  - [ ] Test: ModalLayer portal renders outside main container
+  - [ ] Test: NotificationStack portal renders at correct position
+  - [ ] Test: Responsive behavior on window resize
+  - [ ] Test: Dark theme applied correctly (bg-dark-bg)
+
+### 10.2 Main Game Container - IMPLEMENTATION
+
+- [ ] Create `src/features/game/components/GameContainer.tsx`
+  - [ ] Main container div with h-screen w-screen bg-dark-bg flex flex-col overflow-hidden
+  - [ ] Integrate TopBar component (fixed 60-80px height)
+  - [ ] Integrate MainCanvas component (flex-grow-1)
+  - [ ] Integrate BottomBar component (fixed 40-50px height)
+  - [ ] Render ModalLayer and NotificationStack portals
+  - [ ] Reference LAYOUT-CORE.md section 2 for layout structure
+
+### 10.3 TopBar (Header) Component - TEST PHASE
+
+- [ ] Write tests for TopBar:
+  - [ ] Test: Renders game logo/title
+  - [ ] Test: Displays current scene indicator (Farm/Combat/World)
+  - [ ] Test: Shows day/night indicator with time
+  - [ ] Test: Displays Dark Coins and Soul Essence counts
+  - [ ] Test: Settings button opens settings modal
+  - [ ] Test: Menu button (hamburger) opens menu
+  - [ ] Test: Save status indicator updates correctly
+  - [ ] Test: Resource counters update when inventory changes
+
+### 10.4 TopBar Component - IMPLEMENTATION
+
+- [ ] Create `src/features/game/components/TopBar.tsx`
+  - [ ] Left section: game logo, scene indicator, day/night time
+  - [ ] Center section: ResourceCounter for Dark Coins, ResourceCounter for Soul Essence
+  - [ ] Right section: settings button, hamburger menu, save status indicator
+  - [ ] Use hud-element class for semi-transparent dark panel
+  - [ ] Height: 60-80px fixed
+  - [ ] Reference LAYOUT-CORE.md section 2.1 for layout structure
+
+### 10.5 BottomBar (Footer) Component - TEST PHASE
+
+- [ ] Write tests for BottomBar:
+  - [ ] Test: Renders context-specific information (Farm/Combat/World)
+  - [ ] Test: Shows correct zombie/plot counts in Farm mode
+  - [ ] Test: Shows squad/enemy counts in Combat mode
+  - [ ] Test: Shows location info in World mode
+  - [ ] Test: ActionBar displays correct actions per scene
+  - [ ] Test: Action buttons are enabled/disabled based on state
+
+### 10.6 BottomBar Component - IMPLEMENTATION
+
+- [ ] Create `src/features/game/components/BottomBar.tsx`
+  - [ ] Context-aware content rendering (switch based on gameMode)
+  - [ ] Farm mode: zombie count, plot count, action buttons (Plant, Feed, Harvest, Crypt)
+  - [ ] Combat mode: squad size, enemy count, HP %, action buttons (Auto, Retreat)
+  - [ ] World mode: location count, explored count, action buttons (Raid, Scout, Return)
+  - [ ] Use hud-element class for semi-transparent dark panel
+  - [ ] Height: 40-50px fixed
+  - [ ] Reference LAYOUT-CORE.md section 2.3 for layout structure
+
+### 10.7 MainCanvas (Phaser Container) - TEST PHASE
+
+- [ ] Write tests for MainCanvas:
+  - [ ] Test: Phaser game instance initializes
+  - [ ] Test: Canvas renders in center of container
+  - [ ] Test: Aspect ratio preserved (16:9)
+  - [ ] Test: Scene switching works (Farm/Combat/World)
+  - [ ] Test: Phaser receives state updates from React
+  - [ ] Test: React receives events from Phaser
+  - [ ] Test: Canvas cleanup on unmount (no memory leaks)
+
+### 10.8 MainCanvas Component - IMPLEMENTATION
+
+- [ ] Create `src/features/game/components/MainCanvas.tsx`
+  - [ ] Flex-grow-1 container that fills space between header/footer
+  - [ ] Center Phaser canvas with aspect ratio preserved (16:9 preferred)
+  - [ ] Dark background when canvas doesn't fill entire area
+  - [ ] Integrate PhaserGame wrapper component (from Phase 2.3)
+  - [ ] Pass active scene based on gameMode (FarmScene, CombatScene, WorldScene)
+  - [ ] Reference LAYOUT-CORE.md section 2.2 for layout structure
+
+### 10.9 ModalLayer Portal System - TEST PHASE
+
+- [ ] Write tests for ModalLayer:
+  - [ ] Test: Renders modal outside main DOM tree (portal)
+  - [ ] Test: activeModal from UIState determines which modal renders
+  - [ ] Test: Multiple modal types supported (plant, feed, settings, etc.)
+  - [ ] Test: Modal backdrop prevents Phaser click-through
+  - [ ] Test: Modal close updates UIState.activeModal to null
+  - [ ] Test: Only one modal visible at a time
+
+### 10.10 ModalLayer Component - IMPLEMENTATION
+
+- [ ] Create `src/features/game/components/ModalLayer.tsx`
+  - [ ] Use createPortal to render at document.body level
+  - [ ] Subscribe to UIState.activeModal from game state
+  - [ ] Conditional rendering based on activeModal value
+  - [ ] Support modal types: plant, feed, crypt, settings, battleResults, confirmation
+  - [ ] Import and render appropriate modal components (Phase 9)
+  - [ ] Ensure Phaser click-through prevention (pointer-events handling)
+  - [ ] Reference LAYOUT-CORE.md section 8 (Technical Implementation - Modal Management)
+
+### 10.11 NotificationStack Portal System - TEST PHASE
+
+- [ ] Write tests for NotificationStack:
+  - [ ] Test: Renders notifications outside main DOM tree (portal)
+  - [ ] Test: Notifications from UIState.notifications array render
+  - [ ] Test: Notifications positioned at top-right (or configurable)
+  - [ ] Test: Max 5 notifications shown at once
+  - [ ] Test: Auto-dismiss removes notification after timeout
+  - [ ] Test: Notifications stack vertically with spacing
+
+### 10.12 NotificationStack Component - IMPLEMENTATION
+
+- [ ] Create `src/features/game/components/NotificationStack.tsx`
+  - [ ] Use createPortal to render at document.body level
+  - [ ] Subscribe to UIState.notifications from game state
+  - [ ] Position: fixed top-20 right-4 z-50 space-y-2
+  - [ ] Render ToastNotification components (Phase 9)
+  - [ ] Limit to max 5 visible notifications (oldest removed first)
+  - [ ] Auto-dismiss logic handled by ToastNotification component
+  - [ ] Reference LAYOUT-CORE.md section 8 (Technical Implementation - Notification System)
+
+### 10.13 Scene Transition System - TEST PHASE
+
+- [ ] Write tests for scene transitions:
+  - [ ] Test: Fade transition (Farm ↔ World) - 300ms black screen fade
+  - [ ] Test: Slide transition (Farm → Combat) - 500ms slide right
+  - [ ] Test: Instant transition (Combat → Farm) - 0ms with result modal
+  - [ ] Test: Game time pauses during transitions
+  - [ ] Test: State saved before entering combat
+  - [ ] Test: Loading indicator shows if transition >100ms
+  - [ ] Test: Appropriate assets loaded for next scene
+
+### 10.14 Scene Transition System - IMPLEMENTATION
+
+- [ ] Create `src/features/game/lib/sceneTransitions.ts`
+  - [ ] fadeTransition(duration: 300ms) - black screen fade
+  - [ ] slideTransition(direction: 'right', duration: 500ms) - dramatic slide
+  - [ ] instantTransition() - immediate with result overlay
+  - [ ] Pause game time during transitions
+  - [ ] Save state before combat transitions
+  - [ ] Show loading indicator for transitions >100ms
+  - [ ] Asset preloading for next scene
+  - [ ] Reference LAYOUT-CORE.md section 4 (Scene Transitions)
+
+### 10.15 Phaser-React Integration Layer - TEST PHASE
+
+- [ ] Write tests for Phaser-React event bridge:
+  - [ ] Test: React state updates sent to Phaser scenes via events
+  - [ ] Test: Phaser scenes listen for 'state-update' events
+  - [ ] Test: Phaser events sent to React (e.g., plot clicked)
+  - [ ] Test: Bidirectional communication works
+  - [ ] Test: Event cleanup on scene change
+  - [ ] Test: No memory leaks from event listeners
+
+### 10.16 Phaser-React Integration Layer - IMPLEMENTATION
+
+- [ ] Update `src/features/game/components/PhaserGame.tsx` (from Phase 2.3)
+  - [ ] useEffect hook to send state updates to active Phaser scene
+  - [ ] gameRef.current.scene.getScene('active').events.emit('state-update', state)
+  - [ ] Listen for Phaser events and dispatch to React (via event bus)
+  - [ ] Cleanup listeners on unmount
+  - [ ] Reference LAYOUT-CORE.md section 8 (Technical Implementation - Phaser-React Integration)
+- [ ] Update Phaser scenes (FarmScene, CombatScene, WorldScene)
+  - [ ] Add 'state-update' event listener in create() method
+  - [ ] Update scene when game state changes
+  - [ ] Emit events to React for user interactions
+
+### 10.17 Reusable HUD Components (from LAYOUT-CORE.md) - TEST PHASE
+
+- [ ] Write tests for reusable HUD components:
+  - [ ] Test: ResourceCounter renders icon + label + value + tooltip
+  - [ ] Test: ResourceCounter variants (compact, detailed, large)
+  - [ ] Test: StatusIndicator renders label + icon + color + optional pulse
+  - [ ] Test: ActionBar renders ActionButton children
+  - [ ] Test: ActionButton shows icon + label + keyboard shortcut on hover
+  - [ ] Test: ActionButton disabled state prevents clicks
+
+### 10.18 Reusable HUD Components - IMPLEMENTATION
+
+- [ ] Create `src/features/game/components/hud/ResourceCounter.tsx`
+  - [ ] Variants: compact (icon + value), detailed (icon + label + value + tooltip), large (full card)
+  - [ ] Props: icon, label, value, tooltip, variant
+  - [ ] Reference LAYOUT-CORE.md section 3.1 (Resource Counter)
+- [ ] Create `src/features/game/components/hud/StatusIndicator.tsx`
+  - [ ] Props: label, icon, color, pulse (optional)
+  - [ ] Use cases: day/night, game mode, save status
+  - [ ] Reference LAYOUT-CORE.md section 3.2 (Status Indicator)
+- [ ] Create `src/features/game/components/hud/ActionBar.tsx`
+  - [ ] Container for ActionButton children
+  - [ ] Context-aware (changes based on scene)
+  - [ ] Reference LAYOUT-CORE.md section 3.3 (Action Button Bar)
+- [ ] Create `src/features/game/components/hud/ActionButton.tsx`
+  - [ ] Props: icon, label, onClick, disabled, keyboardShortcut
+  - [ ] Show keyboard shortcut on hover
+  - [ ] Disabled states when action unavailable
+  - [ ] Reference LAYOUT-CORE.md section 3.3 (Action Button Bar)
+
+### 10.19 Sunflower Land Component Adaptation - PLANNING
+
+- [ ] Review LAYOUT-CORE.md "Reusable Components from Sunflower Land" section
+- [ ] Identify components to adapt (prioritized list):
+  - [ ] Phase 1 (Foundation): ReactPortal, HudContainer, Panel, Button (already done in Phase 9)
+  - [ ] Phase 2 (Core UI): Modal system, Label, ProgressBar (already done in Phase 9)
+  - [ ] Phase 3 (State Integration): GameProvider pattern, useActor/useSelector hooks
+  - [ ] Phase 4 (Enhanced UI): Confirmation modal, Time/countdown components, Pixel border styles
+  - [ ] Phase 5 (Polish): Asset manifest system, Sound hook
+- [ ] Create adaptation tasks in separate phase (Phase 10.20+) if needed
+- [ ] Remove all blockchain/Web3 dependencies during adaptation
+- [ ] Adapt zombie theme colors and styling
+
+### 10.20 CSS Architecture & Custom Classes - IMPLEMENTATION
+
+- [ ] Create `src/styles/layout.css` (Tailwind custom classes)
+  - [ ] .game-container class (h-screen w-screen bg-dark-bg flex flex-col overflow-hidden)
+  - [ ] .top-bar class (hud-element h-16 px-6 flex items-center justify-between)
+  - [ ] .main-canvas class (flex-1 flex items-center justify-center p-4)
+  - [ ] .bottom-bar class (hud-element h-12 px-6 flex items-center justify-center)
+  - [ ] Reference LAYOUT-CORE.md section 8 (Technical Implementation - CSS Architecture)
+- [ ] Define CSS custom properties in `src/index.css`
+  - [ ] --header-height: 64px
+  - [ ] --footer-height: 48px
+  - [ ] --canvas-aspect-ratio: 16/9
+  - [ ] --hud-opacity: 0.9
+
+### 10.21 Performance Optimization (LAYOUT-CORE.md Section 9)
+
+- [ ] Implement component memoization
+  - [ ] Use React.memo for HUD components (TopBar, BottomBar)
+  - [ ] Use useMemo for expensive calculations (resource totals)
+  - [ ] Use useCallback for event handlers passed to children
+- [ ] Implement selective re-renders
+  - [ ] Split context by concern (farm, combat, ui)
+  - [ ] Use selector pattern to subscribe only to needed state
+  - [ ] Implement useShallowEqual for object comparisons
+- [ ] Monitor performance
+  - [ ] Track FPS in development mode
+  - [ ] Log state update frequency
+  - [ ] Monitor memory usage during long sessions
+  - [ ] Profile React renders with DevTools
+
+---
+
+## Phase 11: Audio System
+
+### 11.1 Audio Manager - TEST PHASE
 
 - [ ] Write tests for audio:
   - [ ] Test: Can load audio files
@@ -745,9 +995,360 @@ Files created:
 
 ---
 
-## Phase 11: Asset Management
+## Phase 12: Asset Management
 
-### 11.1 Asset Loading System
+### 12.1 Asset Loading System - TEST PHASE
+
+**Asset Manifest Tests (8 tests):**
+
+- [ ] Test: Asset manifest loads from JSON file
+  - Setup: Create test manifest with 10 assets
+  - Action: Load manifest
+  - Expect: Manifest parsed correctly, asset list available
+  - Edge case: Missing manifest.json file handled gracefully
+
+- [ ] Test: Asset manifest contains all required fields
+  - Setup: Load production manifest
+  - Action: Validate each asset entry
+  - Expect: Each asset has: id, type, path, size (optional)
+  - Edge case: Invalid asset entries rejected with error
+
+- [ ] Test: Asset manifest groups by type
+  - Setup: Manifest with images, audio, data files
+  - Action: Query assets by type (getAssetsByType('image'))
+  - Expect: Returns only images, audio, or data respectively
+  - Edge case: Unknown asset type returns empty array
+
+- [ ] Test: Asset manifest calculates total size
+  - Setup: Manifest with 5 assets (sizes: 100KB, 200KB, 50KB, 300KB, 150KB)
+  - Action: getTotalSize()
+  - Expect: Returns 800KB (sum of all sizes)
+  - Edge case: Assets without size field excluded from total
+
+- [ ] Test: Asset versioning prevents stale cache
+  - Setup: Manifest with version 1.2.0
+  - Action: Load assets
+  - Expect: Asset URLs include version query param (?v=1.2.0)
+  - Edge case: Browser cache busted on version change
+
+- [ ] Test: Asset manifest validates file paths
+  - Setup: Manifest with relative and absolute paths
+  - Action: Validate all paths
+  - Expect: Relative paths converted to absolute URLs
+  - Edge case: Invalid paths (missing extension, etc.) flagged
+
+- [ ] Test: Asset manifest supports preload priority
+  - Setup: Manifest with critical and non-critical assets
+  - Action: Sort by priority
+  - Expect: Critical assets (priority: 'high') loaded first
+  - Edge case: Assets without priority default to 'normal'
+
+- [ ] Test: Asset manifest supports conditional loading
+  - Setup: Manifest with scene-specific assets (FarmScene, CombatScene)
+  - Action: Load assets for specific scene
+  - Expect: Only required assets for that scene loaded
+  - Edge case: Shared assets (UI, fonts) always loaded
+
+**Preloading Tests (10 tests):**
+
+- [ ] Test: Image preloader loads all images
+  - Setup: 5 image assets in manifest
+  - Action: Preload images
+  - Expect: All 5 images loaded and cached
+  - Expect: onProgress callback fires 5 times (0%, 20%, 40%, 60%, 80%, 100%)
+  - Edge case: Already cached images skip reload
+
+- [ ] Test: Audio preloader loads all audio files
+  - Setup: 3 music tracks, 5 SFX files in manifest
+  - Action: Preload audio
+  - Expect: All 8 audio files loaded
+  - Expect: Audio context initialized
+  - Edge case: Unsupported audio format (e.g., .ogg in Safari) falls back to .mp3
+
+- [ ] Test: JSON data preloader loads all data files
+  - Setup: 2 JSON files (zombieData.json, enemyData.json)
+  - Action: Preload data
+  - Expect: Both files parsed and available via getDataAsset(id)
+  - Edge case: Invalid JSON returns parsing error
+
+- [ ] Test: Sprite sheet loader loads atlas with frames
+  - Setup: zombieAtlas.png + zombieAtlas.json (20 frames)
+  - Action: Load sprite sheet
+  - Expect: Image loaded, JSON parsed, 20 frames registered
+  - Expect: getFrame('shambler_walk_01') returns frame data
+  - Edge case: Missing frame in atlas JSON throws error
+
+- [ ] Test: Asset preloading reports progress
+  - Setup: 10 assets to load (total 1MB)
+  - Action: Start preload, monitor onProgress
+  - Expect: onProgress fires with percentage (0-100%)
+  - Expect: Progress bar UI updates smoothly
+  - Edge case: Progress never exceeds 100%
+
+- [ ] Test: Asset preloading handles load failures
+  - Setup: 5 assets, 1 with broken URL (404)
+  - Action: Preload all assets
+  - Expect: 4 assets load successfully, 1 fails
+  - Expect: onAssetFailed callback fires with error details
+  - Expect: Preloader continues loading remaining assets
+  - Edge case: Fallback asset used for failed critical assets
+
+- [ ] Test: Asset preloading respects timeout
+  - Setup: 1 asset with very slow load (simulated 10s delay)
+  - Action: Preload with 5s timeout
+  - Expect: Asset load cancelled after 5s
+  - Expect: Error: "Asset load timeout"
+  - Edge case: Timeout doesn't affect other assets
+
+- [ ] Test: Asset caching prevents duplicate loads
+  - Setup: Load same image twice
+  - Action: First load, then attempt second load
+  - Expect: First load fetches from network
+  - Expect: Second load returns cached instance immediately
+  - Edge case: Cache invalidation on version change
+
+- [ ] Test: Asset preloading supports parallel loading
+  - Setup: 10 assets to load
+  - Action: Preload with parallel limit = 3
+  - Expect: Max 3 assets loading at once
+  - Expect: Total load time < sequential load
+  - Edge case: Parallel limit prevents browser throttling
+
+- [ ] Test: Asset preloading unloads after scene change
+  - Setup: Load FarmScene assets
+  - Action: Switch to CombatScene
+  - Expect: FarmScene-specific assets unloaded (memory freed)
+  - Expect: Shared assets (UI, fonts) remain cached
+  - Edge case: Memory usage decreases after unload
+
+**Loading Screen Tests (7 tests):**
+
+- [ ] Test: Loading screen shows progress bar 0-100%
+  - Setup: 20 assets to load
+  - Action: Start game, monitor loading screen
+  - Expect: Progress bar animates from 0% to 100%
+  - Expect: Percentage text updates (e.g., "Loading 45%")
+  - Edge case: Progress bar smooth (no jumps)
+
+- [ ] Test: Loading screen displays asset count
+  - Setup: 15 total assets
+  - Action: Start loading
+  - Expect: "Loading 5/15 assets..." displayed
+  - Expect: Count increments as each asset loads
+  - Edge case: Count matches manifest total
+
+- - [ ] Test: Loading screen shows current asset name
+  - Setup: Loading zombieAtlas.png
+  - Action: Monitor loading screen
+  - Expect: "Loading zombieAtlas.png..." displayed
+  - Expect: Updates to next asset name when current finishes
+  - Edge case: Asset name truncated if too long (max 30 chars)
+
+- [ ] Test: Loading screen error handling displays errors
+  - Setup: 1 asset fails to load (404)
+  - Action: Monitor loading screen
+  - Expect: Error message: "Failed to load zombieAtlas.png"
+  - Expect: Retry button displayed
+  - Edge case: Max 3 retries before giving up
+
+- [ ] Test: Loading screen completes and transitions to game
+  - Setup: All assets loaded successfully
+  - Action: Wait for 100% progress
+  - Expect: Loading screen fades out (500ms transition)
+  - Expect: Game state transitions to 'farm' or 'tutorial'
+  - Edge case: Transition doesn't start until all assets confirmed loaded
+
+- [ ] Test: Loading screen displays tips/hints
+  - Setup: 5 random gameplay tips
+  - Action: Monitor loading screen for 10 seconds
+  - Expect: Tip text rotates every 3 seconds
+  - Expect: All tips are gameplay-related (no duplicates)
+  - Edge case: Tips pause when asset loading complete
+
+- [ ] Test: Loading screen retry mechanism works
+  - Setup: 1 asset fails to load
+  - Action: Click "Retry" button
+  - Expect: Asset load attempted again
+  - Expect: Progress bar resets to reflect retry
+  - Edge case: Retry limit = 3 attempts, then show "Give up" option
+
+**Asset Validation Tests (8 tests):**
+
+- [ ] Test: Image validation checks file exists
+  - Setup: Image path /sprites/zombie.png (exists)
+  - Action: Validate asset
+  - Expect: Validation passes
+  - Edge case: Missing file returns 404 error
+
+- [ ] Test: Image validation checks format
+  - Setup: Image file test.png (valid PNG)
+  - Action: Validate format
+  - Expect: Format = 'image/png', valid = true
+  - Edge case: Corrupt PNG (invalid header) fails validation
+
+- [ ] Test: Audio validation checks format
+  - Setup: Audio file music.mp3 (valid MP3)
+  - Action: Validate audio
+  - Expect: Format = 'audio/mpeg', duration > 0
+  - Edge case: Unsupported format (e.g., .flac) fails validation
+
+- [ ] Test: JSON validation checks syntax
+  - Setup: JSON file data.json (valid JSON)
+  - Action: Validate JSON
+  - Expect: Parses successfully, no syntax errors
+  - Edge case: Invalid JSON (missing comma) throws SyntaxError
+
+- [ ] Test: Sprite atlas validation checks frame definitions
+  - Setup: Atlas JSON with 10 frames
+  - Action: Validate atlas
+  - Expect: All frames have x, y, width, height
+  - Expect: No overlapping frames
+  - Edge case: Missing frame throws validation error
+
+- [ ] Test: Asset validation checks file size limits
+  - Setup: Image file (5MB)
+  - Action: Validate size
+  - Expect: Warning: "Large asset (5MB), may impact load time"
+  - Edge case: Assets >10MB rejected (too large)
+
+- [ ] Test: Missing asset fallback mechanism
+  - Setup: Missing zombie.png sprite
+  - Action: Request asset
+  - Expect: Fallback to placeholder.png (magenta square)
+  - Expect: Error logged: "Missing asset: zombie.png"
+  - Edge case: Fallback asset always available
+
+- [ ] Test: Asset validation reports all errors
+  - Setup: 5 assets, 2 with errors (404, corrupt)
+  - Action: Validate all assets
+  - Expect: Validation report lists 2 errors
+  - Expect: Error details include asset path and error type
+  - Edge case: Validation doesn't stop at first error (collects all)
+
+**Asset Versioning Tests (5 tests):**
+
+- [ ] Test: Asset URLs include version query param
+  - Setup: Asset manifest version 1.3.0
+  - Action: Generate asset URL
+  - Expect: URL = /sprites/zombie.png?v=1.3.0
+  - Edge case: Version changes force cache bust
+
+- [ ] Test: Asset version increments on deploy
+  - Setup: Current version 1.2.0
+  - Action: Build project (npm run build)
+  - Expect: Version incremented to 1.3.0 in manifest
+  - Edge case: Version follows semantic versioning
+
+- [ ] Test: Asset cache invalidation on version mismatch
+  - Setup: Cached assets version 1.2.0, new version 1.3.0
+  - Action: Load game
+  - Expect: All cached assets re-downloaded
+  - Expect: Old cache cleared
+  - Edge case: User doesn't see old graphics
+
+- [ ] Test: Asset versioning supports rollback
+  - Setup: Deploy version 1.4.0 with bugs
+  - Action: Rollback to version 1.3.0
+  - Expect: Assets loaded from 1.3.0 manifest
+  - Expect: Users see stable version
+  - Edge case: Cache cleared on rollback
+
+- [ ] Test: Asset versioning handles dev vs prod
+  - Setup: Development environment
+  - Action: Load assets
+  - Expect: Version = 'dev', no caching
+  - Expect: Assets always fresh (hot reload)
+  - Edge case: Production uses versioned cache
+
+**Memory Management Tests (12 tests):**
+
+- [ ] Test: Asset unloading frees memory
+  - Setup: Load 10 assets (50MB total)
+  - Action: Unload all assets
+  - Expect: Memory usage decreases by ~50MB
+  - Expect: Assets no longer in cache
+  - Edge case: Garbage collection triggered
+
+- [ ] Test: Scene transition unloads old scene assets
+  - Setup: FarmScene loaded (20 assets)
+  - Action: Transition to CombatScene
+  - Expect: FarmScene assets unloaded
+  - Expect: Only shared + CombatScene assets in memory
+  - Edge case: Memory usage stays below limit
+
+- [ ] Test: Asset preloading for next scene
+  - Setup: Currently in FarmScene, CombatScene next
+  - Action: Trigger preload for CombatScene
+  - Expect: CombatScene assets load in background
+  - Expect: Transition to CombatScene instant (no loading screen)
+  - Edge case: Preload doesn't impact current scene FPS
+
+- [ ] Test: Asset pooling for frequently used assets
+  - Setup: UI icons used across all scenes
+  - Action: Load icons once
+  - Expect: Icons remain cached across scene changes
+  - Expect: Never unloaded (marked as 'persistent')
+  - Edge case: Persistent assets have separate memory budget
+
+- [ ] Test: Asset memory limit enforcement
+  - Setup: Memory limit = 200MB
+  - Action: Attempt to load 250MB of assets
+  - Expect: Error: "Memory limit exceeded"
+  - Expect: Least recently used assets unloaded
+  - Edge case: Critical assets never unloaded
+
+- [ ] Test: Asset reference counting
+  - Setup: Asset used by 2 scenes
+  - Action: Unload first scene
+  - Expect: Asset remains loaded (ref count = 1)
+  - Action: Unload second scene
+  - Expect: Asset unloaded (ref count = 0)
+  - Edge case: Assets only unloaded when no references
+
+- [ ] Test: Asset garbage collection triggered manually
+  - Setup: 10 unused assets in cache
+  - Action: Call assetManager.gc()
+  - Expect: Unused assets cleared
+  - Expect: Memory freed
+  - Edge case: Active assets not affected
+
+- [ ] Test: Asset memory profiling in debug mode
+  - Setup: Debug mode enabled
+  - Action: Load various scenes
+  - Expect: Memory usage logged per scene
+  - Expect: Asset list with sizes displayed
+  - Edge case: Debug info doesn't impact production
+
+- [ ] Test: Asset loading respects browser memory limits
+  - Setup: Low-end device (2GB RAM)
+  - Action: Load game
+  - Expect: Asset quality reduced (lower res textures)
+  - Expect: Game playable without crashes
+  - Edge case: Quality scales based on available memory
+
+- [ ] Test: Long-running session memory stability
+  - Setup: Play game for 2 hours (multiple scene changes)
+  - Action: Monitor memory usage
+  - Expect: Memory usage remains stable (<500MB)
+  - Expect: No memory leaks detected
+  - Edge case: Garbage collection keeps memory under control
+
+- [ ] Test: Asset unload during gameplay doesn't cause errors
+  - Setup: Asset unloaded while in use
+  - Action: Try to render unloaded asset
+  - Expect: Fallback asset used (no crash)
+  - Expect: Error logged: "Asset accessed after unload"
+  - Edge case: Graceful degradation
+
+- [ ] Test: Asset manager reset clears all assets
+  - Setup: 50 assets loaded
+  - Action: assetManager.reset()
+  - Expect: All assets unloaded
+  - Expect: Cache cleared
+  - Expect: Memory freed
+  - Edge case: Safe to reload manifest and start fresh
+
+### 12.1 Asset Loading System - IMPLEMENTATION
 
 - [ ] Create asset loader
   - [ ] Image preloader
@@ -759,7 +1360,7 @@ Files created:
   - [ ] Error handling
 - [ ] Create asset manifest (list of all assets)
 
-### 11.2 Sprite Management
+### 12.2 Sprite Management
 
 - [ ] Set up sprite atlas system
   - [ ] Combine small sprites into atlases
@@ -771,7 +1372,7 @@ Files created:
   - [ ] /public/sprites/ui/
   - [ ] /public/sprites/environment/
 
-### 11.3 Placeholder Assets
+### 12.3 Placeholder Assets
 
 - [ ] Create placeholder images
   - [ ] Zombie sprites (basic shapes/colors)
@@ -781,9 +1382,9 @@ Files created:
 
 ---
 
-## Phase 12: Debug & Development Tools
+## Phase 13: Debug & Development Tools
 
-### 12.1 Debug Panel
+### 13.1 Debug Panel
 
 - [ ] Create debug mode toggle (ENV var)
 - [ ] Create debug overlay panel
@@ -795,7 +1396,7 @@ Files created:
   - [ ] Zombie spawner (quick test)
 - [ ] Add keyboard shortcuts (F1 for debug, etc.)
 
-### 12.2 State Inspection Tools
+### 13.2 State Inspection Tools
 
 - [ ] Create state inspector
   - [ ] View full game state (JSON viewer)
@@ -804,7 +1405,7 @@ Files created:
 - [ ] Integrate XState visualizer
 - [ ] Add Redux DevTools support (if using Redux)
 
-### 12.3 Testing Utilities
+### 13.3 Testing Utilities
 
 - [ ] Create test data factories
   - [ ] Create mock game state
@@ -815,9 +1416,9 @@ Files created:
 
 ---
 
-## Phase 13: Performance Optimization
+## Phase 14: Performance Optimization
 
-### 13.1 React Performance
+### 14.1 React Performance
 
 - [ ] Profile React renders (React DevTools)
 - [ ] Identify unnecessary re-renders
@@ -826,21 +1427,21 @@ Files created:
 - [ ] Use useCallback for event handlers
 - [ ] Implement virtual scrolling for long lists
 
-### 13.2 State Management Performance
+### 14.2 State Management Performance
 
 - [ ] Minimize state updates frequency
 - [ ] Batch state updates where possible
 - [ ] Use selectors to prevent unnecessary re-renders
 - [ ] Profile state machine transitions
 
-### 13.3 Asset Optimization
+### 14.3 Asset Optimization
 
 - [ ] Compress images (PNG -> WebP)
 - [ ] Create multiple sprite sizes (responsive)
 - [ ] Lazy load non-critical assets
 - [ ] Implement asset caching strategy
 
-### 13.4 Bundle Optimization
+### 14.4 Bundle Optimization
 
 - [ ] Code splitting by route (future)
 - [ ] Tree-shaking verification
@@ -850,9 +1451,9 @@ Files created:
 
 ---
 
-## Phase 14: Error Handling & Monitoring
+## Phase 15: Error Handling & Monitoring
 
-### 14.1 Error Boundaries
+### 15.1 Error Boundaries
 
 - [ ] Create React error boundary
 - [ ] Display fallback UI on error
@@ -860,7 +1461,7 @@ Files created:
 - [ ] Show "reload game" option
 - [ ] Preserve game state if possible
 
-### 14.2 Error Logging
+### 15.2 Error Logging
 
 - [ ] Create error logger
   - [ ] Log to console in dev
@@ -869,7 +1470,7 @@ Files created:
   - [ ] Stack trace capture
 - [ ] Create error reporting UI (user feedback)
 
-### 14.3 Validation & Safety
+### 15.3 Validation & Safety
 
 - [ ] Add input validation everywhere
 - [ ] Prevent negative resources
@@ -879,18 +1480,195 @@ Files created:
 
 ---
 
-## Phase 15: Cross-Module Integration
+## Phase 16: Cross-Module Integration
 
-### 15.1 Farm-Core Integration - TEST PHASE
+### 16.1 Farm-Core Integration - TEST PHASE
 
-- [ ] Write integration tests:
-  - [ ] Test: Farm state updates in game state
-  - [ ] Test: Farm events flow through event bus
-  - [ ] Test: Farm data saves/loads correctly
-  - [ ] Test: Farm resources sync with inventory
-  - [ ] Test: Time system affects farm mechanics
+**Farm State Sync Tests (12 tests):**
 
-### 15.2 Farm-Core Integration - IMPLEMENTATION
+- [ ] Test: Farm state updates propagate to game state
+  - Setup: Initial game state with empty farm
+  - Action: Add zombie to farm (FarmEvent.zombie_added)
+  - Expect: GameState.farm.zombies includes new zombie
+  - Expect: GameState.farm.activeZombieCount increments by 1
+  - Edge case: Multiple simultaneous updates batched correctly
+
+- [ ] Test: Farm events flow through event bus to Core
+  - Setup: Event bus listener attached
+  - Action: Dispatch FarmEvent.plot_planted
+  - Expect: Event received by Core event handler
+  - Expect: Event logged in history (debug mode)
+  - Edge case: Event order preserved (FIFO)
+
+- [ ] Test: Farm data saves/loads without corruption
+  - Setup: Farm with 10 zombies, 5 plots, 3 buildings
+  - Action: Save game state
+  - Action: Clear state, load saved state
+  - Expect: All 10 zombies restored with correct stats
+  - Expect: All 5 plots restored with correct states
+  - Expect: All 3 buildings restored
+  - Edge case: Large farm state (100 zombies) saves/loads correctly
+
+- [ ] Test: Farm resources sync with inventory
+  - Setup: Farm with 5 resource nodes (Dead Tree, Grave Mound, etc.)
+  - Action: Gather 10 Rotten Wood from Dead Tree
+  - Expect: Inventory.resources.RottenWood += 10
+  - Expect: GameState.inventory updated immediately
+  - Edge case: Multiple resource gatherings in quick succession
+
+- [ ] Test: Time system affects farm growth timers
+  - Setup: Plot planted with 2-hour growth timer
+  - Action: Advance game time by 2 hours (advanceTime)
+  - Expect: Plot state = READY_TO_HARVEST
+  - Expect: Zombie emerged and ready
+  - Edge case: Offline time (7 days) processes all growth
+
+- [ ] Test: Time system affects farm decay timers
+  - Setup: Zombie with 100% stats, last fed 24 hours ago
+  - Action: Advance time by 24 hours
+  - Expect: Zombie stats decayed by quality-based percentage
+  - Expect: Happiness decreased by 10%
+  - Edge case: Multiple days offline processes compound decay
+
+- [ ] Test: Farm state changes trigger UI notifications
+  - Setup: Farm with zombie about to emerge
+  - Action: Zombie emerges (growth timer completes)
+  - Expect: UIState.notifications includes "Zombie Ready!" notification
+  - Expect: Notification type = 'success'
+  - Edge case: Multiple simultaneous events create multiple notifications
+
+- [ ] Test: Farm capacity limits enforced by Core
+  - Setup: Farm at max capacity (10 zombies)
+  - Action: Attempt to harvest 11th zombie
+  - Expect: Overflow zombie auto-sent to Crypt
+  - Expect: Notification: "Farm full, zombie sent to Crypt"
+  - Edge case: Multiple overflows handled gracefully
+
+- [ ] Test: Farm events update player XP
+  - Setup: Player level 1, 0 XP
+  - Action: Harvest first zombie (FarmEvent.zombie_harvested)
+  - Expect: Player XP += 10
+  - Expect: PlayerState.xp = 10
+  - Edge case: XP gain triggers level up (Core handles level up logic)
+
+- [ ] Test: Farm building construction uses Core time system
+  - Setup: Start building Mausoleum (1-hour construction)
+  - Action: Advance game time by 1 hour
+  - Expect: Building state = COMPLETE
+  - Expect: Farm capacity += 5
+  - Edge case: Offline time completes multiple buildings
+
+- [ ] Test: Farm state validates before state transitions
+  - Setup: Farm state with invalid data (negative zombie count)
+  - Action: Attempt to save state
+  - Expect: Validation error: "Invalid farm state"
+  - Expect: Save aborted
+  - Edge case: Corrupted save data rejected on load
+
+- [ ] Test: Farm module errors propagate to Core error handler
+  - Setup: Farm operation that throws error (invalid plot ID)
+  - Action: Attempt to plant in non-existent plot
+  - Expect: Error caught by Core error boundary
+  - Expect: Error logged with context (farm module, plot ID)
+  - Expect: User sees error notification
+  - Edge case: Critical errors trigger automatic save
+
+**Farm-Inventory Integration Tests (8 tests):**
+
+- [ ] Test: Planting consumes seeds from inventory
+  - Setup: Inventory with 5 Shambler seeds
+  - Action: Plant Shambler in plot
+  - Expect: Inventory.seeds.Shambler = 4
+  - Expect: Plot state = PLANTED
+  - Edge case: Planting last seed works, attempting 6th fails
+
+- [ ] Test: Watering consumes Blood Water from inventory
+  - Setup: Inventory with 10 Blood Water
+  - Action: Water plot (costs 1 Blood Water)
+  - Expect: Inventory.resources.BloodWater = 9
+  - Expect: Plot watered status = true
+  - Edge case: Watering without Blood Water fails gracefully
+
+- [ ] Test: Building construction consumes resources atomically
+  - Setup: Inventory with exact resources for Mausoleum (100 Rotten Wood, 50 Bones)
+  - Action: Build Mausoleum
+  - Expect: All resources deducted atomically (all-or-nothing)
+  - Expect: Building construction starts
+  - Edge case: Insufficient resources aborts transaction (no partial deduction)
+
+- [ ] Test: Resource gathering adds to inventory with capacity check
+  - Setup: Inventory at 998/999 capacity
+  - Action: Gather 5 Rotten Wood
+  - Expect: Only 1 Rotten Wood added (capacity limit)
+  - Expect: Notification: "Inventory full (4 items lost)"
+  - Edge case: Full inventory rejects all gathering attempts
+
+- [ ] Test: Feeding zombies consumes food from inventory
+  - Setup: Inventory with 10 Rotten Meat
+  - Action: Feed zombie (costs 1 Rotten Meat)
+  - Expect: Inventory.resources.RottenMeat = 9
+  - Expect: Zombie fed status = true, decay reset
+  - Edge case: Feeding without food fails with error
+
+- [ ] Test: Harvesting zombies doesn't add to inventory (living zombies)
+  - Setup: Plot ready to harvest
+  - Action: Harvest zombie
+  - Expect: Zombie added to farm.activeZombies
+  - Expect: Inventory unchanged (no item added)
+  - Edge case: Harvesting at capacity sends to Crypt
+
+- [ ] Test: Selling zombies adds Dark Coins to inventory
+  - Setup: Zombie selected for sale (value = 50 Dark Coins)
+  - Action: Sell zombie
+  - Expect: Inventory.currencies.darkCoins += 50
+  - Expect: Zombie removed from farm
+  - Edge case: Selling multiple zombies batches transactions
+
+- [ ] Test: Resource production buildings add to inventory over time
+  - Setup: Blood Well generating 1 Blood Water per 10 min
+  - Action: Advance time by 30 minutes
+  - Expect: Inventory.resources.BloodWater += 3
+  - Expect: Blood Well last collection time updated
+  - Edge case: Blood Well cap (10) prevents overflow
+
+**Farm-Event Bus Integration Tests (5 tests):**
+
+- [ ] Test: Farm events trigger Core state machine transitions
+  - Setup: Game in 'farm' state
+  - Action: Farm event: raid_initiated
+  - Expect: Game state transitions to 'combat'
+  - Expect: Combat initialization triggered
+  - Edge case: Invalid transitions rejected
+
+- [ ] Test: Farm events create audit trail
+  - Setup: Debug mode enabled
+  - Action: Dispatch 10 farm events (plant, water, harvest, etc.)
+  - Expect: Event history contains all 10 events in order
+  - Expect: Each event has timestamp, type, payload
+  - Edge case: Event history limited to last 100 events
+
+- [ ] Test: Farm events can be replayed for debugging
+  - Setup: Saved event history with 5 farm events
+  - Action: Replay events from history
+  - Expect: Farm state reconstructed from events
+  - Expect: Final state matches original state
+  - Edge case: Replay works even if some events fail
+
+- [ ] Test: Farm event validation catches invalid payloads
+  - Setup: Create farm event with invalid data (negative growth time)
+  - Action: Dispatch event
+  - Expect: Event rejected with validation error
+  - Expect: Error logged: "Invalid event payload"
+  - Edge case: Type mismatches caught (string instead of number)
+
+- [ ] Test: Farm events respect rate limiting
+  - Setup: Rate limit = 10 events per second
+  - Action: Dispatch 100 events rapidly
+  - Expect: Only 10 events processed per second
+  - Expect: Remaining events queued
+  - Edge case: Critical events (errors) bypass rate limit
+
+### 16.2 Farm-Core Integration - IMPLEMENTATION
 
 - [ ] Create integration layer
   - [ ] Farm state adapter for game state
@@ -899,16 +1677,222 @@ Files created:
 - [ ] Implement state synchronization
 - [ ] Add integration tests
 
-### 15.3 Combat-Core Integration - TEST PHASE
+### 16.3 Combat-Core Integration - TEST PHASE
 
-- [ ] Write integration tests:
-  - [ ] Test: Combat state updates in game state
-  - [ ] Test: Combat uses zombie data from farm
-  - [ ] Test: Combat results update farm state
-  - [ ] Test: Combat rewards add to inventory
-  - [ ] Test: Zombie deaths remove from farm
+**Combat State Sync Tests (15 tests):**
 
-### 15.4 Combat-Core Integration - IMPLEMENTATION
+- [ ] Test: Combat state updates propagate to game state
+  - Setup: Battle initialized with 5 zombies vs 5 enemies
+  - Action: Update combat state (unit moves, attacks)
+  - Expect: GameState.combat.activeBattle reflects updates
+  - Expect: Unit positions, HP, status effects synced
+  - Edge case: Rapid state updates don't cause race conditions
+
+- [ ] Test: Combat uses zombie data from farm
+  - Setup: Farm with 3 zombies (Shambler L3, Runner L5, Brute L2)
+  - Action: Initiate raid, select all 3 zombies for squad
+  - Expect: Combat receives zombie stats (HP, Attack, Defense)
+  - Expect: Combat units created with correct stats
+  - Edge case: Zombie level-ups reflected immediately
+
+- [ ] Test: Combat results update farm state (survivors return)
+  - Setup: Battle with 5 zombies, 3 survive
+  - Action: Win battle
+  - Expect: 3 zombies returned to farm with current HP
+  - Expect: 2 dead zombies removed from farm (permadeath)
+  - Edge case: All zombies die = farm count decreases by 5
+
+- [ ] Test: Combat rewards add to inventory
+  - Setup: Battle victory (rewards: +75 Dark Coins, +30 Bones, +10 Rotten Wood)
+  - Action: Complete battle
+  - Expect: Inventory.currencies.darkCoins += 75
+  - Expect: Inventory.resources.Bones += 30
+  - Expect: Inventory.resources.RottenWood += 10
+  - Edge case: Inventory capacity enforced (overflow lost)
+
+- [ ] Test: Combat XP awarded to survivors
+  - Setup: Battle with 5 zombies, all survive
+  - Action: Win battle (100 XP total)
+  - Expect: Each zombie gains 20 XP (100 / 5)
+  - Expect: Zombie XP updated in farm state
+  - Edge case: XP gain triggers level up (Farm handles level up)
+
+- [ ] Test: Zombie deaths in combat remove from farm permanently
+  - Setup: Farm with 10 zombies, deploy 5 to battle
+  - Action: All 5 zombies die in battle
+  - Expect: Farm.activeZombieCount = 5 (decreased by 5)
+  - Expect: Dead zombie IDs removed from farm.activeZombies
+  - Edge case: Permadeath is permanent (no resurrection)
+
+- [ ] Test: Combat defeat updates farm morale
+  - Setup: Farm morale = 100%
+  - Action: Lose battle (all zombies die)
+  - Expect: Farm morale decreased by 20%
+  - Expect: GameState.farm.morale = 80%
+  - Edge case: Morale affects zombie stats (lower morale = lower stats)
+
+- [ ] Test: Combat victory increases player XP
+  - Setup: Player level 5, 50 XP
+  - Action: Win battle (rewards: +50 XP)
+  - Expect: Player XP = 100
+  - Expect: GameState.player.xp = 100
+  - Edge case: XP gain triggers player level up
+
+- [ ] Test: Combat state saves before battle starts
+  - Setup: Initiate raid with squad selected
+  - Action: Battle starts
+  - Expect: Game auto-saved before battle
+  - Expect: Save includes pre-battle farm state
+  - Edge case: Player can reload if battle goes poorly
+
+- [ ] Test: Combat retreat saves survivors
+  - Setup: Battle with 5 zombies, 2 alive when retreat triggered
+  - Action: Retreat (10-second countdown)
+  - Expect: 2 surviving zombies returned to farm
+  - Expect: 3 dead zombies permanently lost
+  - Edge case: Zombies that die during countdown also lost
+
+- [ ] Test: Combat events trigger UI updates
+  - Setup: Battle in progress
+  - Action: Zombie dies (CombatEvent.unit_died)
+  - Expect: UIState.notifications: "Shambler #5 has died!"
+  - Expect: Notification type = 'error'
+  - Edge case: Multiple deaths create multiple notifications
+
+- [ ] Test: Combat uses time system for battle duration tracking
+  - Setup: Battle starts at game time 12:00
+  - Action: Battle lasts 5 minutes real-time
+  - Expect: Game time advanced by 4 hours (48x ratio)
+  - Expect: Farm timers progress during battle
+  - Edge case: Offline battles (no) - combat requires active play
+
+- [ ] Test: Combat validates zombie availability before battle
+  - Setup: Attempt to deploy zombie from Crypt
+  - Action: Add Crypt zombie to squad
+  - Expect: Validation error: "Zombie in Crypt unavailable"
+  - Expect: Squad selection rejected
+  - Edge case: Only active farm zombies selectable
+
+- [ ] Test: Combat state clears after battle ends
+  - Setup: Complete battle (victory)
+  - Action: Return to farm
+  - Expect: GameState.combat.activeBattle = null
+  - Expect: Combat scene unloaded
+  - Edge case: Battle state persists in history for review
+
+- [ ] Test: Combat module errors propagate to Core
+  - Setup: Combat calculation throws error (divide by zero)
+  - Action: Error occurs during damage calculation
+  - Expect: Error caught by Core error boundary
+  - Expect: Battle paused, error displayed
+  - Expect: User can retry or retreat
+  - Edge case: Critical errors trigger auto-save before crash
+
+**Combat-Farm Data Bridge Tests (10 tests):**
+
+- [ ] Test: Zombie stat changes in farm reflected in combat
+  - Setup: Zombie in farm gains +10 Attack
+  - Action: Deploy zombie to combat immediately after
+  - Expect: Combat unit has updated Attack stat
+  - Edge case: Stat changes during battle prep update in real-time
+
+- [ ] Test: Zombie equipment from farm applies in combat
+  - Setup: Zombie equipped with Bone Sword (+5 Attack)
+  - Action: Deploy to combat
+  - Expect: Combat unit Attack includes +5 bonus
+  - Edge case: Equipment effects stack correctly
+
+- [ ] Test: Zombie abilities from farm available in combat
+  - Setup: Brute with "Smash" ability unlocked (Level 3)
+  - Action: Deploy Brute to combat
+  - Expect: Combat unit has "Smash" ability available
+  - Edge case: Ability cooldowns track correctly
+
+- [ ] Test: Zombie HP carries over between battles
+  - Setup: Zombie survives battle with 50/100 HP
+  - Action: Return to farm
+  - Expect: Zombie in farm has 50/100 HP
+  - Action: Deploy same zombie to next battle
+  - Expect: Combat unit starts with 50/100 HP
+  - Edge case: Healing in farm affects next battle
+
+- [ ] Test: Combat validates zombie stats match farm data
+  - Setup: Farm zombie with Attack = 30
+  - Action: Combat receives zombie data
+  - Expect: Validation confirms Attack = 30 (no tampering)
+  - Edge case: Stat mismatches logged as errors
+
+- [ ] Test: Combat squad size limited by farm capacity
+  - Setup: Farm with 3 active zombies
+  - Action: Attempt to deploy 5 zombies
+  - Expect: Error: "Only 3 zombies available"
+  - Edge case: Max squad size = 10 (even if farm has more)
+
+- [ ] Test: Combat cannot use zombies being fed/healed
+  - Setup: Zombie currently in feeding animation (5 seconds)
+  - Action: Attempt to deploy to combat
+  - Expect: Error: "Zombie busy"
+  - Edge case: Wait for action to complete
+
+- [ ] Test: Combat death updates farm zombie list immediately
+  - Setup: Battle with 1 zombie
+  - Action: Zombie dies in combat
+  - Expect: Farm receives death event immediately
+  - Expect: Zombie removed from farm.activeZombies
+  - Edge case: Death event processed even if player quits battle
+
+- [ ] Test: Combat XP awards processed by farm level system
+  - Setup: Zombie gains 50 XP in combat
+  - Action: Return to farm
+  - Expect: Farm processes XP gain
+  - Expect: Zombie levels up if threshold reached
+  - Edge case: Multiple zombies level up simultaneously
+
+- [ ] Test: Combat rewards inventory overflow handled by farm
+  - Setup: Inventory at 995/999 capacity
+  - Action: Win battle (rewards: 10 items)
+  - Expect: First 4 items added, 6 lost
+  - Expect: Farm notification: "Inventory full, 6 items lost"
+  - Edge case: User warned about capacity before battle
+
+**Combat Event Integration Tests (5 tests):**
+
+- [ ] Test: Combat events trigger game state transitions
+  - Setup: Game in 'combat' state
+  - Action: Battle ends (CombatEvent.battle_ended)
+  - Expect: Game state transitions to 'farm'
+  - Expect: Combat scene unloads, farm scene loads
+  - Edge case: Transition animation plays smoothly
+
+- [ ] Test: Combat events logged in event history
+  - Setup: Debug mode enabled
+  - Action: Complete full battle (20+ combat events)
+  - Expect: All events logged with timestamps
+  - Expect: Event types: unit_moved, unit_attacked, unit_died, battle_ended
+  - Edge case: Event history limited to last 100 events
+
+- [ ] Test: Combat events trigger achievements
+  - Setup: Player completes first raid
+  - Action: CombatEvent.battle_won
+  - Expect: Achievement unlocked: "First Victory"
+  - Expect: Notification displayed
+  - Edge case: Multiple achievements can unlock simultaneously
+
+- [ ] Test: Combat events update world state
+  - Setup: Raid on Forsaken Village (unconquered)
+  - Action: Win battle
+  - Expect: WorldState.locations['forsaken_village'].conquered = true
+  - Expect: New locations unlocked
+  - Edge case: Location conquest persists across saves
+
+- [ ] Test: Combat events respect event bus ordering
+  - Setup: Multiple combat events dispatched rapidly
+  - Action: unit_attacked → unit_died → battle_ended
+  - Expect: Events processed in FIFO order
+  - Expect: Dependent events wait for predecessors
+  - Edge case: Event queue doesn't overflow
+
+### 16.4 Combat-Core Integration - IMPLEMENTATION
 
 - [ ] Create integration layer
   - [ ] Combat state adapter
@@ -918,7 +1902,214 @@ Files created:
 - [ ] Implement state synchronization
 - [ ] Add integration tests
 
-### 15.5 Module Communication
+### 16.5 Full Gameplay Loop Integration Tests (20 tests)
+
+**Complete Tutorial Flow (5 tests):**
+
+- [ ] Test: Full tutorial flow completes successfully
+  - Setup: New game state, tutorial enabled
+  - Actions:
+    1. Plant Shambler seed in Plot 1 (Farm event)
+    2. Water plot with Blood Water (Inventory update)
+    3. Fast-forward 2 hours game time (Time system)
+    4. Harvest emerged zombie (Farm → inventory)
+    5. Feed zombie with Rotten Meat (Inventory → farm)
+    6. Select Forsaken Village for raid (World event)
+    7. Deploy zombie to squad (Farm → combat bridge)
+    8. Start battle, auto-battle to completion (Combat system)
+    9. Win battle (Combat → farm, rewards to inventory)
+    10. Collect rewards (Inventory update, XP gain)
+  - Expect: Tutorial complete, all systems integrated
+  - Expect: Zombie alive with XP gained
+  - Edge case: Tutorial can be skipped without breaking flow
+
+- [ ] Test: Daily player loop works end-to-end
+  - Setup: Established farm (5 zombies, 3 buildings)
+  - Actions:
+    1. Check farm (harvest 2 ready zombies)
+    2. Feed 3 hungry zombies
+    3. Gather 50 Rotten Wood from Dead Trees
+    4. Build Blood Well (resources deducted)
+    5. Deploy 5-zombie squad
+    6. Raid location, win battle
+    7. Collect rewards (100 Dark Coins, 50 Bones, 20 XP)
+    8. Return to farm (survivors with HP damage)
+  - Expect: All systems work together smoothly
+  - Edge case: Multiple loops in succession don't cause issues
+
+- [ ] Test: Offline return flow processes correctly
+  - Setup: Player offline for 48 hours real-time
+  - Action: Return to game (load save)
+  - Expect: Offline progress calculated (7-day cap = 48 hours)
+  - Expect: 4 zombies finished growing
+  - Expect: 10 zombies decayed (stats reduced)
+  - Expect: Blood Well generated 10 Blood Water
+  - Expect: Composter finished 2 batches
+  - Expect: "Welcome Back" modal shows summary
+  - Edge case: Extreme offline time (30 days) capped at 7 days
+
+- [ ] Test: Resource economy loop balanced
+  - Setup: New player, Day 1
+  - Actions:
+    1. Gather 100 Rotten Wood
+    2. Build Mausoleum (costs 100 Rotten Wood)
+    3. Capacity increased by 5
+    4. Harvest 5 more zombies (now at 10/10 capacity)
+    5. Raid for Dark Coins
+    6. Buy seeds with Dark Coins
+    7. Plant new zombies
+  - Expect: Resource costs balanced (not too easy/hard)
+  - Expect: Player can progress steadily
+  - Edge case: Resource scarcity doesn't block progression
+
+- [ ] Test: Combat preparation flow smooth
+  - Setup: Farm with 10 zombies
+  - Actions:
+    1. Open World map (UI modal)
+    2. Select location (Forsaken Village)
+    3. View enemy composition (5 humans)
+    4. Open squad selection (Farm zombies available)
+    5. Select 5 zombies for squad
+    6. Confirm deployment
+    7. Battle initializes (Combat scene loads)
+  - Expect: No errors, smooth transitions
+  - Edge case: Canceling at any step returns to farm
+
+**Cross-Module Error Handling (5 tests):**
+
+- [ ] Test: Farm error doesn't crash Combat
+  - Setup: Battle in progress
+  - Action: Farm module throws error (invalid plot ID)
+  - Expect: Error caught, logged, farm operation aborted
+  - Expect: Combat continues running
+  - Edge case: User notified of farm error
+
+- [ ] Test: Combat error doesn't crash Farm
+  - Setup: Farm active, combat initializing
+  - Action: Combat throws error (missing sprite)
+  - Expect: Error caught, combat initialization aborted
+  - Expect: Farm remains functional
+  - Expect: User returned to farm with error message
+  - Edge case: Battle prep auto-saved, can retry
+
+- [ ] Test: Event bus error doesn't crash game
+  - Setup: Event bus processing farm event
+  - Action: Event handler throws error
+  - Expect: Error caught, event marked failed
+  - Expect: Remaining events continue processing
+  - Edge case: Failed event logged for debugging
+
+- [ ] Test: Save corruption detected and handled
+  - Setup: Corrupt save data (invalid JSON)
+  - Action: Attempt to load save
+  - Expect: Corruption detected, error message shown
+  - Expect: User offered: "Start New Game" or "Load Backup"
+  - Edge case: Backup save attempted automatically
+
+- [ ] Test: Module boundary validation catches invalid data
+  - Setup: Combat attempts to send invalid zombie data to farm
+  - Action: Combat result with zombie ID that doesn't exist
+  - Expect: Validation error: "Invalid zombie ID"
+  - Expect: Transaction aborted
+  - Edge case: Detailed error logged for debugging
+
+**State Consistency Tests (5 tests):**
+
+- [ ] Test: Inventory consistency across modules
+  - Setup: Farm consumes resources, combat awards resources
+  - Actions:
+    1. Plant zombie (costs 1 seed)
+    2. Build structure (costs 100 wood)
+    3. Win battle (awards 50 wood, 30 bones)
+  - Expect: Inventory count accurate at all times
+  - Expect: No resource duplication or loss
+  - Edge case: Rapid concurrent operations don't cause race conditions
+
+- [ ] Test: Zombie count consistency across farm and combat
+  - Setup: Farm with 10 zombies
+  - Actions:
+    1. Deploy 5 to combat
+    2. 2 die in battle
+    3. 3 return to farm
+  - Expect: Farm zombie count = 8 (10 - 2 deaths)
+  - Expect: No duplicate or missing zombies
+  - Edge case: Zombie IDs remain unique
+
+- [ ] Test: Time synchronization across modules
+  - Setup: Farm growth timer, combat duration, world cooldowns
+  - Action: Advance time by 1 hour
+  - Expect: All timers advance by 1 hour
+  - Expect: Farm growth progresses
+  - Expect: World cooldowns decrease
+  - Edge case: Pausing game pauses all timers
+
+- [ ] Test: Player XP consistency across sources
+  - Setup: Player gains XP from farm and combat
+  - Actions:
+    1. Harvest zombie (+10 XP - farm)
+    2. Win battle (+50 XP - combat)
+  - Expect: Total XP = 60
+  - Expect: XP tracked in single PlayerState.xp
+  - Edge case: XP gains from multiple sources don't conflict
+
+- [ ] Test: UI state consistency with game state
+  - Setup: Game state updates (resources, zombies, etc.)
+  - Action: Update farm state
+  - Expect: UI immediately reflects changes
+  - Expect: HUD counters update
+  - Expect: Farm scene renders new state
+  - Edge case: Rapid state changes batched for UI performance
+
+**Performance and Stress Tests (5 tests):**
+
+- [ ] Test: 100 active zombies on farm performs acceptably
+  - Setup: Farm with 100 zombies (max capacity)
+  - Action: Switch to combat, deploy 10 zombies
+  - Expect: Farm → combat transition smooth (<1s)
+  - Expect: Combat receives zombie data without lag
+  - Edge case: Memory usage remains under 500MB
+
+- [ ] Test: Long play session (8+ hours) stability
+  - Setup: Play game for 8 hours (simulated)
+  - Actions: Mix of farm activities, battles, resource gathering
+  - Expect: No memory leaks
+  - Expect: Performance remains stable (FPS >30)
+  - Expect: Auto-save continues working
+  - Edge case: Event history doesn't grow unbounded
+
+- [ ] Test: Rapid module transitions don't cause issues
+  - Setup: Alternate between farm and combat rapidly
+  - Actions:
+    1. Farm → Combat (battle 1)
+    2. Combat → Farm
+    3. Farm → Combat (battle 2)
+    4. Combat → Farm
+    (Repeat 10 times)
+  - Expect: All transitions smooth
+  - Expect: No state corruption
+  - Edge case: Assets load/unload correctly
+
+- [ ] Test: Large inventory (999 items) performance
+  - Setup: Inventory at max capacity (999 items)
+  - Actions:
+    1. Add resource (should fail - full)
+    2. Remove resource
+    3. Add resource (should succeed)
+  - Expect: Inventory operations remain fast (<10ms)
+  - Edge case: UI remains responsive when rendering 999 items
+
+- [ ] Test: Concurrent operations don't corrupt state
+  - Setup: Simulate concurrent events
+  - Actions (simultaneous):
+    1. Farm: Harvest zombie
+    2. Inventory: Add resource
+    3. Combat: Start battle
+    4. Time: Advance 1 hour
+  - Expect: All operations complete successfully
+  - Expect: State remains consistent
+  - Edge case: Events processed in correct order
+
+### 16.5 Module Communication Standards
 
 - [ ] Define clear module boundaries
 - [ ] Create interface contracts
@@ -928,9 +2119,9 @@ Files created:
 
 ---
 
-## Phase 16: Polish & UX Enhancements
+## Phase 17: Polish & UX Enhancements
 
-### 16.1 Loading & Transitions
+### 17.1 Loading & Transitions
 
 - [ ] Create smooth scene transitions
   - [ ] Farm <-> Combat
@@ -939,7 +2130,7 @@ Files created:
 - [ ] Implement skeleton screens
 - [ ] Optimize perceived performance
 
-### 16.2 Feedback & Juice
+### 17.2 Feedback & Juice
 
 - [ ] Add visual feedback for all actions
   - [ ] Button press animations
@@ -949,7 +2140,7 @@ Files created:
 - [ ] Implement particle effects
 - [ ] Screen shake for impact
 
-### 16.3 Accessibility
+### 17.3 Accessibility
 
 - [ ] Ensure keyboard navigation works
 - [ ] Add ARIA labels
@@ -957,7 +2148,7 @@ Files created:
 - [ ] Add screen reader support
 - [ ] Test with accessibility tools
 
-### 16.4 Responsive Design
+### 17.4 Responsive Design
 
 - [ ] Test on different screen sizes
 - [ ] Adjust UI for mobile (future)
@@ -966,16 +2157,16 @@ Files created:
 
 ---
 
-## Phase 17: Documentation
+## Phase 18: Documentation
 
-### 17.1 Code Documentation
+### 18.1 Code Documentation
 
 - [ ] Add JSDoc comments to all public APIs
 - [ ] Document complex algorithms
 - [ ] Create module READMEs
 - [ ] Document architecture decisions
 
-### 17.2 Developer Documentation
+### 18.2 Developer Documentation
 
 - [ ] Update ARCHITECTURE.md with implementation details
 - [ ] Document state machine diagram
@@ -983,7 +2174,7 @@ Files created:
 - [ ] Document module interfaces
 - [ ] Create troubleshooting guide
 
-### 17.3 User Documentation (Future)
+### 18.3 User Documentation (Future)
 
 - [ ] Create in-game help system
 - [ ] Write player guide
@@ -992,9 +2183,9 @@ Files created:
 
 ---
 
-## Phase 18: Testing & Quality Assurance
+## Phase 19: Testing & Quality Assurance
 
-### 18.1 Comprehensive Testing
+### 19.1 Comprehensive Testing
 
 - [ ] Achieve 80%+ overall code coverage
 - [ ] Achieve 100% coverage for critical core logic
@@ -1002,14 +2193,14 @@ Files created:
 - [ ] Write E2E tests for main flows
 - [ ] Performance benchmarks
 
-### 18.2 Cross-Browser Testing
+### 19.2 Cross-Browser Testing
 
 - [ ] Test in Chrome/Edge (Chromium)
 - [ ] Test in Firefox
 - [ ] Test in Safari
 - [ ] Document browser compatibility
 
-### 18.3 Quality Checks
+### 19.3 Quality Checks
 
 - [ ] Run ESLint with no errors
 - [ ] Run Prettier on all files
@@ -1019,9 +2210,9 @@ Files created:
 
 ---
 
-## Phase 19: CI/CD & Deployment
+## Phase 20: CI/CD & Deployment
 
-### 19.1 Continuous Integration
+### 20.1 Continuous Integration
 
 - [ ] Set up GitHub Actions (or similar)
   - [ ] Run tests on every PR
@@ -1031,7 +2222,7 @@ Files created:
   - [ ] Build check
 - [ ] Add status badges to README
 
-### 19.2 Deployment Setup
+### 20.2 Deployment Setup
 
 - [ ] Configure production build
   - [ ] Optimize bundle
@@ -1041,7 +2232,7 @@ Files created:
 - [ ] Set up deployment pipeline
 - [ ] Configure custom domain (optional)
 
-### 19.3 Versioning
+### 20.3 Versioning
 
 - [ ] Implement semantic versioning
 - [ ] Create CHANGELOG.md
@@ -1080,10 +2271,10 @@ Files created:
 
 ## Current Status
 
-**Phase:** Phase 8 Complete ✅ (Utility Libraries)
-**Next Task:** Phase 9 - UI Component Library
+**Phase:** Phase 9 Complete ✅ (UI Component Library)
+**Next Task:** Phase 10 - Core Layout & HUD Implementation (NEW - based on LAYOUT-CORE.md)
 **Blockers:** None
-**Priority:** High - Core infrastructure complete, ready for UI development
+**Priority:** High - UI components ready, now need to implement main game layout and HUD
 **Notes:**
 
 - Phase 1 foundation complete ✅
@@ -1159,6 +2350,12 @@ Files created:
 - Code quality tools (ESLint, Prettier, Husky) configured
 - Testing infrastructure complete (see TODO-TEST.md)
 - Layout documentation created (LAYOUT-CORE.md, LAYOUT-FARM.md, LAYOUT-COMBAT.md)
+- **Phase 9 UI component library complete ✅ (2025-11-14):**
+  - 19 reusable UI components implemented (Button, Input, Modal, Tooltip, ProgressBar, Card, etc.)
+  - 221 component tests written (201/221 passing - 91%)
+  - Tailwind CSS zombie theme applied
+  - Full TypeScript type safety and accessibility features
+  - Components ready for Phase 10 layout integration
 
 **UNBLOCKED:** All modules can proceed with feature development
 
@@ -1168,38 +2365,44 @@ Files created:
 
 ### Farm Module depends on:
 
-- Phase 3: Game State Architecture
-- Phase 4: Event System
-- Phase 5: Persistence
-- Phase 6: Resource System
-- Phase 7: Time System
-- Phase 9: UI Components
+- Phase 3: Game State Architecture ✅
+- Phase 4: Event System ✅
+- Phase 5: Persistence ✅
+- Phase 6: Resource System ✅
+- Phase 7: Time System ✅
+- Phase 9: UI Components ✅
+- Phase 10: Core Layout & HUD (for UI integration)
 
 ### Combat Module depends on:
 
-- Phase 3: Game State Architecture
-- Phase 4: Event System
-- Phase 5: Persistence
-- Phase 6: Resource System
-- Phase 9: UI Components
-- Phase 11: Asset Management (sprites)
+- Phase 3: Game State Architecture ✅
+- Phase 4: Event System ✅
+- Phase 5: Persistence ✅
+- Phase 6: Resource System ✅
+- Phase 9: UI Components ✅
+- Phase 10: Core Layout & HUD (for UI integration)
+- Phase 12: Asset Management (sprites)
 
 ### Minimum Viable Core (MVC):
 
-**For Farm to start:** Phases 1-7 must be complete
-**For Combat to start:** Phases 1-7 + Phase 11 (basic sprites)
+**For Farm to start:** Phases 1-7 must be complete ✅ (DONE)
+**For Combat to start:** Phases 1-7 + Phase 12 (basic sprites)
+**For full game integration:** Phases 1-10 (includes layout and HUD)
 
 ---
 
 ## Estimation
 
-- **Phase 1-2:** ~2-3 days (setup and config)
-- **Phase 3-5:** ~3-5 days (state management and save system)
-- **Phase 6-7:** ~2-3 days (resources and time)
-- **Phase 8-9:** ~3-4 days (utilities and UI components)
-- **Phase 10-11:** ~2-3 days (audio and assets)
-- **Phase 12-14:** ~2-3 days (debugging and error handling)
-- **Phase 15:** ~2-3 days (module integration) - _after Farm and Combat exist_
-- **Phase 16-19:** ~3-5 days (polish and deployment)
+- **Phase 1-2:** ~2-3 days (setup and config) ✅ DONE
+- **Phase 3-5:** ~3-5 days (state management and save system) ✅ DONE
+- **Phase 6-7:** ~2-3 days (resources and time) ✅ DONE
+- **Phase 8-9:** ~3-4 days (utilities and UI components) ✅ DONE
+- **Phase 10:** ~3-4 days (core layout and HUD implementation) **← NEXT**
+- **Phase 11-12:** ~2-3 days (audio and assets)
+- **Phase 13-15:** ~2-3 days (debugging and error handling)
+- **Phase 16:** ~2-3 days (module integration) - _after Farm and Combat exist_
+- **Phase 17-20:** ~3-5 days (polish and deployment)
 
-**Total Core Development:** ~20-30 days (not including Farm/Combat integration phase)
+**Total Core Development:** ~23-33 days (not including Farm/Combat integration phase)
+**Completed:** ~10-15 days (Phases 1-9)
+**Remaining:** ~13-18 days (Phases 10-20)

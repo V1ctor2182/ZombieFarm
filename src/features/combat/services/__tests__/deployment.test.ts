@@ -236,7 +236,9 @@ describe('deployment', () => {
 
       const result = validateSquadComposition(squad, 5);
       expect(result.isValid).toBe(true);
-      expect(result.warnings).toContain('Squad has no tank units (consider adding Brute or high-defense zombies)');
+      expect(result.warnings).toContain(
+        'Squad has no tank units (consider adding Brute or high-defense zombies)'
+      );
     });
 
     it('warns about lack of ranged units', () => {
@@ -420,7 +422,11 @@ describe('deployment', () => {
         createTestZombie({ id: 'shambler1', type: 'shambler', stats: { defense: 10, attack: 15 } }),
         createTestZombie({ id: 'shambler2', type: 'shambler', stats: { defense: 10, attack: 15 } }),
         createTestZombie({ id: 'spitter1', type: 'spitter', stats: { defense: 5, attack: 20 } }),
-        createTestZombie({ id: 'runner1', type: 'runner', stats: { defense: 8, attack: 12, speed: 2.0 } }),
+        createTestZombie({
+          id: 'runner1',
+          type: 'runner',
+          stats: { defense: 8, attack: 12, speed: 2.0 },
+        }),
       ];
 
       const suggestion = suggestSquadComposition(availableZombies, 3, 'balanced');

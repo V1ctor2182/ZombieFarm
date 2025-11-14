@@ -20,6 +20,7 @@ describe('ErrorBoundary', () => {
   });
 
   afterEach(() => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call
     (console.error as jest.Mock).mockRestore();
   });
 
@@ -71,10 +72,10 @@ describe('ErrorBoundary', () => {
     );
 
     expect(handleError).toHaveBeenCalled();
-    expect(handleError).toHaveBeenCalledWith(
-      expect.any(Error),
-      expect.objectContaining({ componentStack: expect.any(String) })
-    );
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+    const [error, errorInfo] = handleError.mock.calls[0];
+    expect(error).toBeInstanceOf(Error);
+    expect(errorInfo).toHaveProperty('componentStack');
   });
 
   it('resets error state after re-render with no error', () => {

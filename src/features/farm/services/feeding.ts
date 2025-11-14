@@ -273,12 +273,12 @@ export function feedMultipleZombies(
 
       // Track resources consumed
       for (const [resource, amount] of Object.entries(result.data.feedResult.resourcesConsumed)) {
-        totalResourcesConsumed[resource as string] = (totalResourcesConsumed[resource as string] || 0) + amount;
+        totalResourcesConsumed[resource] = (totalResourcesConsumed[resource] || 0) + amount;
       }
 
       successfullyFed.push(result.data.feedResult);
     } else {
-      failed.push({ zombieId, reason: result.error as string });
+      failed.push({ zombieId, reason: result.error });
     }
   }
 

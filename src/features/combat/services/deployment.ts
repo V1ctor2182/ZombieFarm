@@ -102,7 +102,10 @@ export function getMaxSquadSize(commandCenterLevel: number): number {
  * @param inCombatZombieIds - Set of zombie IDs currently in combat
  * @returns True if zombie can be deployed
  */
-export function isZombieAvailable(zombie: Zombie, inCombatZombieIds: Set<string> = new Set()): boolean {
+export function isZombieAvailable(
+  zombie: Zombie,
+  inCombatZombieIds: Set<string> = new Set()
+): boolean {
   // Must be alive
   if (zombie.stats.hp <= 0) {
     return false;
@@ -123,7 +126,10 @@ export function isZombieAvailable(zombie: Zombie, inCombatZombieIds: Set<string>
  * @param inCombatZombieIds - Set of zombie IDs currently in combat (optional)
  * @returns Array of available zombies
  */
-export function getAvailableZombies(activeZombies: Zombie[], inCombatZombieIds: Set<string> = new Set()): Zombie[] {
+export function getAvailableZombies(
+  activeZombies: Zombie[],
+  inCombatZombieIds: Set<string> = new Set()
+): Zombie[] {
   return activeZombies.filter((z) => isZombieAvailable(z, inCombatZombieIds));
 }
 
@@ -222,8 +228,7 @@ export function validateSquadComposition(
   }
 
   // HP warning
-  const avgHpPercent =
-    squad.reduce((sum, z) => sum + z.stats.hp / z.stats.maxHp, 0) / squad.length;
+  const avgHpPercent = squad.reduce((sum, z) => sum + z.stats.hp / z.stats.maxHp, 0) / squad.length;
   if (avgHpPercent < 0.5) {
     warnings.push('Squad average HP is low (below 50%)');
   }

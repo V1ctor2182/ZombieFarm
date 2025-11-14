@@ -298,9 +298,7 @@ export function applyHappinessRecovery(zombie: Zombie, _farmState: FarmState): Z
  * @param happiness - Happiness value (0-100)
  * @returns Modifier object with stat and decay adjustments
  */
-export function getHappinessModifier(
-  happiness: number
-): {
+export function getHappinessModifier(happiness: number): {
   statModifier: number;
   decayModifier: number;
 } {
