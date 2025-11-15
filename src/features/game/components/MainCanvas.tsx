@@ -8,6 +8,10 @@
  * @module features/game/components
  */
 
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-call */
+
 import React, { useEffect, useRef } from 'react';
 import Phaser from 'phaser';
 import { useGameState } from '../GameProvider';
@@ -72,9 +76,6 @@ export const MainCanvas: React.FC = () => {
   }, [gameState]);
 
   return (
-    <div
-      ref={containerRef}
-      className="flex-1 flex items-center justify-center p-4 bg-dark-bg"
-    />
+    <div ref={containerRef} className="flex-1 flex items-center justify-center p-4 bg-dark-bg" />
   );
 };

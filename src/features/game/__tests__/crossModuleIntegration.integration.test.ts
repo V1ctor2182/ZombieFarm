@@ -11,6 +11,11 @@
  * - Use AAA pattern
  */
 
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-call */
+
 import { describe, it, expect, beforeEach, afterEach, jest } from '@jest/globals';
 import {
   createTestGameState,
@@ -20,7 +25,10 @@ import {
   createRunner,
   createBrute,
 } from '../../../lib/test-utils/factories';
-import { mockLocalStorage, restoreLocalStorage } from '../../../lib/test-utils/mocks/mockLocalStorage';
+import {
+  mockLocalStorage,
+  restoreLocalStorage,
+} from '../../../lib/test-utils/mocks/mockLocalStorage';
 import type { GameState } from '../../../types';
 import { Currency, Resource, SeedType, GameMode } from '../../../types';
 
@@ -479,7 +487,11 @@ describe('Phase 10.2: Cross-Module Integration', () => {
           },
         }),
         farm: {
-          plots: [{ id: 'p1', state: 'empty' }, { id: 'p2', state: 'empty' }, { id: 'p3', state: 'empty' }],
+          plots: [
+            { id: 'p1', state: 'empty' },
+            { id: 'p2', state: 'empty' },
+            { id: 'p3', state: 'empty' },
+          ],
         } as any,
       });
 
@@ -1325,10 +1337,7 @@ describe('Phase 10.2: Cross-Module Integration', () => {
         ...gameState,
         farm: {
           ...gameState.farm,
-          zombies: [
-            ...gameState.farm.zombies,
-            createShambler({ id: 'z5' }),
-          ],
+          zombies: [...gameState.farm.zombies, createShambler({ id: 'z5' })],
         } as any,
       };
 

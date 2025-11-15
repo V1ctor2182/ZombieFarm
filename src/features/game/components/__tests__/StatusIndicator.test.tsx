@@ -35,18 +35,14 @@ describe('StatusIndicator', () => {
 
   describe('Pulse Animation', () => {
     it('applies pulse animation when pulse is true', () => {
-      const { container } = render(
-        <StatusIndicator label="Saving..." icon="💾" pulse={true} />
-      );
+      const { container } = render(<StatusIndicator label="Saving..." icon="💾" pulse={true} />);
 
       const indicator = container.firstChild as HTMLElement;
       expect(indicator).toHaveClass('animate-pulse');
     });
 
     it('does not apply pulse animation when pulse is false', () => {
-      const { container } = render(
-        <StatusIndicator label="Saved" icon="✓" pulse={false} />
-      );
+      const { container } = render(<StatusIndicator label="Saved" icon="✓" pulse={false} />);
 
       const indicator = container.firstChild as HTMLElement;
       expect(indicator).not.toHaveClass('animate-pulse');
@@ -118,9 +114,7 @@ describe('StatusIndicator', () => {
     });
 
     it('renders "Unsaved changes" status', () => {
-      render(
-        <StatusIndicator label="Unsaved changes" icon="⚠️" color="warning-yellow" />
-      );
+      render(<StatusIndicator label="Unsaved changes" icon="⚠️" color="warning-yellow" />);
 
       expect(screen.getByText('Unsaved changes')).toBeInTheDocument();
     });
@@ -139,9 +133,7 @@ describe('StatusIndicator', () => {
 
     colorVariants.forEach((color) => {
       it(`applies ${color} color class`, () => {
-        const { container } = render(
-          <StatusIndicator label="Test" color={color} />
-        );
+        const { container } = render(<StatusIndicator label="Test" color={color} />);
 
         const indicator = container.firstChild as HTMLElement;
         expect(indicator).toHaveClass(`text-${color}`);
@@ -180,7 +172,7 @@ describe('StatusIndicator', () => {
     });
 
     it('applies font weight for emphasis', () => {
-      const { container } = render(<StatusIndicator label="Day 5" icon="☀️" />);
+      render(<StatusIndicator label="Day 5" icon="☀️" />);
 
       const label = screen.getByText('Day 5');
       expect(label).toHaveClass('font-semibold');
@@ -189,9 +181,7 @@ describe('StatusIndicator', () => {
 
   describe('Edge Cases', () => {
     it('handles long labels gracefully', () => {
-      render(
-        <StatusIndicator label="This is a very long status indicator label" />
-      );
+      render(<StatusIndicator label="This is a very long status indicator label" />);
 
       expect(screen.getByText(/very long status/i)).toBeInTheDocument();
     });

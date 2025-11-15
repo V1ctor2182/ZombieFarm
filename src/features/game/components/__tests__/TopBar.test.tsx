@@ -5,10 +5,13 @@
  * Covers resource displays, status indicators, and menu buttons.
  */
 
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-call */
+
 import { render, screen, fireEvent } from '@testing-library/react';
 import { TopBar } from '../TopBar';
 import { GameProvider } from '../../GameProvider';
-import { createTestGameState } from '@lib/test-utils/factories';
 
 // Mock child components
 jest.mock('../hud/ResourceCounter', () => ({

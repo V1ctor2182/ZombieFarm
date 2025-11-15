@@ -5,7 +5,7 @@
  * Covers all variants (compact, detailed, large) and different resource types.
  */
 
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { ResourceCounter } from '../hud/ResourceCounter';
 
 describe('ResourceCounter', () => {
@@ -30,9 +30,7 @@ describe('ResourceCounter', () => {
     });
 
     it('applies compact styling classes', () => {
-      const { container } = render(
-        <ResourceCounter icon="💰" value={100} variant="compact" />
-      );
+      const { container } = render(<ResourceCounter icon="💰" value={100} variant="compact" />);
 
       const wrapper = container.firstChild as HTMLElement;
       expect(wrapper).toHaveClass('flex', 'items-center', 'space-x-1');
@@ -41,14 +39,7 @@ describe('ResourceCounter', () => {
 
   describe('Detailed Variant', () => {
     it('renders icon, label, and value in detailed mode', () => {
-      render(
-        <ResourceCounter
-          icon="💰"
-          label="Dark Coins"
-          value={1250}
-          variant="detailed"
-        />
-      );
+      render(<ResourceCounter icon="💰" label="Dark Coins" value={1250} variant="detailed" />);
 
       expect(screen.getByText('💰')).toBeInTheDocument();
       expect(screen.getByText('Dark Coins')).toBeInTheDocument();
@@ -71,14 +62,7 @@ describe('ResourceCounter', () => {
     });
 
     it('formats value with thousands separators in detailed mode', () => {
-      render(
-        <ResourceCounter
-          icon="💰"
-          label="Dark Coins"
-          value={1234567}
-          variant="detailed"
-        />
-      );
+      render(<ResourceCounter icon="💰" label="Dark Coins" value={1234567} variant="detailed" />);
 
       expect(screen.getByText('1,234,567')).toBeInTheDocument();
     });
@@ -99,19 +83,12 @@ describe('ResourceCounter', () => {
       expect(screen.getByText('💰')).toBeInTheDocument();
       expect(screen.getByText('Dark Coins')).toBeInTheDocument();
       expect(screen.getByText('1,250')).toBeInTheDocument();
-      expect(
-        screen.getByText(/primary currency/i)
-      ).toBeInTheDocument();
+      expect(screen.getByText(/primary currency/i)).toBeInTheDocument();
     });
 
     it('applies card styling in large mode', () => {
       const { container } = render(
-        <ResourceCounter
-          icon="💰"
-          label="Dark Coins"
-          value={1250}
-          variant="large"
-        />
+        <ResourceCounter icon="💰" label="Dark Coins" value={1250} variant="large" />
       );
 
       const wrapper = container.firstChild as HTMLElement;
@@ -153,40 +130,19 @@ describe('ResourceCounter', () => {
 
   describe('Different Resource Types', () => {
     it('renders Dark Coins correctly', () => {
-      render(
-        <ResourceCounter
-          icon="💰"
-          label="Dark Coins"
-          value={1250}
-          variant="detailed"
-        />
-      );
+      render(<ResourceCounter icon="💰" label="Dark Coins" value={1250} variant="detailed" />);
 
       expect(screen.getByText('Dark Coins')).toBeInTheDocument();
     });
 
     it('renders Soul Essence correctly', () => {
-      render(
-        <ResourceCounter
-          icon="👻"
-          label="Soul Essence"
-          value={45}
-          variant="detailed"
-        />
-      );
+      render(<ResourceCounter icon="👻" label="Soul Essence" value={45} variant="detailed" />);
 
       expect(screen.getByText('Soul Essence')).toBeInTheDocument();
     });
 
     it('renders custom resources', () => {
-      render(
-        <ResourceCounter
-          icon="🦴"
-          label="Bones"
-          value={200}
-          variant="detailed"
-        />
-      );
+      render(<ResourceCounter icon="🦴" label="Bones" value={200} variant="detailed" />);
 
       expect(screen.getByText('Bones')).toBeInTheDocument();
     });
@@ -194,14 +150,7 @@ describe('ResourceCounter', () => {
 
   describe('Accessibility', () => {
     it('has accessible label in detailed mode', () => {
-      render(
-        <ResourceCounter
-          icon="💰"
-          label="Dark Coins"
-          value={1250}
-          variant="detailed"
-        />
-      );
+      render(<ResourceCounter icon="💰" label="Dark Coins" value={1250} variant="detailed" />);
 
       expect(screen.getByText('Dark Coins')).toBeInTheDocument();
     });
@@ -224,9 +173,7 @@ describe('ResourceCounter', () => {
 
   describe('Visual Styling', () => {
     it('applies correct spacing for compact variant', () => {
-      const { container } = render(
-        <ResourceCounter icon="💰" value={100} variant="compact" />
-      );
+      const { container } = render(<ResourceCounter icon="💰" value={100} variant="compact" />);
 
       const wrapper = container.firstChild as HTMLElement;
       expect(wrapper).toHaveClass('space-x-1');
@@ -234,12 +181,7 @@ describe('ResourceCounter', () => {
 
     it('applies text color classes', () => {
       const { container } = render(
-        <ResourceCounter
-          icon="💰"
-          label="Dark Coins"
-          value={100}
-          variant="detailed"
-        />
+        <ResourceCounter icon="💰" label="Dark Coins" value={100} variant="detailed" />
       );
 
       const wrapper = container.firstChild as HTMLElement;

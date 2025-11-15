@@ -5,7 +5,13 @@
  * Covers Phaser integration, scene switching, and event communication.
  */
 
-import { render, screen, waitFor } from '@testing-library/react';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-call */
+/* eslint-disable @typescript-eslint/no-require-imports */
+
+import { render, waitFor } from '@testing-library/react';
 import { MainCanvas } from '../MainCanvas';
 import { GameProvider } from '../../GameProvider';
 

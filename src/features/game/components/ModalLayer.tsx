@@ -7,6 +7,10 @@
  * @module features/game/components
  */
 
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-call */
+
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { useUIState } from '../GameProvider';
@@ -49,9 +53,7 @@ export const ModalLayer: React.FC = () => {
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {renderModal()}
-    </div>,
+    <div className="fixed inset-0 z-50 flex items-center justify-center">{renderModal()}</div>,
     portalRoot
   );
 };

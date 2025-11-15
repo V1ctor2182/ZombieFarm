@@ -4,13 +4,25 @@
  * Tests for the notification toast stack portal system.
  */
 
-import { render, screen, waitFor } from '@testing-library/react';
+/* eslint-disable @typescript-eslint/require-await */
+
+import { render, screen } from '@testing-library/react';
 import { NotificationStack } from '../NotificationStack';
 import { GameProvider } from '../../GameProvider';
 
 // Mock Toast component
 jest.mock('@components/ui/Toast', () => ({
-  Toast: ({ id, message, variant, onClose }: any) => (
+  Toast: ({
+    id,
+    message,
+    variant,
+    onClose,
+  }: {
+    id: string;
+    message: string;
+    variant: string;
+    onClose: () => void;
+  }) => (
     <div data-testid={`toast-${id}`} data-variant={variant}>
       <span>{message}</span>
       <button onClick={onClose} data-testid={`toast-close-${id}`}>

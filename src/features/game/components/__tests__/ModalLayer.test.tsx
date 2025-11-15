@@ -4,13 +4,21 @@
  * Tests for the modal portal system that renders modals outside the main DOM tree.
  */
 
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { ModalLayer } from '../ModalLayer';
 import { GameProvider } from '../../GameProvider';
 
 // Mock modal components
 jest.mock('@components/ui/Modal', () => ({
-  Modal: ({ children, isOpen, onClose }: any) =>
+  Modal: ({
+    children,
+    isOpen,
+    onClose,
+  }: {
+    children: React.ReactNode;
+    isOpen: boolean;
+    onClose: () => void;
+  }) =>
     isOpen ? (
       <div data-testid="modal-wrapper" onClick={onClose}>
         {children}

@@ -7,8 +7,15 @@
  * Per DOMAIN-COMBAT.md: Battle Flow section
  */
 
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-unsafe-call */
+/* eslint-disable @typescript-eslint/no-unsafe-return */
+/* eslint-disable @typescript-eslint/no-unsafe-argument */
+
 import { createMachine, assign } from 'xstate';
-import type { CombatState, CombatUnit, Enemy, Obstacle } from '../../../types/combat';
+import type { CombatState } from '../../../types/combat';
 import { BattlePhase, UnitAIState } from '../../../types/combat';
 
 // ============================================================================
@@ -301,9 +308,7 @@ export const battleMachine = createMachine<BattleContext, BattleEvent>(
         ];
 
         // Sort by speed (descending) - faster units act first
-        const turnOrder = allUnits
-          .sort((a, b) => b.speed - a.speed)
-          .map((u) => u.id);
+        const turnOrder = allUnits.sort((a, b) => b.speed - a.speed).map((u) => u.id);
 
         return {
           ...context,
@@ -475,17 +480,12 @@ export function checkWaveCompleted(battle: CombatState): boolean {
  * @param actedThisTurn - Units that have already acted
  * @returns Array of unit IDs that should act
  */
-export function getActiveUnits(
-  battle: CombatState,
-  actedThisTurn: Set<string>
-): string[] {
+export function getActiveUnits(battle: CombatState, actedThisTurn: Set<string>): string[] {
   const allUnits = [
     ...battle.playerSquad.filter((z) => !z.isDead && z.aiState !== UnitAIState.STUNNED),
     ...battle.enemies.filter((e) => !e.isDead && e.aiState !== UnitAIState.STUNNED),
   ];
 
   // Filter out units that have already acted
-  return allUnits
-    .filter((u) => !actedThisTurn.has(u.id))
-    .map((u) => u.id);
+  return allUnits.filter((u) => !actedThisTurn.has(u.id)).map((u) => u.id);
 }

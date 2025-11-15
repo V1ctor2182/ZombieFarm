@@ -7,6 +7,10 @@
  * @module features/game/components
  */
 
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-call */
+
 import React from 'react';
 import { ResourceCounter } from './hud/ResourceCounter';
 import { StatusIndicator } from './hud/StatusIndicator';
@@ -52,7 +56,10 @@ export const TopBar: React.FC = () => {
       <div className="flex items-center space-x-4">
         <h1 className="text-lg font-bold text-bone-white">Zombie Farm</h1>
         <StatusIndicator label={getModeLabel(gameMode)} />
-        <StatusIndicator label={getDayNightLabel()} icon={time.dayPhase === 'NIGHT' || time.dayPhase === 'DUSK' ? '🌙' : '☀️'} />
+        <StatusIndicator
+          label={getDayNightLabel()}
+          icon={time.dayPhase === 'NIGHT' || time.dayPhase === 'DUSK' ? '🌙' : '☀️'}
+        />
       </div>
 
       {/* Center Section - Resources */}

@@ -232,7 +232,10 @@ describe('gameMachine', () => {
       expect(snapshot.matches('tutorial')).toBe(true);
 
       // Verify the machine can accept the event
-      const canTransition = snapshot.can({ type: 'player.xpGained', payload: { amount: 100, source: 'test', timestamp: Date.now() } });
+      const canTransition = snapshot.can({
+        type: 'player.xpGained',
+        payload: { amount: 100, source: 'test', timestamp: Date.now() },
+      });
 
       // Act: Gain XP
       actor.send({

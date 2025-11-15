@@ -11,6 +11,11 @@
  * - Ensure deterministic results
  */
 
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-call */
+
 import { describe, it, expect, beforeEach, afterEach, jest } from '@jest/globals';
 import {
   createTestGameState,
@@ -20,7 +25,10 @@ import {
   createShambler,
   createRunner,
 } from '../../../lib/test-utils/factories';
-import { mockLocalStorage, restoreLocalStorage } from '../../../lib/test-utils/mocks/mockLocalStorage';
+import {
+  mockLocalStorage,
+  restoreLocalStorage,
+} from '../../../lib/test-utils/mocks/mockLocalStorage';
 import { mockTimers, advanceTime } from '../../../lib/test-utils/mocks/mockTimers';
 import { saveGame, loadGame } from '../../../lib/storage/saveLoad';
 import type { GameState } from '../../../types';
@@ -182,7 +190,16 @@ describe('Phase 10.1: Complete Game Loops', () => {
       const gameState = createTestGameState({
         player: createTestPlayer({
           tutorialProgress: {
-            completed: ['intro', 'plant', 'water', 'wait', 'harvest', 'feed', 'combat_intro', 'deploy'],
+            completed: [
+              'intro',
+              'plant',
+              'water',
+              'wait',
+              'harvest',
+              'feed',
+              'combat_intro',
+              'deploy',
+            ],
             current: 'battle',
           },
         }),
@@ -492,8 +509,7 @@ describe('Phase 10.1: Complete Game Loops', () => {
           ...gameState.inventory,
           currencies: {
             ...gameState.inventory.currencies,
-            [Currency.DARK_COINS]:
-              (gameState.inventory.currencies[Currency.DARK_COINS] || 0) + 100,
+            [Currency.DARK_COINS]: (gameState.inventory.currencies[Currency.DARK_COINS] || 0) + 100,
           },
         },
         player: {

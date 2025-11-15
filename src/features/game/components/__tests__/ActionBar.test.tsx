@@ -38,9 +38,7 @@ describe('ActionButton', () => {
 
     it('does not call onClick when disabled', () => {
       const handleClick = jest.fn();
-      render(
-        <ActionButton icon="🌱" label="Plant" onClick={handleClick} disabled={true} />
-      );
+      render(<ActionButton icon="🌱" label="Plant" onClick={handleClick} disabled={true} />);
 
       const button = screen.getByRole('button', { name: /plant/i });
       fireEvent.click(button);
@@ -58,18 +56,14 @@ describe('ActionButton', () => {
     });
 
     it('is disabled when disabled prop is true', () => {
-      render(
-        <ActionButton icon="🌱" label="Plant" onClick={jest.fn()} disabled={true} />
-      );
+      render(<ActionButton icon="🌱" label="Plant" onClick={jest.fn()} disabled={true} />);
 
       const button = screen.getByRole('button', { name: /plant/i });
       expect(button).toBeDisabled();
     });
 
     it('applies disabled styling when disabled', () => {
-      render(
-        <ActionButton icon="🌱" label="Plant" onClick={jest.fn()} disabled={true} />
-      );
+      render(<ActionButton icon="🌱" label="Plant" onClick={jest.fn()} disabled={true} />);
 
       const button = screen.getByRole('button', { name: /plant/i });
       expect(button).toHaveClass('opacity-50', 'cursor-not-allowed');
@@ -78,14 +72,7 @@ describe('ActionButton', () => {
 
   describe('Keyboard Shortcuts', () => {
     it('displays keyboard shortcut when provided', () => {
-      render(
-        <ActionButton
-          icon="🌱"
-          label="Plant"
-          onClick={jest.fn()}
-          shortcut="P"
-        />
-      );
+      render(<ActionButton icon="🌱" label="Plant" onClick={jest.fn()} shortcut="P" />);
 
       expect(screen.getByText('P')).toBeInTheDocument();
     });
@@ -99,14 +86,7 @@ describe('ActionButton', () => {
     });
 
     it('shortcut is visible on hover (via title attribute)', () => {
-      render(
-        <ActionButton
-          icon="🌱"
-          label="Plant"
-          onClick={jest.fn()}
-          shortcut="P"
-        />
-      );
+      render(<ActionButton icon="🌱" label="Plant" onClick={jest.fn()} shortcut="P" />);
 
       const button = screen.getByRole('button', { name: /plant/i });
       expect(button).toHaveAttribute('title', expect.stringContaining('P'));
@@ -128,9 +108,7 @@ describe('ActionButton', () => {
     });
 
     it('has aria-disabled when disabled', () => {
-      render(
-        <ActionButton icon="🌱" label="Plant" onClick={jest.fn()} disabled={true} />
-      );
+      render(<ActionButton icon="🌱" label="Plant" onClick={jest.fn()} disabled={true} />);
 
       const button = screen.getByRole('button', { name: /plant/i });
       expect(button).toHaveAttribute('aria-disabled', 'true');
@@ -139,18 +117,14 @@ describe('ActionButton', () => {
 
   describe('Visual Styling', () => {
     it('applies base button styling', () => {
-      const { container } = render(
-        <ActionButton icon="🌱" label="Plant" onClick={jest.fn()} />
-      );
+      const { container } = render(<ActionButton icon="🌱" label="Plant" onClick={jest.fn()} />);
 
       const button = container.querySelector('button');
       expect(button).toHaveClass('px-4', 'py-2', 'rounded');
     });
 
     it('applies hover effects', () => {
-      const { container } = render(
-        <ActionButton icon="🌱" label="Plant" onClick={jest.fn()} />
-      );
+      const { container } = render(<ActionButton icon="🌱" label="Plant" onClick={jest.fn()} />);
 
       const button = container.querySelector('button');
       expect(button).toHaveClass('hover:bg-decay-green');

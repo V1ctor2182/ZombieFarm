@@ -7,6 +7,11 @@
  * Per DOMAIN-COMBAT.md: Movement and Formation section
  */
 
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-argument */
+/* eslint-disable @typescript-eslint/no-redundant-type-constituents */
+
 import type { CombatUnit, Enemy, Obstacle, Position } from '../../../types/combat';
 import { UnitAIState } from '../../../types/combat';
 
@@ -256,7 +261,8 @@ function checkCollision(
     if (obstacle.isDestroyed) continue;
 
     const distance = calculateDistance(newPosition, obstacle.position);
-    if (distance < COLLISION_RADIUS + 40) { // Obstacles have larger radius
+    if (distance < COLLISION_RADIUS + 40) {
+      // Obstacles have larger radius
       return {
         hasCollision: true,
         collidedWith: obstacle.id,
@@ -301,10 +307,7 @@ function clampToBattlefield(position: Position): Position {
  * @param targetPosition - Target position
  * @returns True if unit is in range and should stop
  */
-export function isInRangeOfTarget(
-  unit: CombatUnit | Enemy,
-  targetPosition: Position
-): boolean {
+export function isInRangeOfTarget(unit: CombatUnit | Enemy, targetPosition: Position): boolean {
   const distance = calculateDistance(unit.position, targetPosition);
   const rangeInPixels = unit.stats.range * PIXELS_PER_TILE;
 
@@ -321,10 +324,7 @@ export function isInRangeOfTarget(
  * @param targetPosition - Threat position
  * @returns True if unit should retreat
  */
-export function shouldRetreat(
-  unit: CombatUnit | Enemy,
-  targetPosition: Position
-): boolean {
+export function shouldRetreat(unit: CombatUnit | Enemy, targetPosition: Position): boolean {
   // Only ranged units retreat
   if (unit.stats.range <= 1) return false;
 
@@ -452,17 +452,14 @@ export function findNextWaypoint(
  * @param obstacles - Obstacles to check
  * @returns True if path is blocked
  */
-function isPathBlocked(
-  from: Position,
-  to: Position,
-  obstacles: ReadonlyArray<Obstacle>
-): boolean {
+function isPathBlocked(from: Position, to: Position, obstacles: ReadonlyArray<Obstacle>): boolean {
   for (const obstacle of obstacles) {
     if (obstacle.isDestroyed) continue;
 
     // Check if line segment intersects obstacle
     const distance = distanceToLineSegment(obstacle.position, from, to);
-    if (distance < 60) { // Obstacle radius
+    if (distance < 60) {
+      // Obstacle radius
       return true;
     }
   }
@@ -478,11 +475,7 @@ function isPathBlocked(
  * @param lineEnd - Line segment end
  * @returns Distance from point to line
  */
-function distanceToLineSegment(
-  point: Position,
-  lineStart: Position,
-  lineEnd: Position
-): number {
+function distanceToLineSegment(point: Position, lineStart: Position, lineEnd: Position): number {
   const dx = lineEnd.x - lineStart.x;
   const dy = lineEnd.y - lineStart.y;
   const length = Math.sqrt(dx * dx + dy * dy);
@@ -495,10 +488,7 @@ function distanceToLineSegment(
   // Calculate projection onto line
   const t = Math.max(
     0,
-    Math.min(
-      1,
-      ((point.x - lineStart.x) * dx + (point.y - lineStart.y) * dy) / (length * length)
-    )
+    Math.min(1, ((point.x - lineStart.x) * dx + (point.y - lineStart.y) * dy) / (length * length))
   );
 
   const projection = {

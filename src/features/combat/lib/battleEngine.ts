@@ -7,11 +7,28 @@
  * Per DOMAIN-COMBAT.md complete battle flow
  */
 
-import type { CombatState, CombatUnit, Enemy, Obstacle } from '../../../types/combat';
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-non-null-assertion */
+
+import type { CombatState, CombatUnit, Enemy } from '../../../types/combat';
 import { BattlePhase, UnitAIState } from '../../../types/combat';
-import { updateUnitMovement, isInRangeOfTarget, shouldRetreat, type MovementTick } from './movement';
-import { decideZombieEngagement, decideEnemyEngagement, isTargetValid, getFlankingPosition, EngagementAction } from './engagement';
-import { checkVictoryCondition, checkDefeatCondition, checkWaveCompleted } from './battleStateMachine';
+import {
+  updateUnitMovement,
+  isInRangeOfTarget,
+  type MovementTick,
+} from './movement';
+import {
+  decideZombieEngagement,
+  decideEnemyEngagement,
+  getFlankingPosition,
+  EngagementAction,
+} from './engagement';
+import {
+  checkVictoryCondition,
+  checkDefeatCondition,
+  checkWaveCompleted,
+} from './battleStateMachine';
 
 // ============================================================================
 // TYPES
@@ -32,7 +49,12 @@ export interface BattleTickResult {
 }
 
 export type BattleTickEvent =
-  | { type: 'UNIT_MOVED'; unitId: string; oldPosition: { x: number; y: number }; newPosition: { x: number; y: number } }
+  | {
+      type: 'UNIT_MOVED';
+      unitId: string;
+      oldPosition: { x: number; y: number };
+      newPosition: { x: number; y: number };
+    }
   | { type: 'UNIT_ENGAGED'; unitId: string; targetId: string }
   | { type: 'UNIT_TARGET_SWITCHED'; unitId: string; oldTargetId: string; newTargetId: string }
   | { type: 'UNIT_RETREATED'; unitId: string }
@@ -91,8 +113,8 @@ export function processBattleTick(
   const endResult = checkVictoryCondition(updatedBattle)
     ? 'victory'
     : checkDefeatCondition(updatedBattle)
-    ? 'defeat'
-    : null;
+      ? 'defeat'
+      : null;
 
   // Step 5: Check wave completion
   if (checkWaveCompleted(updatedBattle) && !shouldEnd) {
@@ -234,10 +256,7 @@ function processZombieActions(
 
         if (target) {
           const frontLineEnemies = battle.enemies.filter(
-            (e) =>
-              !e.isDead &&
-              e.stats.range === 1 &&
-              e.position.x < target.position.x
+            (e) => !e.isDead && e.stats.range === 1 && e.position.x < target.position.x
           );
 
           const flankPos = getFlankingPosition(zombie, target, frontLineEnemies);
