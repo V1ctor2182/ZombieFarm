@@ -3,11 +3,72 @@ title: 'Farm Module TODO'
 module: Farm (DOMAIN-FARM)
 priority: High
 last updated: 2025-11-14
+version: 2.0 (Consolidated with MILESTONE.md and PLAN.md)
 ---
 
 # Farm Module Implementation TODO
 
 This document tracks all tasks for implementing the Farm module following DOMAIN-FARM.md specifications. All tasks follow TDD methodology: tests first, then implementation.
+
+## Current Status (from MILESTONE.md - 2025-11-14)
+
+- **Overall Completion:** 65% (Farm Module)
+- **Tests Passing:** 272/587 (46%)
+- **Tests Designed:** 587 total (includes Phases 1-8, 11)
+- **Recent:** Phase 4 (Decay & Maintenance) COMPLETE
+- **Next:** Phase 5 (Crypt Storage) - 62% complete (JOB 2)
+
+### Farm Module Metrics
+
+**Completed Phases:**
+
+- Phase 1: Planting & Growth ✅ (100%)
+- Phase 2: Harvesting ✅ (100%)
+- Phase 3: Zombie Management ✅ (100%)
+- Phase 4: Decay & Maintenance ✅ (100% - includes happiness & feeding)
+- Phase 5: Crypt Storage 🟡 (62% - 50/80 tests passing - JOB 2 IN PROGRESS)
+
+**Remaining Phases:**
+
+- Phase 6: Resources & Structures ❌ (0% - 125 tests ready - JOB 3 NEXT)
+- Phase 7: Offline Progress ❌ (0% - 100 tests ready - JOB 11)
+- Phase 8: Weather System ❌ (0% - 60 tests ready - JOB 12)
+- Phase 11: Phaser FarmScene ❌ (0% - JOB 10)
+
+**Test Status:**
+
+- 272 farm tests passing (Phases 1-5)
+- 285 tests written for Phases 6-8 (RED phase, ready for implementation)
+- Total: ~557 farm tests designed
+
+**From PLAN.md Jobs:**
+
+- ✅ **JOB 1:** Fix Failing Tests - COMPLETE
+- 🟡 **JOB 2:** Farm Phase 5 - Crypt Storage - 62% COMPLETE (50/80 tests)
+  - Agent: farm-module-dev
+  - Duration: 3-5 days
+  - Dependencies: JOB 1 complete
+  - Status: Crypt logic done, UI/integration pending
+- ❌ **JOB 3:** Farm Phase 6 - Resources & Structures - NEXT UP
+  - Agent: farm-module-dev (x4 sub-tasks)
+  - Duration: 1-2 weeks
+  - Dependencies: JOB 2 complete
+  - Tests: 125 (Phase 6 - all written, RED phase)
+- ❌ **JOB 11:** Farm Phase 7 - Offline Progress
+  - Agent: farm-module-dev (x5 sub-tasks)
+  - Duration: 3-5 days
+  - Dependencies: JOB 2, 3 complete
+  - Tests: 100 (Phase 7 - all written, RED phase)
+- ❌ **JOB 12:** Farm Phase 8 - Weather & Day/Night Effects
+  - Agent: farm-module-dev (x3 sub-tasks)
+  - Duration: 3-5 days
+  - Dependencies: JOB 10 (FarmScene rendering)
+  - Tests: 60 (Phase 8 - all written, RED phase)
+- ❌ **JOB 10:** Farm Phase 11 - Phaser FarmScene Rendering
+  - Agent: farm-module-dev (x6 sub-tasks)
+  - Duration: 1-2 weeks
+  - Dependencies: JOB 9 (Core Phase 10 - Layout & HUD)
+  - Tests: ~55 (Phase 11 - to be written)
 
 ## Legend
 
@@ -85,6 +146,7 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
   - [x] Test: Planting fails if no plots available
 
 **Test Results:**
+
 - 40 unit tests passing (100%)
 - All planting validation scenarios covered
 - Weather effects on planting tested
@@ -101,6 +163,7 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
 - [x] Integrate with game state
 
 **Deliverables:**
+
 - src/features/farm/services/planting.ts implemented
 - 14 integration tests passing
 - Event-driven architecture in place
@@ -118,6 +181,7 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
   - [x] Test: Weather effects on growth (Blood Rain +25%)
 
 **Test Results:**
+
 - 23 unit tests passing (100%)
 - Timer countdown logic validated
 - Offline progress calculation tested
@@ -136,6 +200,7 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
 - [x] Create growth tick system (update timers)
 
 **Deliverables:**
+
 - src/features/farm/services/growth.ts implemented
 - 15 integration tests passing
 - Quality determination based on growth conditions
@@ -147,11 +212,13 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
 **Status:** Deferred until Core Phase 6 (Resource System) and Farm Phase 7 (Buildings) are complete
 
 **Dependencies:**
+
 - Requires Resource & Inventory System (Core Phase 6) for Blood Water in inventory
 - Requires Building System (Farm Phase 7) for Blood Well structure
-- Growth system already implements watering *effects*, but not the action itself
+- Growth system already implements watering _effects_, but not the action itself
 
 **Tasks:**
+
 - [ ] Test: Blood Well generates water over time
 - [ ] Test: Watering requires Blood Water in inventory
 - [ ] Test: Watering plot reduces growth time
@@ -188,6 +255,7 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
 - [x] Emit zombie.harvested event
 
 **Test Results:**
+
 - 53 comprehensive tests passing (100%)
 - All harvesting mechanics validated
 - Quality-based stat calculation working
@@ -204,6 +272,7 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
   - [x] Test: Zombie responds to player commands (Follow, Guard)
 
 **Test Results:**
+
 - 28 unit tests passing (zombieManagement.test.ts)
 - 37 unit tests passing (zombieAI.test.ts)
 - 12 integration tests passing (zombieManagement.integration.test.ts)
@@ -219,6 +288,7 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
 - [x] Add zombie personality traits (affects AI behavior)
 
 **Deliverables:**
+
 - src/features/farm/services/zombieManagement.ts implemented
 - src/features/farm/services/zombieAI.ts implemented
 - src/lib/test-utils/factories/plotFactory.ts created
@@ -256,6 +326,7 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
 - [ ] Add decay tick to daily cycle (integration - deferred)
 
 **Deliverables:**
+
 - src/features/farm/services/decay.ts implemented (372 lines)
 - Quality-based decay rates (1% Common -> 3% Diamond)
 - Quality-based decay floors (50% Common -> 90% Diamond)
@@ -288,6 +359,7 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
 - [x] Implement happiness recovery over time
 
 **Deliverables:**
+
 - src/features/farm/services/happiness.ts implemented (267 lines)
 - Happiness factors system (feeding, injury, social, environment)
 - Petting mechanic with 24-hour cooldown
@@ -306,6 +378,7 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
 - [ ] Add feeding animation (UI - deferred)
 
 **Deliverables:**
+
 - src/features/farm/services/feeding.ts implemented (282 lines)
 - Feed zombie with resource validation
 - Batch feeding support
@@ -313,6 +386,7 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
 - Integration with inventory system
 
 **Phase 4 Status Summary:**
+
 - **Tests Created:** ~150+ comprehensive tests across 4 test files
   - decay.test.ts: 48 tests
   - happiness.test.ts: 50+ tests
@@ -327,7 +401,13 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
 
 ---
 
-## Phase 5: Capacity & Crypt Management
+## Phase 5: Capacity & Crypt Management 🟡 IN PROGRESS (66% - JOB 2)
+
+**Status:** 66% | **Tests:** 53/80 passing | **JOB:** JOB 2 - Crypt Storage (66% complete)
+**Agent:** farm-module-dev ✅ (farm logic complete), UI Agent (20 tests pending), Combat Agent (3 tests pending)
+**Dependencies:** JOB 1 complete ✅
+**Duration:** 3-5 days (farm logic done, awaiting UI + Combat)
+**Current:** All farm logic complete (Phases 5.1-5.3, 3 edge cases), handoff to UI Agent (20 tests) and Combat Agent (3 tests)
 
 ### 5.1 Capacity System - TEST PHASE
 
@@ -446,7 +526,13 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
 
 ---
 
-## Phase 6: Resources & Farm Economy
+## Phase 6: Resources & Farm Economy ❌ NOT STARTED (0% - JOB 3 NEXT UP)
+
+**Status:** 0% | **Tests:** 0/125 (125 written, RED phase) | **JOB:** JOB 3 - Farm Resources & Structures
+**Agent:** farm-module-dev (x4 sub-tasks)
+**Dependencies:** JOB 2 complete
+**Duration:** 1-2 weeks
+**Test Specs:** All 125 tests written and ready (Phases 6.1-6.8)
 
 ### 6.1 Resource Nodes - TEST PHASE
 
@@ -620,7 +706,9 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
 
 ---
 
-## Phase 7: Farm Structures & Building
+## Phase 7: Farm Structures & Building ❌ DEFERRED (PLAN calls this Phase 6)
+
+**Note:** This phase is part of JOB 3 (Farm Phase 6 - Resources & Structures) in PLAN.md. Building system is integrated with resource gathering.
 
 ### 7.1 Building System - TEST PHASE
 
@@ -781,7 +869,12 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
 
 ---
 
-## Phase 8: Time & Progression Systems
+## Phase 8: Time & Progression Systems ❌ NOT STARTED (0% - JOB 11 & JOB 12)
+
+**Note:** Split into two jobs in PLAN.md:
+
+- **JOB 11:** Farm Phase 7 - Offline Progress (100 tests, 3-5 days, Dependencies: JOB 2, 3)
+- **JOB 12:** Farm Phase 8 - Weather & Day/Night Effects (60 tests, 3-5 days, Dependencies: JOB 10)
 
 ### 8.1 Day/Night Cycle - TEST PHASE
 
@@ -1120,7 +1213,7 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
 
 ### 11.6 Pathfinding System
 
-- [ ] Implement A* pathfinding for zombies
+- [ ] Implement A\* pathfinding for zombies
   - [ ] Create pathfinding grid based on tile walkability
   - [ ] Avoid obstacles (buildings, plots, resource nodes)
   - [ ] Prefer paths if available (player-placed walkways)
@@ -1386,6 +1479,7 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
 ### 13.2 Sprite Commissions (Post-Phase 1)
 
 **Zombie Types (64x64 sprites, 8-12 frames per animation):**
+
 - [ ] Shambler animations (idle, walk, social, emerge)
 - [ ] Runner animations
 - [ ] Brute animations
@@ -1398,6 +1492,7 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
 - [ ] Colossus animations
 
 **Plot Growth Stages (32x32 tiles):**
+
 - [ ] Empty grave (tilled soil with grave marker)
 - [ ] Planted (fresh grave)
 - [ ] Bone Sprout (skeletal fingers)
@@ -1406,6 +1501,7 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
 - [ ] Ready (fully formed, glowing green aura)
 
 **Buildings (various sizes):**
+
 - [ ] Necromancer's Hut (3x3, 96x96px)
 - [ ] Crypt (2x2, 64x64px)
 - [ ] Blood Well (2x2)
@@ -1417,6 +1513,7 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
 - [ ] Guard Tower (2x2)
 
 **Resource Nodes (32x32 or 64x64):**
+
 - [ ] Dead Tree (standing, chopping animation, stump)
 - [ ] Grave Mound (full, digging, empty)
 - [ ] Bone Pile (scattered bones)
@@ -1424,6 +1521,7 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
 - [ ] Debris Pile (rubble)
 
 **Weather Particles (16x16 or smaller):**
+
 - [ ] Blood Rain droplet (red)
 - [ ] Fog particle (gray-white, large)
 - [ ] Bone shard (for Bone Storm)
@@ -1431,6 +1529,7 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
 - [ ] Sparkle/glow (ready indicator)
 
 **UI Elements:**
+
 - [ ] Dark-themed panel borders
 - [ ] Button states (normal, hover, active, disabled)
 - [ ] Resource icons (32x32) for all 7 resource types
@@ -1495,12 +1594,14 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
 ### 14.3 Accessibility & Mobile Support
 
 **Accessibility:**
+
 - [ ] Keyboard navigation (Tab, Enter, Esc for all UI)
 - [ ] Screen reader support (ARIA labels on buttons, modals)
 - [ ] Color blind mode (alternative colors for plot states)
 - [ ] Text scaling support (UI scales with rem units)
 
 **Mobile Considerations:**
+
 - [ ] Touch controls (virtual joystick for movement)
 - [ ] Pinch zoom support on canvas
 - [ ] Tap interactions (single tap = select, long press = context menu)
@@ -1651,9 +1752,11 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
 **Phase:** Phase 4 - Decay & Maintenance Systems COMPLETE ✅ (2025-11-14)
 **Next Task:** Phase 5 - Capacity & Crypt Management OR Phase 6 - Resources & Farm Economy
 **Blockers:**
+
 - Phase 2.5 (Watering) blocked by Core Phase 6 (Resources) and Farm Phase 7 (Buildings)
 
 **Major Updates (2025-11-14):**
+
 - **Added Phase 11: Phaser Scene & Rendering** (NEW)
   - FarmScene.ts implementation tasks
   - Grid system and minimap
@@ -1700,6 +1803,7 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
 - Mock utilities available for testing (165 tests passing)
 
 **Phase 2 Status (Mostly Complete):**
+
 - **Phase 2.1-2.2 Planting System COMPLETE ✅ (2025-11-13)**
   - 54 tests passing (40 unit + 14 integration)
   - Full validation and weather effects working
@@ -1713,6 +1817,7 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
   - Growth effects implemented, action/inventory not yet
 
 **Phase 3 Status (COMPLETE ✅):**
+
 - **Phase 3.1-3.2 Harvesting System COMPLETE ✅ (2025-11-13)**
   - 53 tests passing (100%)
   - Quality-based stat calculation working
@@ -1722,6 +1827,7 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
   - Capacity management, Crypt storage, AI systems all operational
 
 **Phase 4 Status (COMPLETE ✅):**
+
 - **Phase 4.1-4.2 Decay System COMPLETE ✅ (2025-11-14)**
   - 48 comprehensive tests created in decay.test.ts
   - Quality-based decay rates (1% -> 3%)
@@ -1742,6 +1848,7 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
 - **Total Phase 4 Implementation:** ~921 lines of service code, ~150+ tests
 
 **Recent Updates (2025-11-14):**
+
 - **Phase 4 - Decay & Maintenance Systems COMPLETE ✅**
   - All decay, happiness, and feeding mechanics implemented
   - Quality-based decay rates and floors
@@ -1750,6 +1857,7 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
   - Event-driven architecture in place
 
 **Recent Updates (2025-11-13):**
+
 - **Phase 2 Status Update:** Phase 2.1-2.4 Complete, Phase 2.5 Deferred
   - Planting, Growth, and initial lifecycle complete
   - Watering System (Phase 2.5) deferred pending Core Phase 6 and Farm Phase 7
@@ -1777,6 +1885,7 @@ This document tracks all tasks for implementing the Farm module following DOMAIN
   - COMBAT: 333 tests (helpers + battle init + targeting + deployment) ✅
 
 **Previous Updates (2025-11-12):**
+
 - Core Phase 3.1 (Global Type Definitions) COMPLETE ✅
   - All farm types defined in src/types/farm.ts (341 lines)
   - Zombie, Plot, Building, FarmState interfaces complete
