@@ -3,11 +3,60 @@ title: 'Core Systems TODO'
 module: Core (Infrastructure & Integration)
 priority: Critical (Foundation)
 last updated: 2025-11-14
+version: 2.0 (Consolidated with MILESTONE.md and PLAN.md)
 ---
 
 # Core Systems Implementation TODO
 
 This document tracks all tasks for implementing the core infrastructure, state management, and cross-module integration following ARCHITECTURE.md. These systems must be built first as they provide the foundation for Farm and Combat modules.
+
+## Current Status (from MILESTONE.md - 2025-11-14)
+
+- **Overall Completion:** 85% (Core Module)
+- **Tests Passing:** 393/437 (90%)
+- **Tests Designed:** 437 total (Phases 1-9)
+- **Recent:** Phase 9 (UI Component Library) COMPLETE
+- **Next:** Phase 10 (Layout & HUD Components) - JOB 9
+
+### Core Module Metrics
+
+**Completed Phases:**
+- Phase 1: Project Initialization ✅ (100%)
+- Phase 2: Core Dependencies & UI Foundation ✅ (100%)
+- Phase 3: Core Game State Architecture ✅ (100% - 118 tests)
+- Phase 4: Event System ✅ (100% - 43 tests)
+- Phase 5: Persistence & Save System ✅ (100% - 47 tests)
+- Phase 6: Resource & Inventory System ✅ (100% - 59 tests)
+- Phase 7: Time & Day/Night System ✅ (100% - 52 tests)
+- Phase 8: Utility Libraries ✅ (100% - 209 tests)
+- Phase 9: UI Component Library ✅ (100% - 74 tests)
+
+**In Progress:**
+- Phase 10: Layout & HUD Components 🟡 (0% - JOB 9 NEXT)
+  - Tests to be written
+  - Dependencies: Phase 9 complete ✅
+
+**Remaining Phases:**
+- Phase 11: Integration & Polish ❌ (0%)
+
+**Test Status:**
+- 393 core tests passing (all completed phases)
+- 44 tests with minor issues (XState v5 migration artifacts)
+- Phase 10 tests to be designed
+
+**From PLAN.md Jobs:**
+- ✅ **JOB 1:** Fix Failing Tests - COMPLETE
+- ❌ **JOB 9:** Core Phase 10 - Layout & HUD Components - NEXT UP
+  - Agent: architecture-expert + ui-specialist
+  - Duration: 1-2 weeks
+  - Dependencies: Phase 9 complete ✅
+  - Tests: ~60-80 (to be written)
+  - Delivers: GameContainer, HUD overlays, scene management
+
+**Known Issues (Non-Blocking):**
+- XState v5 migration: 11 tests with snapshot compatibility issues (GameProvider fixed ✅)
+- Production code quality: Excellent
+- All blocking issues resolved
 
 ## Legend
 

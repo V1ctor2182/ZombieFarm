@@ -3,11 +3,75 @@ title: 'Combat Module TODO'
 module: Combat (DOMAIN-COMBAT)
 priority: High
 last updated: 2025-11-14
+version: 2.0 (Consolidated with MILESTONE.md and PLAN.md)
 ---
 
 # Combat Module Implementation TODO
 
 This document tracks all tasks for implementing the Combat module following DOMAIN-COMBAT.md specifications. All tasks follow TDD methodology: tests first, then implementation.
+
+## Current Status (from MILESTONE.md - 2025-11-14)
+
+- **Overall Completion:** 35% (Combat Module)
+- **Tests Passing:** 333/787 (42%)
+- **Tests Designed:** 787 total (includes Phases 1-2.5, 3-9)
+- **Recent:** Phase 2.5 (Enemy Composition) COMPLETE
+- **Next:** Phase 3 (Core Battle Mechanics) - tests written (RED phase)
+
+### Combat Module Metrics
+
+**Completed Phases:**
+- Phase 1: Combat Foundation & Setup ✅ (100%)
+- Phase 2.1: Battle Initialization ✅ (100%)
+- Phase 2.2: Target Selection System ✅ (100%)
+- Phase 2.3-2.4: Squad Selection & Deployment ✅ (100%)
+- Phase 2.5: Enemy Composition ✅ (100%)
+
+**In Progress:**
+- Phase 3: Core Battle Mechanics 🟡 (0% - tests written, RED phase)
+  - 230 tests written (movement, targeting, engagement)
+  - Ready for implementation
+
+**Remaining Phases:**
+- Phase 4: Damage & Combat Resolution ❌ (0% - JOB 4, 5, 6)
+- Phase 5: Status Effects & DoT ❌ (0% - JOB 7)
+- Phase 6: Battle Flow & Victory ❌ (0% - JOB 8)
+- Phase 7: Combat UI & Feedback ❌ (0% - JOB dependent)
+- Phase 8: Rewards & Progression ❌ (0%)
+- Phase 9: Phaser CombatScene ❌ (0%)
+
+**Test Status:**
+- 333 combat tests passing (Phases 1-2)
+- 424 tests written for Phases 3-6 (RED phase, ready for implementation)
+- Total: ~757 combat tests designed
+
+**From PLAN.md Jobs:**
+- ✅ **JOB 1:** Fix Failing Tests - COMPLETE
+- ❌ **JOB 4:** Combat Phase 3 - Movement & Positioning - NEXT UP
+  - Agent: combat-mechanics-specialist
+  - Duration: 1 week
+  - Dependencies: JOB 1 complete
+  - Tests: ~90 (Phase 3.3-3.4 - movement system)
+- ❌ **JOB 5:** Combat Phase 3 - Targeting & Engagement
+  - Agent: combat-mechanics-specialist
+  - Duration: 3-5 days
+  - Dependencies: JOB 4 complete
+  - Tests: ~80 (Phase 3.5-3.6 - targeting system)
+- ❌ **JOB 6:** Combat Phase 4 - Damage Calculation
+  - Agent: combat-mechanics-specialist
+  - Duration: 1 week
+  - Dependencies: JOB 5 complete
+  - Tests: ~100 (Phase 4.1-4.3 - damage & HP systems)
+- ❌ **JOB 7:** Combat Phase 5 - Status Effects & DoT
+  - Agent: combat-mechanics-specialist
+  - Duration: 1 week
+  - Dependencies: JOB 6 complete
+  - Tests: ~120 (Phase 5 - all status effects)
+- ❌ **JOB 8:** Combat Phase 6 - Battle Flow & Victory
+  - Agent: combat-mechanics-specialist
+  - Duration: 3-5 days
+  - Dependencies: JOB 7 complete
+  - Tests: ~80 (Phase 6 - battle outcomes)
 
 ## Legend
 
@@ -219,7 +283,18 @@ This document tracks all tasks for implementing the Combat module following DOMA
 
 ---
 
-## Phase 3: Core Battle Mechanics
+## Phase 3: Core Battle Mechanics 🟡 RED PHASE (0% - JOB 4 & 5 NEXT UP)
+
+**Status:** 0% | **Tests:** 0/230 (230 written, RED phase) | **JOB:** JOB 4 + JOB 5 (Movement + Targeting)
+**Agent:** combat-mechanics-specialist
+**Dependencies:** JOB 1 complete ✅
+**Duration:** 1 week (JOB 4) + 3-5 days (JOB 5)
+**Test Specs:** All Phase 3 tests written and ready (3.1-3.6)
+
+**Breakdown:**
+- JOB 4: Movement & Positioning (~90 tests - Phases 3.3-3.4)
+- JOB 5: Targeting & Engagement (~80 tests - Phases 3.5-3.6)
+- Remaining: Battle state machine (~60 tests - Phases 3.1-3.2)
 
 ### 3.1 Battle Initialization - TEST PHASE
 
@@ -445,7 +520,13 @@ This document tracks all tasks for implementing the Combat module following DOMA
 
 ---
 
-## Phase 4: Damage & Combat Resolution
+## Phase 4: Damage & Combat Resolution ❌ NOT STARTED (0% - JOB 6 NEXT)
+
+**Status:** 0% | **Tests:** 0/~160 (tests to be written) | **JOB:** JOB 6 - Damage Calculation
+**Agent:** combat-mechanics-specialist
+**Dependencies:** JOB 5 complete (Targeting & Engagement)
+**Duration:** 1 week
+**Test Specs:** ~100 tests for damage formulas, ~60 for advanced mechanics
 
 ### 4.1 Basic Damage Calculation - TEST PHASE
 

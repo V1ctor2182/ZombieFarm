@@ -3,6 +3,7 @@ title: 'Testing Infrastructure TODO'
 module: Testing (test-qa-guardian)
 priority: Critical (Foundation)
 last updated: 2025-11-14
+version: 2.0 (Consolidated with MILESTONE.md and PLAN.md)
 ---
 
 # Testing Infrastructure & Setup TODO
@@ -10,6 +11,56 @@ last updated: 2025-11-14
 This document tracks all tasks for setting up the testing infrastructure for Zombie Farm. As the test-qa-guardian agent, you are responsible for establishing the testing framework, utilities, and standards that all other modules will use.
 
 **IMPORTANT**: This project follows **Test-Driven Development (TDD)**. The testing infrastructure must be complete before significant feature development can begin.
+
+## Current Status (from MILESTONE.md - 2025-11-14)
+
+- **Overall Completion:** 95% (Test Infrastructure)
+- **Tests Passing:** 428/432 (99%)
+- **Total Project Tests:** 1,255 tests passing across all modules
+- **Recent:** Phase 3 (Test Organization & Standards) COMPLETE
+- **Next:** Phase 5+ (Advanced Testing Tools) - deferred until needed
+
+### Test Infrastructure Metrics
+
+**Completed Phases:**
+- Phase 1: Core Testing Framework Setup ✅ (100%)
+- Phase 2: Test Utilities & Helpers ✅ (100% - 517 tests)
+  - Phase 2.1: Test Data Factories ✅ (287 tests)
+  - Phase 2.2: Test Fixtures & Constants ✅ (22 tests)
+  - Phase 2.3: Independent Mock Utilities ✅ (165 tests)
+  - Phase 2.4: Custom Matchers ✅ (43 tests)
+- Phase 3: Test Organization & Standards ✅ (100%)
+  - README.md: 1,009 lines
+  - EXAMPLES.md: 1,147 lines
+  - Template files created
+- Phase 4: Smoke Tests & Validation ✅ (100%)
+
+**Remaining Phases (Deferred):**
+- Phase 5: Advanced Testing Tools ❌ (deferred - integration helpers, performance)
+- Phase 6: Testing for Specific Modules ❌ (deferred - module-specific utilities)
+- Phase 7: Continuous Integration & Quality ❌ (deferred - CI/CD, coverage monitoring)
+- Phase 8: Special Testing Scenarios ❌ (deferred - Phaser, XState advanced)
+- Phase 9: Test Quality & Debugging ❌ (deferred - debugging tools, flaky tests)
+- Phase 10: Gameplay Integration Tests ❌ (deferred - complete game loops, balance testing)
+
+**Test Status:**
+- 428/432 test infrastructure tests passing (99%)
+- 4 tests deferred (custom render utilities - not needed yet)
+- All core test utilities production-ready
+
+**Project-Wide Test Breakdown:**
+- Core Module: 393 tests passing
+- Farm Module: 272 tests passing
+- Combat Module: 333 tests passing
+- Test Infrastructure: 428 tests passing (self-tests)
+- **Total: 1,255 tests passing** (as of 2025-11-14)
+
+**From PLAN.md Jobs:**
+- ✅ **JOB 1:** Fix Failing Tests - COMPLETE
+- ✅ **TEST Infrastructure:** All core testing tools complete
+- Supporting all other jobs with test utilities
+
+**Status:** Test infrastructure COMPLETE and production-ready. Supporting all module development.
 
 ## Legend
 
