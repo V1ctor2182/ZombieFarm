@@ -15,10 +15,10 @@ This document tracks all tasks for setting up the testing infrastructure for Zom
 ## Current Status (from MILESTONE.md - 2025-11-15)
 
 - **Overall Completion:** 95% (Test Infrastructure)
-- **Tests Passing:** 1,407/1,911 (74%)
+- **Tests Passing:** 1,705/1,911 (89%)
 - **Total Project Tests:** 1,911 tests across all modules
-- **Recent:** Farm Phase 6 COMPLETE ✅ (125/125 tests), Core Phase 10 COMPLETE (455/458)
-- **Next:** Fix Combat Phase 4/5 TDD violation (160 tests needed)
+- **Recent:** Combat Phase 4/5 Retroactive Tests ✅ (198 tests), Farm Phase 7 ✅ (100 tests)
+- **Next:** Combat Phase 6 (Battle Flow) OR Farm Phase 8 (Weather)
 
 ### Test Infrastructure Metrics
 
@@ -46,18 +46,18 @@ This document tracks all tasks for setting up the testing infrastructure for Zom
 - Phase 9: Test Quality & Debugging ❌ (deferred - debugging tools, flaky tests)
 
 **Test Status:**
-- 1,407/1,911 total tests passing (74%)
-- 501 tests failing (Combat Phase 4/5 missing tests - 160 retroactive tests needed)
+- 1,705/1,911 total tests passing (89%)
+- 203 tests failing (Combat Phase 6-9, Farm Phase 8)
 - 3 tests skipped (custom render utilities - deferred)
 - All core test utilities production-ready
 - Phase 10 integration tests: 70/70 passing (100%)
 
 **Project-Wide Test Breakdown:**
 - Core Module: 458 tests (455 passing, 99.3%)
-- Farm Module: 636 tests (502 passing, 79% - Phase 6 COMPLETE ✅)
-- Combat Module: 787 tests (450 passing, 57% - Phase 4/5 need 160 retroactive tests)
+- Farm Module: 636 tests (602 passing, 95% - Phase 7 COMPLETE ✅)
+- Combat Module: 787 tests (648 passing, 82% - Phase 4/5 TDD violation RESOLVED ✅)
 - Test Infrastructure: 517 tests (self-tests, all passing)
-- **Total: 1,911 tests (1,407 passing, 501 failing, 3 skipped)** (as of 2025-11-15)
+- **Total: 1,911 tests (1,705 passing, 203 failing, 3 skipped)** (as of 2025-11-15)
 
 **From PLAN.md Jobs:**
 - ✅ **JOB 1:** Fix Failing Tests - COMPLETE

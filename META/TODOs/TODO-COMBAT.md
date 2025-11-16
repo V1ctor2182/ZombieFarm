@@ -12,12 +12,12 @@ This document tracks all tasks for implementing the Combat module following DOMA
 
 ## Current Status (VERIFIED 2025-11-15)
 
-- **Overall Completion:** 57.2% (Combat Module - Tests Only)
-- **Tests Passing:** 450/787 (57.2%)
-- **Tests Designed:** 787 total (includes Phases 1-3, 4-9 specs)
-- **Recent:** Phase 3 (Core Battle Mechanics) COMPLETE ✅
-- **Next:** Phase 4 (Damage & Combat Resolution) - **IMPLEMENTATION EXISTS BUT NO TESTS** ⚠️
-- **Critical Issue:** Phase 4 code written without tests (TDD violation - MUST fix)
+- **Overall Completion:** 82.3% (Combat Module - Phases 1-5 COMPLETE)
+- **Tests Passing:** 648/787 (82.3%)
+- **Tests Designed:** 787 total (includes Phases 1-5 complete, 6-9 specs)
+- **Recent:** Phase 4/5 Retroactive Tests COMPLETE ✅ (198 tests, TDD violation resolved)
+- **Next:** Phase 6 (Battle Flow & Victory) - JOB 8
+- **Critical Issue:** ~~TDD violation~~ RESOLVED ✅
 
 ### Combat Module Metrics
 
@@ -28,26 +28,24 @@ This document tracks all tasks for implementing the Combat module following DOMA
 - Phase 2.3-2.4: Squad Selection & Deployment ✅ (100%)
 - Phase 2.5: Enemy Composition ✅ (100%)
 - Phase 3: Core Battle Mechanics ✅ (100%)
+- Phase 4: Damage & Combat Resolution ✅ (100% - Retroactive tests COMPLETE, JOB 6)
+- Phase 5: Status Effects & DoT ✅ (100% - Retroactive tests COMPLETE, JOB 7)
 
 **In Progress:**
-- None currently
+- None - Phases 1-5 COMPLETE ✅
 
 **Remaining Phases:**
-- Phase 4: Damage & Combat Resolution ⚠️ **TDD VIOLATION** (Implementation: 100%, Tests: 0%)
-  - damageCalculation.ts exists (535 lines) but NO TESTS ⚠️
-  - statusEffects.ts exists (509 lines) but NO TESTS ⚠️
-  - MUST write comprehensive tests retroactively (JOB 6 URGENT)
-- Phase 5: Status Effects & DoT ⚠️ (Implementation in Phase 4, needs testing)
 - Phase 6: Battle Flow & Victory ❌ (0% - JOB 8)
 - Phase 7: Combat UI & Feedback ❌ (0% - JOB dependent)
 - Phase 8: Rewards & Progression ❌ (0%)
 - Phase 9: Phaser CombatScene ❌ (0%)
 
 **Test Status:**
-- 450 combat tests passing (Phases 1-3 complete - VERIFIED)
-- 0 tests exist for Phase 4 implementation (TDD VIOLATION ⚠️)
-- 328 test specifications designed for Phases 4-6 (need to be written)
-- Total: ~787 combat tests designed
+- 648 combat tests passing (Phases 1-5 COMPLETE ✅)
+- 198 retroactive tests added for Phase 4/5 (damageCalculation.ts: 124 tests, statusEffects.ts: 74 tests)
+- Phase 4/5 TDD violation RESOLVED with 100% pass rate ✅
+- 139 test specifications remaining for Phases 6-9
+- Total: 787 combat tests designed
 
 **From PLAN.md Jobs:**
 - ✅ **JOB 1:** Fix Failing Tests - COMPLETE
@@ -61,20 +59,22 @@ This document tracks all tasks for implementing the Combat module following DOMA
   - Duration: 3-5 days
   - Implementation: engagement.ts (536 lines)
   - Tests: All passing
-- ⚠️ **JOB 6:** Combat Phase 4 - Damage Calculation - **RETROACTIVE TESTING REQUIRED**
-  - Agent: combat-mechanics-specialist (TEST agent needed first)
-  - Duration: 1 week (write tests for existing implementation)
+- ✅ **JOB 6:** Combat Phase 4 - Damage Calculation - COMPLETE (Retroactive Tests)
+  - Agent: test-qa-guardian
+  - Duration: Completed in parallel execution
   - Dependencies: JOB 5 complete ✅
-  - Implementation: ALREADY EXISTS (damageCalculation.ts - 535 lines)
-  - Tests: 0/~100 written (Phase 4.1-4.3 - damage & HP systems)
-  - **CRITICAL:** TDD violated - code exists without tests ⚠️
-- ⚠️ **JOB 7:** Combat Phase 5 - Status Effects & DoT - **RETROACTIVE TESTING REQUIRED**
-  - Agent: combat-mechanics-specialist (TEST agent needed first)
-  - Duration: 1 week (write tests for existing implementation)
-  - Dependencies: JOB 6 testing complete
-  - Implementation: ALREADY EXISTS (statusEffects.ts - 509 lines)
-  - Tests: 0/~120 written (Phase 5 - all status effects)
-  - **CRITICAL:** TDD violated - code exists without tests ⚠️
+  - Implementation: damageCalculation.ts (600 lines)
+  - Tests: 124/124 passing (100%) ✅
+  - Coverage: 98.24% statement, 100% function
+  - Status: TDD violation RESOLVED ✅
+- ✅ **JOB 7:** Combat Phase 5 - Status Effects & DoT - COMPLETE (Retroactive Tests)
+  - Agent: test-qa-guardian
+  - Duration: Completed in parallel execution
+  - Dependencies: JOB 6 testing complete ✅
+  - Implementation: statusEffects.ts (444 lines)
+  - Tests: 74/74 passing (100%) ✅
+  - Coverage: 98.97% statement, 100% function
+  - Status: TDD violation RESOLVED ✅
 - ❌ **JOB 8:** Combat Phase 6 - Battle Flow & Victory
   - Agent: combat-mechanics-specialist
   - Duration: 3-5 days
