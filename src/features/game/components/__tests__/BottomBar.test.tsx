@@ -23,6 +23,20 @@ jest.mock('../hud/ActionButton', () => ({
   ),
 }));
 
+jest.mock('../hud/CryptIcon', () => ({
+  CryptIcon: ({ cryptCount, onClick }: { cryptCount: number; onClick: () => void }) => (
+    <button data-testid="crypt-icon" onClick={onClick}>
+      ⚰️ {cryptCount}
+    </button>
+  ),
+}));
+
+jest.mock('@features/farm/components/CryptManagementModal', () => ({
+  CryptManagementModal: ({ open, onClose }: { open: boolean; onClose: () => void }) => (
+    open ? <div data-testid="crypt-modal"><button onClick={onClose}>Close</button></div> : null
+  ),
+}));
+
 describe('BottomBar', () => {
   // Helper component to initialize game state to farm mode
   const FarmModeWrapper = ({ children }: { children: React.ReactNode }) => {
@@ -123,10 +137,10 @@ describe('BottomBar', () => {
       expect(screen.getByTestId('action-harvest')).toBeInTheDocument();
     });
 
-    it('displays Crypt action button in Farm mode', () => {
+    it('displays Crypt icon in Farm mode', () => {
       renderBottomBar();
 
-      expect(screen.getByTestId('action-crypt')).toBeInTheDocument();
+      expect(screen.getByTestId('crypt-icon')).toBeInTheDocument();
     });
   });
 
@@ -160,10 +174,13 @@ describe('BottomBar', () => {
     it('renders all Farm actions correctly', () => {
       renderBottomBar();
 
-      const expectedActions = ['plant', 'feed', 'harvest', 'crypt'];
+      const expectedActions = ['plant', 'feed', 'harvest'];
       expectedActions.forEach((action) => {
         expect(screen.getByTestId(`action-${action}`)).toBeInTheDocument();
       });
+
+      // Crypt is now a separate icon, not an action button
+      expect(screen.getByTestId('crypt-icon')).toBeInTheDocument();
     });
   });
 

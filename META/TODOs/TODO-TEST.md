@@ -12,13 +12,13 @@ This document tracks all tasks for setting up the testing infrastructure for Zom
 
 **IMPORTANT**: This project follows **Test-Driven Development (TDD)**. The testing infrastructure must be complete before significant feature development can begin.
 
-## Current Status (from MILESTONE.md - 2025-11-15)
+## Current Status (from MILESTONE.md - 2025-11-16)
 
 - **Overall Completion:** 95% (Test Infrastructure)
-- **Tests Passing:** 1,705/1,911 (89%)
-- **Total Project Tests:** 1,911 tests across all modules
-- **Recent:** Combat Phase 4/5 Retroactive Tests ✅ (198 tests), Farm Phase 7 ✅ (100 tests)
-- **Next:** Combat Phase 6 (Battle Flow) OR Farm Phase 8 (Weather)
+- **Tests Passing:** 2,866/3,136 (91%)
+- **Total Project Tests:** 3,136 tests across all modules (+68 Farm Phase 11)
+- **Recent:** Farm Phase 11 IMPLEMENTED ✅ (68 tests, blocked by Phaser mock)
+- **Next:** Fix Phaser mock OR Combat Phase 9 (Phaser CombatScene)
 
 ### Test Infrastructure Metrics
 
@@ -46,18 +46,19 @@ This document tracks all tasks for setting up the testing infrastructure for Zom
 - Phase 9: Test Quality & Debugging ❌ (deferred - debugging tools, flaky tests)
 
 **Test Status:**
-- 1,705/1,911 total tests passing (89%)
-- 203 tests failing (Combat Phase 6-9, Farm Phase 8)
+- 2,866/3,136 total tests passing (91%)
+- 270 tests failing (68 Farm Phase 11 Phaser mock, 202 other)
 - 3 tests skipped (custom render utilities - deferred)
 - All core test utilities production-ready
 - Phase 10 integration tests: 70/70 passing (100%)
 
 **Project-Wide Test Breakdown:**
 - Core Module: 458 tests (455 passing, 99.3%)
-- Farm Module: 636 tests (602 passing, 95% - Phase 7 COMPLETE ✅)
-- Combat Module: 787 tests (648 passing, 82% - Phase 4/5 TDD violation RESOLVED ✅)
+- Farm Module: 818 tests (716 passing, 87.5% - Phase 8 COMPLETE ✅, Phase 11 CODE COMPLETE ⚠️)
+- Combat Module: 726 tests (719 passing, 99% - Phase 6 COMPLETE ✅)
 - Test Infrastructure: 517 tests (self-tests, all passing)
-- **Total: 1,911 tests (1,705 passing, 203 failing, 3 skipped)** (as of 2025-11-15)
+- UI/UX Module: 617 tests (476 passing, 77%)
+- **Total: 3,136 tests (2,866 passing, 270 failing, 3 skipped)** (as of 2025-11-16)
 
 **From PLAN.md Jobs:**
 - ✅ **JOB 1:** Fix Failing Tests - COMPLETE

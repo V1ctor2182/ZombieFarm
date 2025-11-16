@@ -30,4 +30,24 @@ export default {
     FIT: 'FIT',
     CENTER_BOTH: 'CENTER_BOTH',
   },
+  Input: {
+    Keyboard: {
+      KeyCodes: {
+        W: 87,
+        A: 65,
+        S: 83,
+        D: 68,
+        UP: 38,
+        DOWN: 40,
+        LEFT: 37,
+        RIGHT: 39,
+        PLUS: 107,
+        MINUS: 109,
+        SPACE: 32,
+        ENTER: 13,
+        ESC: 27,
+        SHIFT: 16,
+      },
+    },
+  },
 };

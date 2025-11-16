@@ -12,10 +12,12 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-call */
 
-import React from 'react';
+import React, { useState } from 'react';
 import { ActionBar } from './hud/ActionBar';
 import { ActionButton } from './hud/ActionButton';
-import { useGameMode, useFarmState } from '../GameProvider';
+import { CryptIcon } from './hud/CryptIcon';
+import { CryptManagementModal } from '@features/farm/components/CryptManagementModal';
+import { useGameMode, useFarmState, useGameDispatch } from '../GameProvider';
 import { GameMode } from '@types/global';
 
 /**
@@ -24,12 +26,17 @@ import { GameMode } from '@types/global';
 export const BottomBar: React.FC = () => {
   const gameMode = useGameMode();
   const farmState = useFarmState();
+  const dispatch = useGameDispatch();
+
+  // Modal state
+  const [isCryptOpen, setIsCryptOpen] = useState(false);
 
   // Count active zombies and plots
   const activeZombies = farmState.activeZombies.length;
   const maxZombies = farmState.activeZombieCapacity;
   const usedPlots = farmState.plots.filter((p) => p.state !== 'empty').length;
   const totalPlots = farmState.plots.length;
+  const cryptCount = farmState.cryptZombies.length;
 
   // Render content based on game mode
   const renderContent = () => {
@@ -44,12 +51,12 @@ export const BottomBar: React.FC = () => {
               <span>
                 Plots: {usedPlots}/{totalPlots}
               </span>
+              <CryptIcon cryptCount={cryptCount} onClick={() => setIsCryptOpen(true)} />
             </div>
             <ActionBar>
               <ActionButton icon="🌱" label="Plant" onClick={() => {}} shortcut="P" />
               <ActionButton icon="🍖" label="Feed" onClick={() => {}} shortcut="F" />
               <ActionButton icon="✂️" label="Harvest" onClick={() => {}} shortcut="H" />
-              <ActionButton icon="⚰️" label="Crypt" onClick={() => {}} shortcut="C" />
             </ActionBar>
           </>
         );
@@ -89,9 +96,30 @@ export const BottomBar: React.FC = () => {
     }
   };
 
+  // Handle zombie deploy
+  const handleDeploy = (zombieId: string) => {
+    dispatch({
+      type: 'farm.zombieDeployed',
+      payload: { zombieId, timestamp: Date.now() },
+    });
+    setIsCryptOpen(false);
+  };
+
   return (
-    <footer className="hud-element h-12 px-6 flex items-center justify-center space-x-8">
-      {renderContent()}
-    </footer>
+    <>
+      <footer className="hud-element h-12 px-6 flex items-center justify-center space-x-8">
+        {renderContent()}
+      </footer>
+
+      {/* Crypt Management Modal */}
+      <CryptManagementModal
+        open={isCryptOpen}
+        cryptZombies={farmState.cryptZombies}
+        activeZombiesCount={activeZombies}
+        maxCapacity={maxZombies}
+        onClose={() => setIsCryptOpen(false)}
+        onDeploy={handleDeploy}
+      />
+    </>
   );
 };

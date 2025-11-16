@@ -111,20 +111,119 @@ The farm is also the place where players gather and utilize resources for progre
   - Domain-wise, expansion requires a substantial investment (e.g., 100 Dark Coins, 50 Wood, 50 Stone for the first expansion) and has a build time. Once completed, the new area becomes available for use.
 
 ## Time and Progression
-- **Day/Night Cycle:** The farm operates on a day-night cycle (for atmosphere and certain mechanics). One full cycle is about **30 minutes real-time (20 min day, 10 min night)** by default. This can be tuned. During night, some mechanics change:
-  - Zombies might become slightly more active or roam faster at night (undead prefer darkness).
-  - Certain actions (like growth) might slow during the day if sunlight is harmful, and speed at night. For instance, the design notes bright sun might slow undead growth a bit:contentReference[oaicite:101]{index=101}.
-  - No severe penalties are imposed, but players might plan to do certain tasks at day vs night (e.g., maybe higher chance of zombie mutation under a full moon at night).
-- **Weather System:** Weather events add variability to farm gameplay:
-  - **Blood Rain:** Occurs occasionally, turning rain into blood. This refills Blood Wells faster and could accelerate zombie growth or boost happiness slightly (zombies feel invigorated by blood rain).
-  - **Bright Sunlight:** Rare midday event, a burst of intense sun that zombies dislike. If it happens, zombies on the farm might decay slightly faster that day or lose a bit of happiness:contentReference[oaicite:102]{index=102} (the player can mitigate by having them in shelters).
-  - **Fog/Mist:** Cosmetic heavy fog might roll in some mornings or nights. It could slightly reduce raid chances or have no mechanical effect beyond atmosphere.
-  - Weather is primarily an immersion layer for now; later it might tie into events (e.g., Blood Moon night might trigger a special raid).
-- **Offline Progress:** The farm persists while the player is away. When the player logs back in, the game calculates how much time passed and advances the state:
-  - Any zombie growth timers are reduced accordingly (zombies may have finished growing and be waiting to be harvested).
-  - Daily decay is applied for each full day elapsed offline (with feeding considered if the player had automated feeding, though initially we don’t have automation – so likely zombies decay for each day you’re away unless you stored them).
-  - Resource nodes like wells and composters update (e.g., if you were gone 3 hours, your Blood Well will be full and some).
-  - For simplicity, we might cap the offline simulation to a certain limit (say, 7 days) so extreme absences don’t completely break balance (zombies won’t decay 100% if you come back after months – they’ll be at the decay floor and very unhappy, but not gone).
+
+### Day/Night Cycle System (IMPLEMENTED - Phase 8)
+
+The farm operates on a **30-minute real-time cycle** divided into 4 phases:
+
+**Time Phases:**
+- **Dawn:** 5 minutes (6:00-7:00 game time)
+  - Normal growth speed (1.0x)
+  - Normal zombie activity (1.0x)
+  - Transitional lighting (50% ambient light)
+  - Purple/pink sunrise sky colors
+
+- **Day:** 10 minutes (7:00-17:00 game time)
+  - Slower growth speed (0.95x / -5%) - bright sunlight
+  - Reduced zombie activity (0.9x / -10%) - zombies are lazy in daylight
+  - Bright lighting (100% ambient light)
+  - Bright blue sky
+
+- **Dusk:** 5 minutes (17:00-20:00 game time)
+  - Normal growth speed (1.0x)
+  - Normal zombie activity (1.0x)
+  - Transitional lighting (50% ambient light)
+  - Orange/red sunset sky colors
+
+- **Night:** 10 minutes (20:00-6:00 game time)
+  - Faster growth speed (1.1x / +10%) - undead prefer darkness
+  - Increased zombie activity (1.2x / +20%) - more active at night
+  - Low lighting (20% ambient light)
+  - Dark blue/black sky
+
+**Implementation:**
+- Location: `/src/features/farm/services/timeSystem.ts`
+- State tracked: current phase, progress through phase/cycle, visual state (sky color, light level)
+- Real-time to game-time: 1:1 ratio (30 min real = 30 min game for one full cycle)
+- Integration: modifiers apply to growth speed and zombie AI behavior
+- Offline support: time progresses during offline periods
+- Visual state ready for Phaser integration (Phase 11)
+
+### Weather System (IMPLEMENTED - Phase 8)
+
+Five weather types with distinct gameplay effects:
+
+**1. Clear (40% probability) - Default**
+- No special effects
+- Normal conditions for all systems
+- Duration: 20-40 minutes
+
+**2. Blood Rain (20% probability)**
+- Auto-waters all plots (same effect as manual watering)
+- Speeds growth by +25% (1.25x multiplier)
+- Increases zombie happiness by +5 points
+- Duration: 10-20 minutes
+- Zombies love blood rain!
+
+**3. Bright Sunlight (15% probability)**
+- Slows growth by -10% (0.9x multiplier)
+- Decreases zombie happiness by -5 points
+- Increases decay rate by +0.5% (dehydration effect)
+- Duration: 15-30 minutes
+- Too bright for undead comfort
+
+**4. Fog (15% probability)**
+- Increases mutation chance by +5%
+- No effect on growth or happiness
+- Duration: 20-40 minutes
+- Mysterious atmospheric effect
+
+**5. Bone Storm (10% probability) - Rare**
+- **Prevents all farming actions** (cannot plant/water/harvest)
+- Decreases zombie happiness by -10 points (frightened)
+- Active zombies automatically seek shelter
+- Duration: 5-10 minutes (rare and short)
+- Dangerous weather event
+
+**Weather Mechanics:**
+- Smooth 2-minute transitions between weather types
+- Deterministic forecast system (next N weather events)
+- Weather effects stack with time-of-day effects (multiplicative)
+- State persists through save/load
+- Offline progress applies weather effects correctly
+
+**Implementation:**
+- Location: `/src/features/farm/services/weatherSystem.ts`
+- RNG-based generation using probabilities
+- Effects integrate with growth, happiness, decay, and planting systems
+- Provides hooks for Phaser visual effects (Phase 11)
+
+### Combined Time + Weather Effects
+
+Time and weather modifiers stack multiplicatively:
+- Night + Blood Rain = maximum growth speed (1.1 × 1.25 = 1.375x)
+- Day + Bright Sunlight = minimum growth speed (0.95 × 0.9 = 0.855x)
+- Dawn/Dusk + Clear = normal growth speed (1.0 × 1.0 = 1.0x)
+
+**Integration Points:**
+- Growth system: time/weather modifiers affect growth speed
+- Happiness system: weather affects zombie mood
+- Decay system: Bright Sunlight increases decay rate
+- Planting system: Bone Storm blocks farming actions
+- Zombie AI: time affects activity levels, weather affects behavior
+- Offline progress: both systems apply during offline periods
+
+### Offline Progress
+
+- **Day/Night Cycle:** Time progresses while offline. When player returns, time state reflects elapsed time (modulo 30-min cycles).
+- **Weather:** Weather transitions happen during offline time. Offline progress system applies weather effects to growth/decay.
+- **7-Day Cap:** Offline progress capped at 7 days to prevent exploitation (inherited from Phase 7).
+
+No severe penalties imposed, but players can optimize by timing activities:
+- Plant during Blood Rain for fastest growth
+- Avoid Bone Storms for farming activities
+- Night is better for growth speed
+- Day is worse for both growth and zombie activity
 - **Player Progression:** While primarily covered in player progression docs, as it pertains to farm:
   - **Necromancer Level:** The player gains XP for farm actions (harvesting zombies, building structures, completing farm quests). Leveling up can unlock new buildings or increase cap. For example, reaching Necro Level 5 might unlock the Crypt upgrade structure.
   - **Quests:** The farm will have quests (possibly delivered by NPCs or a quest board) like “Harvest 10 zombies” or “Collect 100 Rotten Wood.” Completing these yields rewards (resources, Dark Coins, maybe a unique seed) and guides the early game.
