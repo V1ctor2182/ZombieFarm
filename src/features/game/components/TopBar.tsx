@@ -51,7 +51,7 @@ export const TopBar: React.FC = () => {
   };
 
   return (
-    <div className="hud-element h-16 px-6 flex items-center justify-between">
+    <header className="hud-element h-16 px-6 flex items-center justify-between">
       {/* Left Section */}
       <div className="flex items-center space-x-4">
         <h1 className="text-lg font-bold text-bone-white">Zombie Farm</h1>
@@ -88,6 +88,6 @@ export const TopBar: React.FC = () => {
           ☰
         </button>
       </div>
-    </div>
+    </header>
   );
 };

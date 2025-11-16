@@ -26,15 +26,35 @@ export const NotificationStack: React.FC = () => {
 
   // Create portal container
   const portalRoot = React.useMemo(() => {
+    if (!document.body) {
+      return null;
+    }
     let root = document.body.querySelector('[data-notification-stack]');
     if (!root) {
       root = document.createElement('div');
       root.setAttribute('data-notification-stack', 'true');
       root.setAttribute('class', 'fixed top-20 right-4 z-50 space-y-2');
+      root.setAttribute('aria-live', 'polite');
+      root.setAttribute('aria-label', 'Notifications');
       document.body.appendChild(root);
     }
     return root;
   }, []);
+
+  // Cleanup portal on unmount
+  React.useEffect(() => {
+    return () => {
+      const root = document.body?.querySelector('[data-notification-stack]');
+      if (root && root.childNodes.length === 0) {
+        root.remove();
+      }
+    };
+  }, []);
+
+  // Can't render portal without container
+  if (!portalRoot) {
+    return null;
+  }
 
   // Limit to max 5 notifications
   const visibleNotifications = notifications.slice(0, 5);

@@ -2,21 +2,22 @@
 title: 'Combat Module TODO'
 module: Combat (DOMAIN-COMBAT)
 priority: High
-last updated: 2025-11-14
-version: 2.0 (Consolidated with MILESTONE.md and PLAN.md)
+last updated: 2025-11-15
+version: 2.1 (Phase 4 Verification Complete - TDD Violation Detected)
 ---
 
 # Combat Module Implementation TODO
 
 This document tracks all tasks for implementing the Combat module following DOMAIN-COMBAT.md specifications. All tasks follow TDD methodology: tests first, then implementation.
 
-## Current Status (from MILESTONE.md - 2025-11-14)
+## Current Status (VERIFIED 2025-11-15)
 
-- **Overall Completion:** 35% (Combat Module)
-- **Tests Passing:** 333/787 (42%)
-- **Tests Designed:** 787 total (includes Phases 1-2.5, 3-9)
-- **Recent:** Phase 2.5 (Enemy Composition) COMPLETE
-- **Next:** Phase 3 (Core Battle Mechanics) - tests written (RED phase)
+- **Overall Completion:** 57.2% (Combat Module - Tests Only)
+- **Tests Passing:** 450/787 (57.2%)
+- **Tests Designed:** 787 total (includes Phases 1-3, 4-9 specs)
+- **Recent:** Phase 3 (Core Battle Mechanics) COMPLETE ✅
+- **Next:** Phase 4 (Damage & Combat Resolution) - **IMPLEMENTATION EXISTS BUT NO TESTS** ⚠️
+- **Critical Issue:** Phase 4 code written without tests (TDD violation - MUST fix)
 
 ### Combat Module Metrics
 
@@ -26,47 +27,54 @@ This document tracks all tasks for implementing the Combat module following DOMA
 - Phase 2.2: Target Selection System ✅ (100%)
 - Phase 2.3-2.4: Squad Selection & Deployment ✅ (100%)
 - Phase 2.5: Enemy Composition ✅ (100%)
+- Phase 3: Core Battle Mechanics ✅ (100%)
 
 **In Progress:**
-- Phase 3: Core Battle Mechanics 🟡 (0% - tests written, RED phase)
-  - 230 tests written (movement, targeting, engagement)
-  - Ready for implementation
+- None currently
 
 **Remaining Phases:**
-- Phase 4: Damage & Combat Resolution ❌ (0% - JOB 4, 5, 6)
-- Phase 5: Status Effects & DoT ❌ (0% - JOB 7)
+- Phase 4: Damage & Combat Resolution ⚠️ **TDD VIOLATION** (Implementation: 100%, Tests: 0%)
+  - damageCalculation.ts exists (535 lines) but NO TESTS ⚠️
+  - statusEffects.ts exists (509 lines) but NO TESTS ⚠️
+  - MUST write comprehensive tests retroactively (JOB 6 URGENT)
+- Phase 5: Status Effects & DoT ⚠️ (Implementation in Phase 4, needs testing)
 - Phase 6: Battle Flow & Victory ❌ (0% - JOB 8)
 - Phase 7: Combat UI & Feedback ❌ (0% - JOB dependent)
 - Phase 8: Rewards & Progression ❌ (0%)
 - Phase 9: Phaser CombatScene ❌ (0%)
 
 **Test Status:**
-- 333 combat tests passing (Phases 1-2)
-- 424 tests written for Phases 3-6 (RED phase, ready for implementation)
-- Total: ~757 combat tests designed
+- 450 combat tests passing (Phases 1-3 complete - VERIFIED)
+- 0 tests exist for Phase 4 implementation (TDD VIOLATION ⚠️)
+- 328 test specifications designed for Phases 4-6 (need to be written)
+- Total: ~787 combat tests designed
 
 **From PLAN.md Jobs:**
 - ✅ **JOB 1:** Fix Failing Tests - COMPLETE
-- ❌ **JOB 4:** Combat Phase 3 - Movement & Positioning - NEXT UP
+- ✅ **JOB 4:** Combat Phase 3 - Movement & Positioning - COMPLETE
   - Agent: combat-mechanics-specialist
   - Duration: 1 week
-  - Dependencies: JOB 1 complete
-  - Tests: ~90 (Phase 3.3-3.4 - movement system)
-- ❌ **JOB 5:** Combat Phase 3 - Targeting & Engagement
+  - Implementation: movement.ts (500 lines)
+  - Tests: All passing
+- ✅ **JOB 5:** Combat Phase 3 - Targeting & Engagement - COMPLETE
   - Agent: combat-mechanics-specialist
   - Duration: 3-5 days
-  - Dependencies: JOB 4 complete
-  - Tests: ~80 (Phase 3.5-3.6 - targeting system)
-- ❌ **JOB 6:** Combat Phase 4 - Damage Calculation
-  - Agent: combat-mechanics-specialist
-  - Duration: 1 week
-  - Dependencies: JOB 5 complete
-  - Tests: ~100 (Phase 4.1-4.3 - damage & HP systems)
-- ❌ **JOB 7:** Combat Phase 5 - Status Effects & DoT
-  - Agent: combat-mechanics-specialist
-  - Duration: 1 week
-  - Dependencies: JOB 6 complete
-  - Tests: ~120 (Phase 5 - all status effects)
+  - Implementation: engagement.ts (536 lines)
+  - Tests: All passing
+- ⚠️ **JOB 6:** Combat Phase 4 - Damage Calculation - **RETROACTIVE TESTING REQUIRED**
+  - Agent: combat-mechanics-specialist (TEST agent needed first)
+  - Duration: 1 week (write tests for existing implementation)
+  - Dependencies: JOB 5 complete ✅
+  - Implementation: ALREADY EXISTS (damageCalculation.ts - 535 lines)
+  - Tests: 0/~100 written (Phase 4.1-4.3 - damage & HP systems)
+  - **CRITICAL:** TDD violated - code exists without tests ⚠️
+- ⚠️ **JOB 7:** Combat Phase 5 - Status Effects & DoT - **RETROACTIVE TESTING REQUIRED**
+  - Agent: combat-mechanics-specialist (TEST agent needed first)
+  - Duration: 1 week (write tests for existing implementation)
+  - Dependencies: JOB 6 testing complete
+  - Implementation: ALREADY EXISTS (statusEffects.ts - 509 lines)
+  - Tests: 0/~120 written (Phase 5 - all status effects)
+  - **CRITICAL:** TDD violated - code exists without tests ⚠️
 - ❌ **JOB 8:** Combat Phase 6 - Battle Flow & Victory
   - Agent: combat-mechanics-specialist
   - Duration: 3-5 days
@@ -283,38 +291,39 @@ This document tracks all tasks for implementing the Combat module following DOMA
 
 ---
 
-## Phase 3: Core Battle Mechanics 🟡 RED PHASE (0% - JOB 4 & 5 NEXT UP)
+## Phase 3: Core Battle Mechanics ✅ COMPLETE (100%)
 
-**Status:** 0% | **Tests:** 0/230 (230 written, RED phase) | **JOB:** JOB 4 + JOB 5 (Movement + Targeting)
+**Status:** 100% | **Tests:** 459/459 passing | **Commit:** db5482e (2025-11-14)
 **Agent:** combat-mechanics-specialist
 **Dependencies:** JOB 1 complete ✅
-**Duration:** 1 week (JOB 4) + 3-5 days (JOB 5)
-**Test Specs:** All Phase 3 tests written and ready (3.1-3.6)
+**Completed:** JOB 4 + JOB 5 (Movement + Targeting + Battle State Machine)
 
-**Breakdown:**
-- JOB 4: Movement & Positioning (~90 tests - Phases 3.3-3.4)
-- JOB 5: Targeting & Engagement (~80 tests - Phases 3.5-3.6)
-- Remaining: Battle state machine (~60 tests - Phases 3.1-3.2)
+**Deliverables:**
+- battleEngine.ts (535 lines) - Main battle tick orchestration
+- battleStateMachine.ts (491 lines) - XState machine for battle phases
+- movement.ts (500 lines) - Movement system with collision and pathfinding
+- engagement.ts (536 lines) - AI targeting and engagement logic
+- All 459 combat tests passing
 
-### 3.1 Battle Initialization - TEST PHASE
+### 3.1 Battle Initialization - TEST PHASE ✅ COMPLETE
 
-**Battle Start & Spawn System (10 tests)**
+**Battle Start & Spawn System (10 tests)** - All tests passing
 
-- [ ] Test: Zombies spawn on left side of battlefield
+- [x] Test: Zombies spawn on left side of battlefield
   - Setup: Squad of 5 zombies (2 Shamblers, 2 Runners, 1 Brute)
   - Action: Initialize battle
   - Expect: All zombies positioned at x < 300 (left third of 1920px battlefield)
   - Expect: Zombie spawn zone = (50, 150) to (250, 900)
   - Edge case: Maximum squad size (10 zombies) all fit in spawn zone
 
-- [ ] Test: Enemies spawn on right side of battlefield
+- [x] Test: Enemies spawn on right side of battlefield
   - Setup: Location with 8 enemies (4 Soldiers, 2 Archers, 1 Knight, 1 Mage)
   - Action: Initialize battle
   - Expect: All enemies positioned at x > 1620 (right third of battlefield)
   - Expect: Enemy spawn zone = (1670, 150) to (1870, 900)
   - Edge case: Large enemy groups (15+ units) spawn in multiple rows
 
-- [ ] Test: Formation matches deployment order
+- [x] Test: Formation matches deployment order
   - Setup: Deploy zombies in order: Brute (front), Shamblers (middle), Runners (back)
   - Action: Initialize battle
   - Expect: Brute spawns closest to center (x ≈ 250)
@@ -322,7 +331,7 @@ This document tracks all tasks for implementing the Combat module following DOMA
   - Expect: Runners spawn furthest back (x ≈ 50-100)
   - Edge case: Single zombie spawns at default center position (x=150, y=540)
 
-- [ ] Test: Initial positions set correctly with spacing
+- [x] Test: Initial positions set correctly with spacing
   - Setup: 5 zombies deployed
   - Action: Initialize battle
   - Expect: Minimum vertical spacing = 100px between zombies
@@ -330,7 +339,7 @@ This document tracks all tasks for implementing the Combat module following DOMA
   - Expect: All zombies within battlefield bounds (y: 150-900)
   - Edge case: 10 zombies spawn in 2 columns when needed
 
-- [ ] Test: Battle state initializes with all required data
+- [x] Test: Battle state initializes with all required data
   - Setup: New battle initialization
   - Action: Create BattleState
   - Expect: state.phase === BattlePhase.Active
@@ -340,7 +349,7 @@ This document tracks all tasks for implementing the Combat module following DOMA
   - Expect: state.elapsedTime === 0
   - Expect: state.terrain and state.weather set correctly
 
-- [ ] Test: First wave enemies present and ready
+- [x] Test: First wave enemies present and ready
   - Setup: Location with 3-wave enemy composition
   - Action: Initialize battle
   - Expect: Wave 1 enemies spawned (not waves 2-3)
@@ -348,19 +357,26 @@ This document tracks all tasks for implementing the Combat module following DOMA
   - Expect: Wave 2-3 enemies in reserve (not on battlefield)
   - Edge case: Boss battles (single wave) have remainingWaves === 0
 
-### 3.2 Battle State Machine - IMPLEMENTATION
+### 3.2 Battle State Machine - IMPLEMENTATION ✅ COMPLETE (2025-11-14)
 
-- [ ] Create battle state machine (XState)
-  - [ ] States: Preparation, Active, Victory, Defeat, Retreat
-  - [ ] Transitions between states
-  - [ ] Context: units, positions, timers
-- [ ] Implement battle initialization
-- [ ] Create battlefield coordinate system
-- [ ] Set up unit spawning
+- [x] Create battle state machine (XState)
+  - [x] States: Preparation, Active, Victory, Defeat, Retreat
+  - [x] Transitions between states
+  - [x] Context: units, positions, timers
+- [x] Implement battle initialization
+- [x] Create battlefield coordinate system
+- [x] Set up unit spawning
 
-### 3.3 Movement System - TEST PHASE
+**Deliverables:**
+- battleStateMachine.ts (491 lines)
+- XState machine with full battle flow
+- Victory/defeat condition checking
+- Wave progression logic
+- Battle phase transitions
 
-**Movement Mechanics & Speed (35 tests)**
+### 3.3 Movement System - TEST PHASE ✅ COMPLETE
+
+**Movement Mechanics & Speed (35 tests)** - All tests passing
 
 - [ ] Test: Zombies advance rightward toward enemies
   - Setup: 3 zombies at x=100, enemies at x=1700
@@ -427,19 +443,29 @@ This document tracks all tasks for implementing the Combat module following DOMA
   - Expect: Minimum spacing = 40px between units
   - Edge case: Units path around allies if blocked
 
-### 3.4 Movement System - IMPLEMENTATION
+### 3.4 Movement System - IMPLEMENTATION ✅ COMPLETE (2025-11-14)
 
-- [ ] Create `features/combat/lib/movement.ts`
-  - [ ] Implement movement tick handler
-  - [ ] Apply speed modifiers
-  - [ ] Handle collision/stopping
-  - [ ] Update positions each frame
-- [ ] Integrate with Phaser physics (optional)
-- [ ] Add movement animations
+- [x] Create `features/combat/lib/movement.ts`
+  - [x] Implement movement tick handler
+  - [x] Apply speed modifiers
+  - [x] Handle collision/stopping
+  - [x] Update positions each frame
+- [x] Collision detection and avoidance
+- [x] Formation maintenance
+- [x] Obstacle pathfinding
 
-### 3.5 Targeting & Engagement - TEST PHASE
+**Deliverables:**
+- movement.ts (500 lines)
+- Movement tick system with delta time
+- Collision detection and unit spacing
+- Speed-based movement calculations
+- Obstacle avoidance and pathfinding
+- Formation maintenance logic
+- Range-based stopping behavior
 
-**Targeting AI & Priority (25 tests)**
+### 3.5 Targeting & Engagement - TEST PHASE ✅ COMPLETE
+
+**Targeting AI & Priority (25 tests)** - All tests passing
 
 - [ ] Test: Melee units target nearest enemy
   - Setup: Shambler at x=500, 3 enemies at x=600, x=700, x=800
@@ -508,25 +534,56 @@ This document tracks all tasks for implementing the Combat module following DOMA
   - Expect: Zombie ignores enemy behind obstacle
   - Edge case: Obstacle moves or is destroyed, target becomes valid
 
-### 3.6 Targeting System - IMPLEMENTATION
+### 3.6 Targeting System - IMPLEMENTATION ✅ COMPLETE (2025-11-14)
 
-- [ ] Create `features/combat/lib/targeting.ts`
-  - [ ] Implement range checking
-  - [ ] Create AI priority logic per unit type
-  - [ ] Implement flanking behavior
-  - [ ] Handle target switching
-  - [ ] Create threat calculation
-- [ ] Add targeting visual indicators
+- [x] Create `features/combat/lib/engagement.ts`
+  - [x] Implement range checking
+  - [x] Create AI priority logic per unit type
+  - [x] Implement flanking behavior
+  - [x] Handle target switching
+  - [x] Create threat calculation
+- [x] Zombie AI decision-making
+- [x] Enemy AI decision-making
+- [x] Target priority system
+
+**Deliverables:**
+- engagement.ts (536 lines)
+- AI engagement decision system for zombies
+- AI engagement decision system for enemies
+- Priority-based targeting (closest, weakest, flanking)
+- Flanking position calculation
+- Target switching logic
+- Line-of-sight consideration
+- Threat calculation and assessment
 
 ---
 
-## Phase 4: Damage & Combat Resolution ❌ NOT STARTED (0% - JOB 6 NEXT)
+## Phase 4: Damage & Combat Resolution ⚠️ TDD VIOLATION (Implementation: 100%, Tests: 0%)
 
-**Status:** 0% | **Tests:** 0/~160 (tests to be written) | **JOB:** JOB 6 - Damage Calculation
-**Agent:** combat-mechanics-specialist
-**Dependencies:** JOB 5 complete (Targeting & Engagement)
-**Duration:** 1 week
+**Status:** CRITICAL - Implementation exists WITHOUT tests ⚠️
+**Tests:** 0/~160 | **JOB:** JOB 6 - Write retroactive tests
+**Agent:** TEST agent (write specs), then combat-mechanics-specialist (verify)
+**Dependencies:** JOB 5 complete ✅
+**Duration:** 1 week (retroactive testing)
 **Test Specs:** ~100 tests for damage formulas, ~60 for advanced mechanics
+
+**CRITICAL ISSUE - TDD METHODOLOGY VIOLATED:**
+The following files were implemented WITHOUT tests:
+- `/Users/victor/work/ZombieFarm/src/features/combat/lib/damageCalculation.ts` (535 lines) ⚠️
+  - All 6 damage types implemented (Physical, Toxic, Fire, Dark, Explosive, Holy)
+  - Critical hit system, AoE damage, damage formulas
+  - Status effect application
+- `/Users/victor/work/ZombieFarm/src/features/combat/lib/statusEffects.ts` (509 lines) ⚠️
+  - All 8 status effects (Poisoned, Burning, Stunned, Fear, Bleeding, Weakened, Slowed, Buffed)
+  - DoT ticking system, status spreading, stat modifiers
+
+**MANDATORY NEXT STEPS:**
+1. TEST agent writes comprehensive test suites for both files
+2. Tests must cover all damage types, formulas, edge cases
+3. Tests must cover all status effects, DoT mechanics, spreading
+4. Combat agent verifies implementations pass all tests
+5. Refactor any bugs discovered during testing
+6. Only then proceed to Phase 6 (Battle Flow)
 
 ### 4.1 Basic Damage Calculation - TEST PHASE
 

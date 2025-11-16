@@ -386,3 +386,52 @@ export function useCombat() {
 export function useTime() {
   return useGameSelector((state) => state.context.time);
 }
+
+/**
+ * useUIState Hook
+ *
+ * Returns the UI state.
+ * Convenience hook for accessing UI state (modals, notifications, panels).
+ *
+ * @returns UI state
+ *
+ * @example
+ * ```tsx
+ * function ModalLayer() {
+ *   const uiState = useUIState();
+ *   return (
+ *     <div>
+ *       {uiState.activeModal && <Modal type={uiState.activeModal} />}
+ *     </div>
+ *   );
+ * }
+ * ```
+ */
+export function useUIState() {
+  return useGameSelector((state) => state.context.ui);
+}
+
+/**
+ * useFarmState Hook
+ *
+ * Returns the farm state including capacity information.
+ * Convenience hook for accessing farm data.
+ *
+ * @returns Farm state including zombies, plots, and capacity
+ *
+ * @example
+ * ```tsx
+ * function FarmPanel() {
+ *   const farmState = useFarmState();
+ *   return (
+ *     <div>
+ *       <p>Zombies: {farmState.activeZombies.length} / {farmState.activeZombieCapacity}</p>
+ *       <p>Plots: {farmState.plots.length}</p>
+ *     </div>
+ *   );
+ * }
+ * ```
+ */
+export function useFarmState() {
+  return useGameSelector((state) => state.context.farm);
+}

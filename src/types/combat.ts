@@ -137,6 +137,12 @@ export interface CombatStats {
   /** Attack cooldown (seconds) */
   readonly attackCooldown: number;
 
+  /** Critical hit chance (0-1, default 0.1 = 10%) */
+  readonly critRate?: number;
+
+  /** Critical hit damage multiplier (default 2.0 = 2x damage) */
+  readonly critMultiplier?: number;
+
   /** Resistances by damage type */
   readonly resistances: Readonly<Partial<Record<DamageType, number>>>;
 }

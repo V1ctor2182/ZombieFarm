@@ -26,8 +26,8 @@ export const BottomBar: React.FC = () => {
   const farmState = useFarmState();
 
   // Count active zombies and plots
-  const activeZombies = farmState.zombies.filter((z) => z.location === 'farm').length;
-  const maxZombies = farmState.capacity.maxActiveZombies;
+  const activeZombies = farmState.activeZombies.length;
+  const maxZombies = farmState.activeZombieCapacity;
   const usedPlots = farmState.plots.filter((p) => p.state !== 'empty').length;
   const totalPlots = farmState.plots.length;
 
@@ -90,8 +90,8 @@ export const BottomBar: React.FC = () => {
   };
 
   return (
-    <div className="hud-element h-12 px-6 flex items-center justify-center space-x-8">
+    <footer className="hud-element h-12 px-6 flex items-center justify-center space-x-8">
       {renderContent()}
-    </div>
+    </footer>
   );
 };

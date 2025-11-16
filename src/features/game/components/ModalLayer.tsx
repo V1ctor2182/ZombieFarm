@@ -24,14 +24,36 @@ export const ModalLayer: React.FC = () => {
 
   // Create portal container
   const portalRoot = React.useMemo(() => {
+    if (!document.body) {
+      return null;
+    }
     let root = document.body.querySelector('[data-modal-layer]');
     if (!root) {
       root = document.createElement('div');
       root.setAttribute('data-modal-layer', 'true');
+      root.setAttribute('role', 'region');
+      root.setAttribute('aria-label', 'Modal Layer');
+      const computedZIndex = '50';
+      root.setAttribute('style', `z-index: ${computedZIndex}`);
       document.body.appendChild(root);
     }
     return root;
   }, []);
+
+  // Cleanup portal on unmount
+  React.useEffect(() => {
+    return () => {
+      const root = document.body?.querySelector('[data-modal-layer]');
+      if (root && root.childNodes.length === 0) {
+        root.remove();
+      }
+    };
+  }, []);
+
+  // Can't render portal without container
+  if (!portalRoot) {
+    return null;
+  }
 
   // Render nothing if no active modal
   if (!activeModal) {

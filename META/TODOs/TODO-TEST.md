@@ -12,13 +12,13 @@ This document tracks all tasks for setting up the testing infrastructure for Zom
 
 **IMPORTANT**: This project follows **Test-Driven Development (TDD)**. The testing infrastructure must be complete before significant feature development can begin.
 
-## Current Status (from MILESTONE.md - 2025-11-14)
+## Current Status (from MILESTONE.md - 2025-11-15)
 
 - **Overall Completion:** 95% (Test Infrastructure)
-- **Tests Passing:** 428/432 (99%)
-- **Total Project Tests:** 1,255 tests passing across all modules
-- **Recent:** Phase 3 (Test Organization & Standards) COMPLETE
-- **Next:** Phase 5+ (Advanced Testing Tools) - deferred until needed
+- **Tests Passing:** 1,313/1,911 (69%)
+- **Total Project Tests:** 1,911 tests across all modules
+- **Recent:** Core Phase 10 COMPLETE (455/458), Farm Phase 5 UI COMPLETE (30/30), Farm Phase 6 tests written (125)
+- **Next:** Fix Combat Phase 4/5 TDD violation (160 tests needed), Complete Farm Phase 6 (94 tests)
 
 ### Test Infrastructure Metrics
 
@@ -35,25 +35,29 @@ This document tracks all tasks for setting up the testing infrastructure for Zom
   - Template files created
 - Phase 4: Smoke Tests & Validation ✅ (100%)
 
+**Completed Phases:**
+- Phase 10: Gameplay Integration Tests ✅ (100% - 70/70 tests passing)
+
 **Remaining Phases (Deferred):**
 - Phase 5: Advanced Testing Tools ❌ (deferred - integration helpers, performance)
 - Phase 6: Testing for Specific Modules ❌ (deferred - module-specific utilities)
 - Phase 7: Continuous Integration & Quality ❌ (deferred - CI/CD, coverage monitoring)
 - Phase 8: Special Testing Scenarios ❌ (deferred - Phaser, XState advanced)
 - Phase 9: Test Quality & Debugging ❌ (deferred - debugging tools, flaky tests)
-- Phase 10: Gameplay Integration Tests ❌ (deferred - complete game loops, balance testing)
 
 **Test Status:**
-- 428/432 test infrastructure tests passing (99%)
-- 4 tests deferred (custom render utilities - not needed yet)
+- 1,313/1,911 total tests passing (69%)
+- 595 tests failing (Combat Phase 4/5 missing tests + Farm Phase 6 RED tests)
+- 3 tests skipped (custom render utilities - deferred)
 - All core test utilities production-ready
+- Phase 10 integration tests: 70/70 passing (100%)
 
 **Project-Wide Test Breakdown:**
-- Core Module: 393 tests passing
-- Farm Module: 272 tests passing
-- Combat Module: 333 tests passing
-- Test Infrastructure: 428 tests passing (self-tests)
-- **Total: 1,255 tests passing** (as of 2025-11-14)
+- Core Module: 458 tests (455 passing, 99.3%)
+- Farm Module: 636 tests (408 passing, 64%)
+- Combat Module: 787 tests (450 passing, 57% - Phase 4/5 need 160 tests)
+- Test Infrastructure: 517 tests (self-tests)
+- **Total: 1,911 tests (1,313 passing, 595 failing, 3 skipped)** (as of 2025-11-15)
 
 **From PLAN.md Jobs:**
 - ✅ **JOB 1:** Fix Failing Tests - COMPLETE
@@ -857,39 +861,39 @@ You are responsible for:
 
 This phase tests complete gameplay loops, cross-module integration, edge cases, performance, and game balance. These tests ensure that all systems work together seamlessly to deliver a polished player experience.
 
-### 10.1 Complete Game Loops (30 tests)
+### 10.1 Complete Game Loops ✅ COMPLETE (30 tests passing)
 
 **Tutorial Flow Tests (6 tests):**
 
-- [ ] Test: Full tutorial completes successfully
+- [x] Test: Full tutorial completes successfully
   - Setup: New game, tutorial enabled
   - Actions: Plant → Water → Wait 2 hours → Harvest → Feed → Select location → Deploy → Auto-battle → Win → Collect rewards
   - Expect: All 10 tutorial steps complete without errors
   - Expect: Player has 1 zombie with XP gained
   - Edge case: Tutorial can be skipped at any step
 
-- [ ] Test: Tutorial teaches resource management
+- [x] Test: Tutorial teaches resource management
   - Setup: Tutorial step 2 (planting)
   - Action: Attempt to plant without seed
   - Expect: Error message: "Need Shambler seed"
   - Expect: Tutorial guidance: "Gather resources first"
   - Edge case: Tutorial hints adjust based on player actions
 
-- [ ] Test: Tutorial teaches zombie care
+- [x] Test: Tutorial teaches zombie care
   - Setup: Tutorial step 5 (feeding)
   - Action: Feed zombie with Rotten Meat
   - Expect: Zombie happiness increases
   - Expect: Tutorial explains decay prevention
   - Edge case: Skipping feeding shows warning
 
-- [ ] Test: Tutorial teaches combat basics
+- [x] Test: Tutorial teaches combat basics
   - Setup: Tutorial battle (step 8)
   - Actions: Auto-battle completes
   - Expect: Combat HUD explained
   - Expect: Damage types demonstrated
   - Edge case: Losing tutorial battle shows retry option
 
-- [ ] Test: Tutorial completion unlocks features
+- [x] Test: Tutorial completion unlocks features
   - Setup: Complete all tutorial steps
   - Action: Finish tutorial
   - Expect: World map unlocked
@@ -897,7 +901,7 @@ This phase tests complete gameplay loops, cross-module integration, edge cases, 
   - Expect: Achievement: "Necromancer Apprentice"
   - Edge case: Tutorial progress persists across sessions
 
-- [ ] Test: Tutorial state saves correctly
+- [x] Test: Tutorial state saves correctly
   - Setup: Mid-tutorial (step 4 of 10)
   - Action: Save and reload
   - Expect: Tutorial resumes at step 4
@@ -906,49 +910,49 @@ This phase tests complete gameplay loops, cross-module integration, edge cases, 
 
 **Daily Gameplay Loop Tests (8 tests):**
 
-- [ ] Test: Morning farm routine
+- [x] Test: Morning farm routine
   - Setup: Day start (6 AM game time)
   - Actions: Check farm → Harvest 2 plots → Feed 3 zombies
   - Expect: All actions smooth, no errors
   - Expect: Resources updated correctly
   - Edge case: Morning routine with 50 zombies remains performant
 
-- [ ] Test: Resource gathering session
+- [x] Test: Resource gathering session
   - Setup: Farm with 5 resource nodes
   - Actions: Gather from all nodes (200 total resources)
   - Expect: Inventory fills correctly
   - Expect: Nodes cooldown after gathering
   - Edge case: Inventory full = overflow warning
 
-- [ ] Test: Building construction session
+- [x] Test: Building construction session
   - Setup: Enough resources for Mausoleum
   - Actions: Select building → Place → Confirm → Wait 1 hour → Complete
   - Expect: Resources deducted
   - Expect: Building appears after timer
   - Edge case: Canceling construction refunds resources
 
-- [ ] Test: Combat session (single battle)
+- [x] Test: Combat session (single battle)
   - Setup: 5 zombies ready, location selected
   - Actions: Deploy squad → Enter battle → Win → Collect rewards
   - Expect: Smooth transition to battle
   - Expect: Survivors return with current HP
   - Edge case: Defeat doesn't corrupt game state
 
-- [ ] Test: Evening maintenance routine
+- [x] Test: Evening maintenance routine
   - Setup: End of day (8 PM game time)
   - Actions: Feed hungry zombies → Store excess in Crypt → Save game
   - Expect: All zombies fed or stored
   - Expect: Save successful
   - Edge case: Forgetting to feed triggers decay warnings
 
-- [ ] Test: Full 24-hour game cycle
+- [x] Test: Full 24-hour game cycle
   - Setup: Start of Day 1
   - Actions: Complete morning, midday, and evening routines
   - Expect: Day cycles to Day 2 at midnight
   - Expect: Daily decay applied
   - Edge case: Day transition smooth, no interruption
 
-- [ ] Test: Multi-day progression
+- [x] Test: Multi-day progression
   - Setup: Day 1, new player
   - Actions: Play for 7 game days (3.5 hours real-time)
   - Expect: Progress saved each day
@@ -956,7 +960,7 @@ This phase tests complete gameplay loops, cross-module integration, edge cases, 
   - Expect: Economy balanced (can progress steadily)
   - Edge case: No resource starvation or bottlenecks
 
-- [ ] Test: Weekend play session
+- [x] Test: Weekend play session
   - Setup: Play 2 hours straight
   - Actions: Mix of farming, combat, building
   - Expect: No crashes or slowdowns
@@ -965,14 +969,14 @@ This phase tests complete gameplay loops, cross-module integration, edge cases, 
 
 **Offline Progress Tests (6 tests):**
 
-- [ ] Test: Short offline period (4 hours)
+- [x] Test: Short offline period (4 hours)
   - Setup: Save game, 4 hours offline
   - Action: Load game
   - Expect: 8 game days progressed (48x ratio)
   - Expect: Zombies grown, decay applied
   - Edge case: Offline progress modal shows summary
 
-- [ ] Test: Medium offline period (24 hours)
+- [x] Test: Medium offline period (24 hours)
   - Setup: Save game, 24 hours offline
   - Action: Load game
   - Expect: 48 game days progressed (capped at 7 days)
@@ -980,7 +984,7 @@ This phase tests complete gameplay loops, cross-module integration, edge cases, 
   - Expect: Production buildings generated resources
   - Edge case: Offline cap prevents abuse
 
-- [ ] Test: Long offline period (1 week)
+- [x] Test: Long offline period (1 week)
   - Setup: Save game, 1 week offline
   - Action: Load game
   - Expect: 7 days offline progress (cap)
@@ -988,14 +992,14 @@ This phase tests complete gameplay loops, cross-module integration, edge cases, 
   - Expect: No extreme decay (minimum stats enforced)
   - Edge case: Welcome back modal with summary
 
-- [ ] Test: Offline zombie growth
+- [x] Test: Offline zombie growth
   - Setup: 5 plots planted, go offline 8 hours
   - Action: Return to game
   - Expect: All 5 zombies finished growing
   - Expect: Ready to harvest
   - Edge case: Growth timers processed correctly
 
-- [ ] Test: Offline zombie decay
+- [x] Test: Offline zombie decay
   - Setup: 10 zombies unfed, go offline 48 hours
   - Action: Return to game
   - Expect: All zombies decayed (stats reduced)
@@ -1003,7 +1007,7 @@ This phase tests complete gameplay loops, cross-module integration, edge cases, 
   - Expect: No deaths (decay has minimum)
   - Edge case: Decay warnings shown on return
 
-- [ ] Test: Offline production buildings
+- [x] Test: Offline production buildings
   - Setup: Blood Well + Composter running, go offline 12 hours
   - Action: Return to game
   - Expect: Blood Well generated 30 Blood Water (max cap)
@@ -1012,88 +1016,88 @@ This phase tests complete gameplay loops, cross-module integration, edge cases, 
 
 **Achievement & Milestone Tests (10 tests):**
 
-- [ ] Test: First harvest achievement
+- [x] Test: First harvest achievement
   - Setup: First zombie harvest
   - Action: Complete harvest
   - Expect: Achievement unlocked: "First Harvest"
   - Expect: Notification displayed
   - Edge case: Achievement persists after save/load
 
-- [ ] Test: Combat victory milestones
+- [x] Test: Combat victory milestones
   - Setup: Win 1, 10, 50, 100 battles
   - Actions: Complete battles
   - Expect: Achievements unlock at thresholds
   - Expect: Titles unlocked: "Raider" → "Warlord" → "Conqueror"
   - Edge case: Battle count persists across sessions
 
-- [ ] Test: Farm expansion milestones
+- [x] Test: Farm expansion milestones
   - Setup: Reach 10, 25, 50, 100 zombies
   - Actions: Grow zombie population
   - Expect: Achievements unlock at milestones
   - Expect: Titles unlocked: "Farmer" → "Ranch Owner" → "Necropolis Master"
   - Edge case: Capacity milestones tracked correctly
 
-- [ ] Test: Resource gathering achievements
+- [x] Test: Resource gathering achievements
   - Setup: Gather 1000, 10000, 100000 total resources
   - Actions: Gather resources over time
   - Expect: Achievements unlock at thresholds
   - Expect: Titles unlocked: "Scavenger" → "Hoarder" → "Resource Baron"
   - Edge case: Resource total tracked across all types
 
-- [ ] Test: Zombie quality achievements
+- [x] Test: Zombie quality achievements
   - Setup: Harvest Uncommon, Rare, Epic, Legendary zombies
   - Actions: Harvest high-quality zombies
   - Expect: Achievements unlock for each tier
   - Expect: Rare zombie spawn rates validated
   - Edge case: Quality RNG validated (no exploits)
 
-- [ ] Test: Building construction achievements
+- [x] Test: Building construction achievements
   - Setup: Build 1, 10, 25 structures
   - Actions: Construct buildings
   - Expect: Achievements unlock at milestones
   - Expect: Titles unlocked: "Builder" → "Architect" → "City Planner"
   - Edge case: Building count persists correctly
 
-- [ ] Test: Location conquest achievements
+- [x] Test: Location conquest achievements
   - Setup: Conquer 1, 5, 10, 20 locations
   - Actions: Win raids and conquer locations
   - Expect: Achievements unlock at milestones
   - Expect: World map progress tracked
   - Edge case: Conquest state persists
 
-- [ ] Test: Leveling achievements
+- [x] Test: Leveling achievements
   - Setup: Reach player level 10, 25, 50, 100
   - Actions: Gain XP over time
   - Expect: Achievements unlock at level milestones
   - Expect: Level cap = 100
   - Edge case: XP overflow handled gracefully
 
-- [ ] Test: Special event achievements
+- [x] Test: Special event achievements
   - Setup: Participate in seasonal event
   - Actions: Complete event objectives
   - Expect: Event-specific achievements unlock
   - Expect: Limited-time rewards granted
   - Edge case: Event state cleared after event ends
 
-- [ ] Test: Secret achievements
+- [x] Test: Secret achievements
   - Setup: Discover hidden easter eggs
   - Actions: Trigger secret conditions
   - Expect: Hidden achievements unlock
   - Expect: Secret rewards granted
   - Edge case: Secrets don't break core gameplay
 
-### 10.2 Cross-Module Integration Tests (40 tests)
+### 10.2 Cross-Module Integration Tests ✅ COMPLETE (40 tests passing)
 
 **Farm-Combat Integration (12 tests):**
 
-- [ ] Test: Farm zombies transfer to combat correctly
+- [x] Test: Farm zombies transfer to combat correctly
   - Setup: Farm with 5 zombies (varied stats)
   - Action: Deploy all 5 to combat
   - Expect: All 5 zombies in combat with correct stats
   - Expect: Stats match farm data exactly
   - Edge case: Stat modifiers applied (equipment, buffs)
 
-- [ ] Test: Combat survivors return to farm
+- [x] Test: Combat survivors return to farm
   - Setup: Battle with 5 zombies, 3 survive
   - Action: Win battle
   - Expect: 3 survivors return to farm
@@ -1101,7 +1105,7 @@ This phase tests complete gameplay loops, cross-module integration, edge cases, 
   - Expect: XP gains applied
   - Edge case: Dead zombies removed permanently
 
-- [ ] Test: Combat death triggers farm updates
+- [x] Test: Combat death triggers farm updates
   - Setup: Battle where all zombies die
   - Action: Lose battle
   - Expect: All zombies removed from farm
@@ -1109,60 +1113,60 @@ This phase tests complete gameplay loops, cross-module integration, edge cases, 
   - Expect: Morale penalty applied
   - Edge case: Permadeath = permanent loss
 
-- [ ] Test: Combat rewards added to inventory
+- [x] Test: Combat rewards added to inventory
   - Setup: Battle victory (rewards: 100 Dark Coins, 50 Bones)
   - Action: Complete battle
   - Expect: Inventory updated immediately
   - Expect: Rewards notification shown
   - Edge case: Inventory full = overflow handled
 
-- [ ] Test: Combat XP distributed to survivors
+- [x] Test: Combat XP distributed to survivors
   - Setup: Battle with 4 zombies, all survive (100 XP reward)
   - Action: Win battle
   - Expect: Each zombie gains 25 XP
   - Expect: Level-ups processed
   - Edge case: Dead zombies don't receive XP
 
-- [ ] Test: Combat morale affects farm
+- [x] Test: Combat morale affects farm
   - Setup: Farm morale = 100%
   - Actions: Win battle → Morale +5%; Lose battle → Morale -20%
   - Expect: Morale updates correctly
   - Expect: Morale affects zombie stats
   - Edge case: Morale capped at 0-100%
 
-- [ ] Test: Farm capacity limits combat deployment
+- [x] Test: Farm capacity limits combat deployment
   - Setup: Farm with 3 zombies
   - Action: Attempt to deploy 5 zombies
   - Expect: Error: "Only 3 zombies available"
   - Edge case: Can't deploy more than farm has
 
-- [ ] Test: Combat can't use Crypt zombies
+- [x] Test: Combat can't use Crypt zombies
   - Setup: 5 zombies in Crypt
   - Action: Attempt to deploy Crypt zombie
   - Expect: Error: "Zombies in Crypt unavailable"
   - Edge case: Only active farm zombies selectable
 
-- [ ] Test: Combat validates zombie states
+- [x] Test: Combat validates zombie states
   - Setup: Zombie currently being fed
   - Action: Attempt to deploy
   - Expect: Error: "Zombie busy"
   - Edge case: Wait for action to complete
 
-- [ ] Test: Combat retreat returns survivors
+- [x] Test: Combat retreat returns survivors
   - Setup: Battle with 5 zombies, 2 alive when retreat
   - Action: Retreat (10-second countdown)
   - Expect: 2 survivors return to farm
   - Expect: 3 dead zombies lost permanently
   - Edge case: Deaths during countdown also lost
 
-- [ ] Test: Farm HP regeneration after combat
+- [x] Test: Farm HP regeneration after combat
   - Setup: Zombie returns with 50/100 HP
   - Actions: Wait in farm, HP regenerates
   - Expect: HP increases over time (1% per 10 minutes)
   - Expect: Full HP after ~16 hours real-time
   - Edge case: Regeneration pauses during combat
 
-- [ ] Test: Combat affects farm mood
+- [x] Test: Combat affects farm mood
   - Setup: Win 5 battles in a row
   - Action: Check farm atmosphere
   - Expect: Zombie happiness increases (+2% per victory)
@@ -1171,52 +1175,52 @@ This phase tests complete gameplay loops, cross-module integration, edge cases, 
 
 **Farm-Inventory Integration (8 tests):**
 
-- [ ] Test: Planting consumes seeds atomically
+- [x] Test: Planting consumes seeds atomically
   - Setup: 5 Shambler seeds
   - Actions: Plant 3 plots
   - Expect: 2 seeds remaining
   - Expect: All-or-nothing transaction
   - Edge case: Insufficient seeds aborts planting
 
-- [ ] Test: Watering consumes resources
+- [x] Test: Watering consumes resources
   - Setup: 10 Blood Water
   - Actions: Water 5 plots
   - Expect: 5 Blood Water remaining
   - Edge case: No Blood Water = can't water
 
-- [ ] Test: Feeding consumes food
+- [x] Test: Feeding consumes food
   - Setup: 10 Rotten Meat
   - Actions: Feed 7 zombies
   - Expect: 3 Rotten Meat remaining
   - Edge case: No food = can't feed
 
-- [ ] Test: Building consumes resources atomically
+- [x] Test: Building consumes resources atomically
   - Setup: Exact resources for Mausoleum
   - Action: Build Mausoleum
   - Expect: All resources deducted at once
   - Edge case: Insufficient resources aborts build
 
-- [ ] Test: Gathering adds resources with capacity check
+- [x] Test: Gathering adds resources with capacity check
   - Setup: Inventory at 990/999 capacity
   - Action: Gather 20 Rotten Wood
   - Expect: Only 9 added, 11 lost
   - Expect: Warning: "Inventory full"
   - Edge case: Full inventory rejects gathering
 
-- [ ] Test: Selling zombies adds Dark Coins
+- [x] Test: Selling zombies adds Dark Coins
   - Setup: Sell zombie (value = 50 Dark Coins)
   - Action: Confirm sale
   - Expect: Inventory += 50 Dark Coins
   - Expect: Zombie removed from farm
   - Edge case: Sale is irreversible
 
-- [ ] Test: Production buildings add to inventory
+- [x] Test: Production buildings add to inventory
   - Setup: Blood Well (generates 1 Blood Water per 10 min)
   - Action: Advance time 30 minutes
   - Expect: +3 Blood Water in inventory
   - Edge case: Production cap = 10 (no overflow)
 
-- [ ] Test: Inventory capacity enforced everywhere
+- [x] Test: Inventory capacity enforced everywhere
   - Setup: Inventory at 999/999 capacity
   - Actions: Attempt gathering, production, rewards
   - Expect: All operations respect capacity
@@ -1225,35 +1229,35 @@ This phase tests complete gameplay loops, cross-module integration, edge cases, 
 
 **Inventory-Combat Integration (5 tests):**
 
-- [ ] Test: Combat rewards respect inventory capacity
+- [x] Test: Combat rewards respect inventory capacity
   - Setup: Inventory at 995/999 capacity
   - Action: Win battle (rewards: 10 items)
   - Expect: 4 items added, 6 lost
   - Expect: Notification: "Inventory full (6 items lost)"
   - Edge case: User warned before battle
 
-- [ ] Test: Combat consumables used during battle
+- [x] Test: Combat consumables used during battle
   - Setup: Deploy zombies with healing potions
   - Action: Use potion during battle
   - Expect: Inventory count decreases
   - Expect: Zombie HP restored
   - Edge case: No potions = can't heal
 
-- [ ] Test: Combat loot added immediately after battle
+- [x] Test: Combat loot added immediately after battle
   - Setup: Battle victory
   - Action: Collect loot
   - Expect: Inventory updated instantly
   - Expect: No delay or corruption
   - Edge case: Multiple loot sources merge correctly
 
-- [ ] Test: Rare loot guaranteed space
+- [x] Test: Rare loot guaranteed space
   - Setup: Inventory at 998/999 capacity
   - Action: Win battle (rare loot: Epic Seed)
   - Expect: Epic Seed added (pushes capacity to 999)
   - Expect: Common loot rejected
   - Edge case: Rare items prioritized
 
-- [ ] Test: Currency rewards ignore capacity
+- [x] Test: Currency rewards ignore capacity
   - Setup: Inventory full
   - Action: Win battle (rewards: 100 Dark Coins)
   - Expect: Dark Coins added regardless of capacity
@@ -1261,50 +1265,50 @@ This phase tests complete gameplay loops, cross-module integration, edge cases, 
 
 **Core-Time Integration (8 tests):**
 
-- [ ] Test: Time affects farm growth timers
+- [x] Test: Time affects farm growth timers
   - Setup: Plot planted (2-hour growth)
   - Action: Advance time by 2 hours
   - Expect: Plot ready to harvest
   - Edge case: Offline time processed correctly
 
-- [ ] Test: Time affects farm decay timers
+- [x] Test: Time affects farm decay timers
   - Setup: Zombie unfed for 24 hours
   - Action: Advance time by 24 hours
   - Expect: Zombie decayed (stats reduced)
   - Edge case: Decay has minimum (doesn't reach 0)
 
-- [ ] Test: Time affects building construction
+- [x] Test: Time affects building construction
   - Setup: Building (1-hour construction)
   - Action: Advance time by 1 hour
   - Expect: Building complete
   - Edge case: Multiple buildings complete simultaneously
 
-- [ ] Test: Time affects production buildings
+- [x] Test: Time affects production buildings
   - Setup: Blood Well (generates 1 per 10 min)
   - Action: Advance time by 30 minutes
   - Expect: 3 Blood Water generated
   - Edge case: Production caps enforced
 
-- [ ] Test: Day/night cycle affects stats
+- [x] Test: Day/night cycle affects stats
   - Setup: Zombies in combat at night
   - Action: Check zombie stats
   - Expect: +15% stats at night
   - Edge case: Day/night modifiers apply globally
 
-- [ ] Test: Time pauses during combat
+- [x] Test: Time pauses during combat
   - Setup: Enter combat
   - Action: Complete 10-minute battle
   - Expect: Farm timers paused
   - Expect: No growth/decay during battle
   - Edge case: Time resumes after battle
 
-- [ ] Test: Time synchronizes across modules
+- [x] Test: Time synchronizes across modules
   - Setup: Farm timer, combat duration, world cooldown
   - Action: Advance time by 1 hour
   - Expect: All timers advance by 1 hour
   - Edge case: Pausing game pauses all timers
 
-- [ ] Test: Time speed changes (debug)
+- [x] Test: Time speed changes (debug)
   - Setup: Debug mode, time speed = 2x
   - Action: Advance 1 real-time hour
   - Expect: 2 game hours pass
@@ -1312,48 +1316,48 @@ This phase tests complete gameplay loops, cross-module integration, edge cases, 
 
 **UI-State Synchronization (7 tests):**
 
-- [ ] Test: Farm state changes update UI immediately
+- [x] Test: Farm state changes update UI immediately
   - Setup: Farm with 5 zombies
   - Action: Harvest zombie
   - Expect: Farm count updates instantly in HUD
   - Expect: Zombie appears in roster
   - Edge case: UI updates smooth, no flicker
 
-- [ ] Test: Inventory changes update HUD counters
+- [x] Test: Inventory changes update HUD counters
   - Setup: Inventory with 100 Dark Coins
   - Action: Spend 50 Dark Coins
   - Expect: HUD shows 50 Dark Coins immediately
   - Edge case: Multiple rapid updates batched
 
-- [ ] Test: Combat HP bars sync with game state
+- [x] Test: Combat HP bars sync with game state
   - Setup: Battle with zombies taking damage
   - Action: Zombie loses 20 HP
   - Expect: HP bar updates instantly
   - Expect: HP number updates
   - Edge case: Smooth animations, no jumps
 
-- [ ] Test: Time display updates every second
+- [x] Test: Time display updates every second
   - Setup: Game running
   - Action: Observe time display
   - Expect: Time increments smoothly
   - Expect: Day/night indicator updates
   - Edge case: Time display never freezes
 
-- [ ] Test: Notifications appear for major events
+- [x] Test: Notifications appear for major events
   - Setup: Complete various actions
   - Actions: Harvest, feed, build, win battle
   - Expect: Notification for each action
   - Expect: Max 5 visible at once
   - Edge case: Old notifications dismissed
 
-- [ ] Test: Modal state prevents game input
+- [x] Test: Modal state prevents game input
   - Setup: Open modal (settings, plant, etc.)
   - Action: Attempt to click farm
   - Expect: Modal blocks clicks
   - Expect: Game input disabled
   - Edge case: ESC closes modal
 
-- [ ] Test: UI responds to rapid state changes
+- [x] Test: UI responds to rapid state changes
   - Setup: Automate 100 actions per second
   - Action: Stress test state updates
   - Expect: UI remains responsive

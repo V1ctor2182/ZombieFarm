@@ -7,7 +7,8 @@
 
 import { render, screen } from '@testing-library/react';
 import { BottomBar } from '../BottomBar';
-import { GameProvider } from '../../GameProvider';
+import { GameProvider, useGameDispatch, useIsState } from '../../GameProvider';
+import { useEffect } from 'react';
 
 // Mock ActionBar component
 jest.mock('../hud/ActionBar', () => ({
@@ -23,10 +24,29 @@ jest.mock('../hud/ActionButton', () => ({
 }));
 
 describe('BottomBar', () => {
+  // Helper component to initialize game state to farm mode
+  const FarmModeWrapper = ({ children }: { children: React.ReactNode }) => {
+    const dispatch = useGameDispatch();
+    const isLoading = useIsState('loading');
+    const isTutorial = useIsState('tutorial');
+
+    useEffect(() => {
+      if (isLoading) {
+        dispatch({ type: 'game.started', payload: { timestamp: Date.now() } });
+      } else if (isTutorial) {
+        dispatch({ type: 'tutorial.completed', payload: { timestamp: Date.now() } });
+      }
+    }, [isLoading, isTutorial, dispatch]);
+
+    return <>{children}</>;
+  };
+
   const renderBottomBar = () => {
     return render(
       <GameProvider>
-        <BottomBar />
+        <FarmModeWrapper>
+          <BottomBar />
+        </FarmModeWrapper>
       </GameProvider>
     );
   };

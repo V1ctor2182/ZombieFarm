@@ -11,8 +11,8 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 
-import type { CombatState, CombatUnit, Enemy } from '../../../types/combat';
-import { BattlePhase, UnitAIState } from '../../../types/combat';
+import type { CombatState, CombatUnit, Enemy, DamageType } from '../../../types/combat';
+import { BattlePhase, UnitAIState, DamageType as DT } from '../../../types/combat';
 import {
   updateUnitMovement,
   isInRangeOfTarget,
@@ -29,6 +29,16 @@ import {
   checkDefeatCondition,
   checkWaveCompleted,
 } from './battleStateMachine';
+import {
+  applyDamage,
+  canAttack,
+  type DamageResult,
+} from './damageCalculation';
+import {
+  tickStatusEffects,
+  applyStatusEffect,
+  type StatusEffectTickResult,
+} from './statusEffects';
 
 // ============================================================================
 // TYPES
@@ -58,6 +68,23 @@ export type BattleTickEvent =
   | { type: 'UNIT_ENGAGED'; unitId: string; targetId: string }
   | { type: 'UNIT_TARGET_SWITCHED'; unitId: string; oldTargetId: string; newTargetId: string }
   | { type: 'UNIT_RETREATED'; unitId: string }
+  | {
+      type: 'UNIT_ATTACKED';
+      attackerId: string;
+      targetId: string;
+      damage: number;
+      damageType: DamageType;
+      isCritical: boolean;
+    }
+  | { type: 'UNIT_DAMAGED'; unitId: string; damage: number; currentHp: number }
+  | { type: 'UNIT_DIED'; unitId: string; killedBy: string }
+  | {
+      type: 'STATUS_EFFECT_APPLIED';
+      unitId: string;
+      effect: string;
+      duration: number;
+    }
+  | { type: 'STATUS_EFFECT_REMOVED'; unitId: string; effect: string }
   | { type: 'WAVE_COMPLETED'; waveNumber: number }
   | { type: 'BATTLE_VICTORY' }
   | { type: 'BATTLE_DEFEAT' };
@@ -474,6 +501,148 @@ function processEnemyActions(
       enemies: updatedEnemies,
     },
   };
+}
+
+// ============================================================================
+// ATTACK EXECUTION
+// ============================================================================
+
+/**
+ * Executes an attack from attacker to target
+ *
+ * Integrates Phase 4 damage calculation
+ */
+function executeAttack(
+  attacker: CombatUnit | Enemy,
+  target: CombatUnit | Enemy,
+  allUnits: ReadonlyArray<CombatUnit | Enemy>,
+  currentTime: number,
+  events: BattleTickEvent[]
+): {
+  updatedAttacker: CombatUnit | Enemy;
+  updatedTarget: CombatUnit | Enemy;
+  aoeTargets: Map<string, CombatUnit | Enemy>;
+} {
+  // Determine damage type (default Physical)
+  const damageType = getDamageTypeForUnit(attacker);
+
+  // Apply damage
+  const damageResult = applyDamage(
+    target,
+    attacker.stats.attack,
+    damageType,
+    attacker,
+    allUnits
+  );
+
+  // Record attack event
+  events.push({
+    type: 'UNIT_ATTACKED',
+    attackerId: attacker.id,
+    targetId: target.id,
+    damage: damageResult.damageDealt,
+    damageType,
+    isCritical: damageResult.isCritical,
+  });
+
+  // Record damage event
+  events.push({
+    type: 'UNIT_DAMAGED',
+    unitId: target.id,
+    damage: damageResult.damageDealt,
+    currentHp: damageResult.updatedTarget.stats.hp,
+  });
+
+  // Record death if occurred
+  if (damageResult.targetDied) {
+    events.push({
+      type: 'UNIT_DIED',
+      unitId: target.id,
+      killedBy: attacker.id,
+    });
+  }
+
+  // Apply status effects
+  let updatedTargetWithEffects = damageResult.updatedTarget;
+  for (const statusApp of damageResult.statusEffectsApplied) {
+    updatedTargetWithEffects = applyStatusEffect(
+      updatedTargetWithEffects,
+      statusApp.effect,
+      statusApp.duration,
+      statusApp.strength,
+      currentTime
+    );
+
+    events.push({
+      type: 'STATUS_EFFECT_APPLIED',
+      unitId: statusApp.targetId,
+      effect: statusApp.effect,
+      duration: statusApp.duration,
+    });
+  }
+
+  // Update attacker's last attack time
+  const updatedAttacker = {
+    ...attacker,
+    lastAttackAt: currentTime,
+  };
+
+  // Handle AoE targets
+  const aoeTargets = new Map<string, CombatUnit | Enemy>();
+  for (const aoeTargetId of damageResult.aoeTargets) {
+    const aoeTarget = allUnits.find((u) => u.id === aoeTargetId);
+    if (aoeTarget && aoeTarget.id !== target.id) {
+      // Apply reduced AoE damage (50% of primary)
+      const aoeDamageResult = applyDamage(
+        aoeTarget,
+        Math.floor(attacker.stats.attack * 0.5),
+        damageType,
+        attacker,
+        []
+      );
+
+      aoeTargets.set(aoeTargetId, aoeDamageResult.updatedTarget);
+
+      events.push({
+        type: 'UNIT_DAMAGED',
+        unitId: aoeTargetId,
+        damage: aoeDamageResult.damageDealt,
+        currentHp: aoeDamageResult.updatedTarget.stats.hp,
+      });
+
+      if (aoeDamageResult.targetDied) {
+        events.push({
+          type: 'UNIT_DIED',
+          unitId: aoeTargetId,
+          killedBy: attacker.id,
+        });
+      }
+    }
+  }
+
+  return {
+    updatedAttacker,
+    updatedTarget: updatedTargetWithEffects,
+    aoeTargets,
+  };
+}
+
+/**
+ * Gets damage type for a unit's attack
+ *
+ * Default is Physical, but some units have special damage types
+ */
+function getDamageTypeForUnit(unit: CombatUnit | Enemy): DamageType {
+  // Check unit type for special damage types
+  const type = unit.type.toLowerCase();
+
+  if (type === 'spitter') return DT.TOXIC;
+  if (type === 'mage') return DT.FIRE;
+  if (type === 'priest' || type === 'paladin') return DT.HOLY;
+  if (type === 'necromancer') return DT.DARK;
+
+  // Default to physical
+  return DT.PHYSICAL;
 }
 
 // ============================================================================

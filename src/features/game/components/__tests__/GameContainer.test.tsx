@@ -138,13 +138,15 @@ describe('GameContainer', () => {
     it('maintains component hierarchy', () => {
       const { container } = renderGameContainer();
 
-      // Container should have exactly 3 direct children (TopBar, MainCanvas, BottomBar)
-      // Portals render elsewhere
+      // Container should have exactly 5 direct children:
+      // TopBar, MainCanvas, BottomBar, ModalLayer, NotificationStack
+      // Note: ModalLayer and NotificationStack use portals (render content elsewhere),
+      // but their component elements are still part of the DOM tree
       const directChildren = Array.from(container.firstChild?.childNodes || []).filter(
         (node) => node.nodeType === Node.ELEMENT_NODE
       );
 
-      expect(directChildren.length).toBe(3);
+      expect(directChildren.length).toBe(5);
     });
   });
 });

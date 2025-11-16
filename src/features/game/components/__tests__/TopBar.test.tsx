@@ -80,7 +80,8 @@ describe('TopBar', () => {
       renderTopBar();
 
       // Should show Farm/Combat/World based on game state
-      expect(screen.getByTestId('status-indicator')).toBeInTheDocument();
+      const indicators = screen.getAllByTestId('status-indicator');
+      expect(indicators.length).toBeGreaterThan(0);
     });
 
     it('shows day/night indicator with time', () => {

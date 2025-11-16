@@ -82,18 +82,14 @@ function createInitialTime(): TimeState {
  */
 function createInitialFarm(): FarmState {
   return {
-    plots: {},
-    zombies: {},
-    activeZombieIds: [],
-    cryptZombieIds: [],
-    buildings: {},
-    resourceNodes: {},
-    capacity: {
-      max: gameConfig.CAPACITY.INITIAL_ZOMBIE_CAP,
-      current: 0,
-    },
-    gridSize: gameConfig.FARM.INITIAL_GRID_SIZE,
+    plots: [],
+    activeZombies: [],
+    cryptZombies: [],
+    buildings: [],
+    resourceNodes: [],
+    activeZombieCapacity: gameConfig.CAPACITY.INITIAL_ZOMBIE_CAP,
     expansionLevel: 0,
+    gridSize: gameConfig.FARM.INITIAL_GRID_SIZE,
   };
 }
 

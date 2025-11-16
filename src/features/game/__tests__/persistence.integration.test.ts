@@ -81,7 +81,7 @@ describe('Persistence Integration', () => {
       // Assert
       expect(loaded.data?.farm.zombies).toHaveLength(2);
       expect(loaded.data?.farm.zombies[0].id).toBe('zombie-1');
-      expect(loaded.data?.farm.zombies[1].id).toBe('runner');
+      expect(loaded.data?.farm.zombies[1].id).toBe('zombie-2');
     });
 
     it('should preserve inventory across save/load', () => {
@@ -375,7 +375,7 @@ describe('Persistence Integration', () => {
 
       // Assert
       expect(result.success).toBe(false);
-      expect(result.error?.message).toContain('quota');
+      expect(result.error?.message).toContain('Quota');
 
       // Cleanup
       localStorage.setItem = originalSetItem;
