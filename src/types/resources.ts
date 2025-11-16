@@ -174,13 +174,22 @@ export interface ResourceNode {
   readonly state: ResourceNodeState;
 
   /** Time until next harvest available (if depleted) */
-  readonly cooldownRemaining: number;
+  readonly cooldownRemaining?: number;
 
   /** Total yield capacity before depletion */
-  readonly capacity: number;
+  readonly capacity?: number;
 
   /** Current remaining capacity */
-  readonly remaining: number;
+  readonly remaining?: number;
+
+  /** Respawn timestamp (when node will be available again) */
+  readonly respawnTime?: number | null;
+
+  /** Chop/gather progress (0-1) for visual feedback */
+  readonly chopProgress?: number;
+
+  /** Dig progress (0-1) for visual feedback */
+  readonly digProgress?: number;
 }
 
 /**
@@ -192,6 +201,8 @@ export enum ResourceNodeType {
   BLOOD_WELL = 'bloodWell', // Yields Blood Water (refills over time)
   RUIN = 'ruin', // Yields Iron Scraps, Cloth
   BONE_PILE = 'bonePile', // Yields Bones
+  DEBRIS = 'debris', // Yields random resources, one-time
+  DEBRIS_PILE = 'debris', // Alias for DEBRIS
   SWAMP_TAR = 'swampTar', // Yields Tar (from swamp expansion)
 }
 
@@ -199,7 +210,9 @@ export enum ResourceNodeType {
  * Resource Node State
  */
 export enum ResourceNodeState {
-  READY = 'ready', // Can be harvested
+  AVAILABLE = 'available', // Can be gathered from
+  READY = 'ready', // Can be harvested (alias for AVAILABLE)
+  GATHERING = 'gathering', // Currently being gathered
   DEPLETED = 'depleted', // Harvested, on cooldown
   PERMANENT = 'permanent', // Permanent structure (e.g., built well)
 }

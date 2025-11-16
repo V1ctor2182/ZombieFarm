@@ -12,7 +12,7 @@
 
 import type { FarmState } from '../../../types/farm';
 import type { Inventory, ResourceCost } from '../../../types/resources';
-import { Resource, Currency } from '../../../types/resources';
+import { Resource, Currency, ResourceNodeType } from '../../../types/resources';
 import { gameConfig } from '../../../lib/config/zombieFarmConfig';
 
 /**
@@ -24,6 +24,23 @@ export interface ExpansionResult {
   readonly newGridSize?: { width: number; height: number };
   readonly updatedInventory?: Inventory;
   readonly capacityBonus?: number;
+  readonly newResourceNodes?: readonly ResourceNode[];
+  readonly notification?: string;
+  readonly updateCameraBounds?: boolean;
+  readonly newTerrainTypes?: string[];
+  readonly fogRevealed?: boolean;
+}
+
+/**
+ * Resource node that can be harvested
+ */
+export interface ResourceNode {
+  readonly id: string;
+  readonly type: string;
+  readonly position: { readonly x: number; readonly y: number };
+  readonly harvestsRemaining: number;
+  readonly maxHarvests: number;
+  readonly cooldownRemaining?: number;
 }
 
 /**
@@ -53,7 +70,7 @@ const EXPANSION_TIERS: readonly ExpansionTier[] = [
         [Resource.BONES]: 50,
       },
     },
-    capacityBonus: 10,
+    capacityBonus: 2,
     requiredLevel: 5,
   },
   {
@@ -65,16 +82,15 @@ const EXPANSION_TIERS: readonly ExpansionTier[] = [
       resources: {
         [Resource.ROTTEN_WOOD]: 100,
         [Resource.BONES]: 100,
-        [Resource.BLOOD_WATER]: 25,
       },
     },
-    capacityBonus: 10,
+    capacityBonus: 2,
     requiredLevel: 10,
   },
   {
     tier: 3,
     fromSize: { width: 40, height: 30 },
-    toSize: { width: 50, height: 37 },
+    toSize: { width: 50, height: 50 },
     cost: {
       currencies: { [Currency.DARK_COINS]: 500 },
       resources: {
@@ -84,13 +100,13 @@ const EXPANSION_TIERS: readonly ExpansionTier[] = [
         [Resource.CORPSE_DUST]: 25,
       },
     },
-    capacityBonus: 10,
+    capacityBonus: 2,
     requiredLevel: 15,
   },
   {
     tier: 4,
-    fromSize: { width: 50, height: 37 },
-    toSize: { width: 60, height: 45 },
+    fromSize: { width: 50, height: 50 },
+    toSize: { width: 50, height: 50 }, // Max size
     cost: {
       currencies: { [Currency.DARK_COINS]: 1000 },
       resources: {
@@ -101,7 +117,7 @@ const EXPANSION_TIERS: readonly ExpansionTier[] = [
         [Resource.IRON_SCRAPS]: 100,
       },
     },
-    capacityBonus: 15,
+    capacityBonus: 2,
     requiredLevel: 20,
   },
 ];
@@ -109,60 +125,34 @@ const EXPANSION_TIERS: readonly ExpansionTier[] = [
 /**
  * Expand the farm to the next tier
  *
- * @param tier - Expansion tier to unlock (1-4)
  * @param farmState - Current farm state
  * @param inventory - Player's inventory
- * @param playerLevel - Player's current level
  * @returns Expansion result
  */
 export function expandFarm(
-  tier: number,
   farmState: Readonly<FarmState>,
-  inventory: Readonly<Inventory>,
-  playerLevel: number
+  inventory: Readonly<Inventory>
 ): ExpansionResult {
-  // Validate tier
-  if (tier < 1 || tier > 4) {
-    return {
-      success: false,
-      error: `Invalid expansion tier: ${tier}. Must be between 1 and 4.`,
-    };
-  }
+  const currentLevel = farmState.expansionLevel || 0;
+  const nextTier = currentLevel + 1;
 
   // Get expansion configuration
-  const expansionConfig = EXPANSION_TIERS[tier - 1];
-  if (!expansionConfig) {
+  const expansionConfig = EXPANSION_TIERS[nextTier - 1];
+
+  // Check if already at maximum
+  if (nextTier > EXPANSION_TIERS.length || !expansionConfig) {
     return {
       success: false,
-      error: `Expansion tier ${tier} not found`,
+      error: 'Farm is already at maximum size',
     };
   }
 
-  // Check if farm is at the correct size for this expansion
-  const currentSize = farmState.gridSize;
-  if (
-    currentSize.width !== expansionConfig.fromSize.width ||
-    currentSize.height !== expansionConfig.fromSize.height
-  ) {
+  // Check if trying to expand from maximum size (toSize === fromSize)
+  if (expansionConfig.toSize.width === expansionConfig.fromSize.width &&
+      expansionConfig.toSize.height === expansionConfig.fromSize.height) {
     return {
       success: false,
-      error: `Farm size mismatch. Expected ${expansionConfig.fromSize.width}x${expansionConfig.fromSize.height}, got ${currentSize.width}x${currentSize.height}`,
-    };
-  }
-
-  // Check if already at this tier
-  if (farmState.expansionLevel >= tier) {
-    return {
-      success: false,
-      error: `Farm is already at expansion tier ${farmState.expansionLevel}`,
-    };
-  }
-
-  // Check player level requirement
-  if (expansionConfig.requiredLevel && playerLevel < expansionConfig.requiredLevel) {
-    return {
-      success: false,
-      error: `Requires player level ${expansionConfig.requiredLevel}, current level: ${playerLevel}`,
+      error: 'Farm is already at maximum size',
     };
   }
 
@@ -178,11 +168,25 @@ export function expandFarm(
   // Deduct resources
   const updatedInventory = deductResources(expansionConfig.cost, inventory);
 
+  // Spawn new resource nodes in the new area
+  const oldGridSize = farmState.gridSize || expansionConfig.fromSize;
+  const newNodes = generateResourceNodesInNewArea(
+    farmState,
+    oldGridSize,
+    expansionConfig.toSize,
+    2
+  );
+
   return {
     success: true,
     newGridSize: expansionConfig.toSize,
     updatedInventory,
     capacityBonus: expansionConfig.capacityBonus,
+    newResourceNodes: newNodes,
+    notification: `New area unlocked! Farm expanded to ${expansionConfig.toSize.width}x${expansionConfig.toSize.height}`,
+    updateCameraBounds: true,
+    newTerrainTypes: nextTier >= 3 ? ['swamp', 'rocks'] : undefined,
+    fogRevealed: true,
   };
 }
 
@@ -190,45 +194,104 @@ export function expandFarm(
  * Get the cost for a specific expansion tier
  *
  * @param tier - Expansion tier (1-4)
- * @returns Resource cost for the expansion, or null if invalid tier
+ * @returns Cost information with success flag
  */
-export function getExpansionCost(tier: number): ResourceCost | null {
-  if (tier < 1 || tier > 4) {
-    return null;
+export function getExpansionCost(tier: number): { success: boolean; cost?: ResourceCost; error?: string } {
+  if (tier < 1 || tier > EXPANSION_TIERS.length) {
+    return {
+      success: false,
+      error: `Invalid tier: ${tier}`,
+    };
   }
 
   const config = EXPANSION_TIERS[tier - 1];
-  return config ? config.cost : null;
+  if (!config) {
+    return {
+      success: false,
+      error: `Expansion tier ${tier} not found`,
+    };
+  }
+
+  return {
+    success: true,
+    cost: config.cost,
+  };
 }
 
 /**
- * Check if farm can be expanded to a specific tier
+ * Check if farm can be expanded
  *
- * @param tier - Expansion tier to check
  * @param farmState - Current farm state
  * @param inventory - Player's inventory
- * @param playerLevel - Player's current level
- * @returns True if expansion is possible
+ * @returns Result with success flag and error message if applicable
  */
 export function canExpandFarm(
-  tier: number,
   farmState: Readonly<FarmState>,
-  inventory: Readonly<Inventory>,
-  playerLevel: number
-): boolean {
-  const result = expandFarm(tier, farmState, inventory, playerLevel);
-  return result.success;
+  inventory: Readonly<Inventory>
+): { success: boolean; error?: string } {
+  const currentLevel = farmState.expansionLevel || 0;
+  const nextTier = currentLevel + 1;
+
+  // Get expansion configuration
+  const expansionConfig = EXPANSION_TIERS[nextTier - 1];
+
+  // Check if already at maximum
+  if (nextTier > EXPANSION_TIERS.length || !expansionConfig) {
+    return {
+      success: false,
+      error: 'Farm is already at maximum size',
+    };
+  }
+
+  // Check if trying to expand from maximum size (toSize === fromSize)
+  if (expansionConfig.toSize.width === expansionConfig.fromSize.width &&
+      expansionConfig.toSize.height === expansionConfig.fromSize.height) {
+    return {
+      success: false,
+      error: 'Farm is already at maximum size',
+    };
+  }
+
+  // Check resources
+  const canAfford = checkResourcesAvailable(expansionConfig.cost, inventory);
+  if (!canAfford.success) {
+    return {
+      success: false,
+      error: canAfford.error,
+    };
+  }
+
+  return { success: true };
 }
 
 /**
  * Get the next expansion tier for the farm
  *
  * @param farmState - Current farm state
- * @returns Next expansion tier, or null if at max
+ * @returns Next expansion tier information
  */
-export function getNextExpansionTier(farmState: Readonly<FarmState>): number | null {
-  const nextTier = farmState.expansionLevel + 1;
-  return nextTier <= 4 ? nextTier : null;
+export function getNextExpansionTier(farmState: Readonly<FarmState>): { success: boolean; tier?: ExpansionTier; error?: string } {
+  const nextTierNumber = (farmState.expansionLevel || 0) + 1;
+
+  if (nextTierNumber > EXPANSION_TIERS.length) {
+    return {
+      success: false,
+      error: 'Farm is already at maximum expansion',
+    };
+  }
+
+  const tier = EXPANSION_TIERS[nextTierNumber - 1];
+  if (!tier) {
+    return {
+      success: false,
+      error: `Expansion tier ${nextTierNumber} not found`,
+    };
+  }
+
+  return {
+    success: true,
+    tier,
+  };
 }
 
 /**
@@ -289,9 +352,176 @@ export function getFarmSizeAtLevel(expansionLevel: number): { width: number; hei
   return EXPANSION_TIERS[EXPANSION_TIERS.length - 1].toSize;
 }
 
+/**
+ * Spawn new resource nodes on the farm
+ *
+ * @param farmState - Current farm state
+ * @param expansionLevel - Expansion level (0 = initial farm)
+ * @returns Result with spawned nodes
+ */
+export function spawnNewResourceNodes(
+  farmState: Readonly<FarmState>,
+  expansionLevel: number
+): { success: boolean; nodes?: readonly ResourceNode[]; error?: string } {
+  try {
+    let nodeCount: number;
+
+    if (expansionLevel === 0) {
+      // Initial farm: 5 Dead Trees, 3 Grave Mounds, 2 Bone Piles
+      nodeCount = 10;
+    } else {
+      // Expansions: 2 nodes per expansion
+      nodeCount = 2;
+    }
+
+    const newGridSize = getFarmSizeAtLevel(expansionLevel);
+    const nodes = generateResourceNodes(farmState, newGridSize, nodeCount, expansionLevel === 0);
+
+    return {
+      success: true,
+      nodes,
+    };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to spawn resource nodes',
+    };
+  }
+}
+
 // ============================================================================
 // HELPER FUNCTIONS
 // ============================================================================
+
+/**
+ * Generate resource nodes for the farm
+ */
+function generateResourceNodes(
+  farmState: Readonly<FarmState>,
+  gridSize: { width: number; height: number },
+  count: number,
+  isInitialFarm: boolean = false
+): readonly ResourceNode[] {
+  const nodes: ResourceNode[] = [];
+  const occupiedPositions = new Set<string>();
+
+  // Mark existing buildings as occupied
+  for (const building of farmState.buildings || []) {
+    occupiedPositions.add(`${building.position.x},${building.position.y}`);
+  }
+
+  // Mark existing resource nodes as occupied
+  for (const node of farmState.resourceNodes || []) {
+    occupiedPositions.add(`${node.position.x},${node.position.y}`);
+  }
+
+  // Determine node types to spawn
+  let nodeTypes: ResourceNodeType[];
+  if (isInitialFarm) {
+    // Initial farm: 5 Dead Trees, 3 Grave Mounds, 2 Bone Piles
+    nodeTypes = [
+      ...Array(5).fill(ResourceNodeType.DEAD_TREE),
+      ...Array(3).fill(ResourceNodeType.GRAVE_MOUND),
+      ...Array(2).fill(ResourceNodeType.BONE_PILE),
+    ];
+  } else {
+    // Expansion: random mix
+    nodeTypes = [ResourceNodeType.DEAD_TREE, ResourceNodeType.GRAVE_MOUND];
+  }
+
+  // Generate nodes at random positions
+  for (let i = 0; i < count && i < nodeTypes.length; i++) {
+    const nodeType = nodeTypes[i];
+    let attempts = 0;
+    let position = { x: 0, y: 0 };
+
+    // Find a valid position
+    while (attempts < 100) {
+      const x = Math.floor(Math.random() * gridSize.width);
+      const y = Math.floor(Math.random() * gridSize.height);
+      const posKey = `${x},${y}`;
+
+      if (!occupiedPositions.has(posKey)) {
+        position = { x, y };
+        occupiedPositions.add(posKey);
+        break;
+      }
+
+      attempts++;
+    }
+
+    nodes.push({
+      id: `node_${nodeType}_${Date.now()}_${Math.random()}`,
+      type: nodeType,
+      position,
+      harvestsRemaining: 3,
+      maxHarvests: 3,
+      cooldownRemaining: 0,
+    });
+  }
+
+  return nodes;
+}
+
+/**
+ * Generate resource nodes in the newly expanded area only
+ */
+function generateResourceNodesInNewArea(
+  farmState: Readonly<FarmState>,
+  oldGridSize: { width: number; height: number },
+  newGridSize: { width: number; height: number },
+  count: number
+): readonly ResourceNode[] {
+  const nodes: ResourceNode[] = [];
+  const occupiedPositions = new Set<string>();
+
+  // Mark existing buildings as occupied
+  for (const building of farmState.buildings || []) {
+    occupiedPositions.add(`${building.position.x},${building.position.y}`);
+  }
+
+  // Mark existing resource nodes as occupied
+  for (const node of farmState.resourceNodes || []) {
+    occupiedPositions.add(`${node.position.x},${node.position.y}`);
+  }
+
+  // Determine node types to spawn (random mix for expansions)
+  const nodeTypes = [ResourceNodeType.DEAD_TREE, ResourceNodeType.GRAVE_MOUND];
+
+  // Generate nodes at random positions in the NEW area only
+  // New area is defined as tiles where y >= oldGridSize.height (southern expansion)
+  for (let i = 0; i < count; i++) {
+    const nodeType = nodeTypes[Math.floor(Math.random() * nodeTypes.length)];
+    let attempts = 0;
+    let position = { x: 0, y: oldGridSize.height }; // Start in new area
+
+    // Find a valid position in the new area
+    while (attempts < 100) {
+      const x = Math.floor(Math.random() * newGridSize.width);
+      const y = oldGridSize.height + Math.floor(Math.random() * (newGridSize.height - oldGridSize.height));
+      const posKey = `${x},${y}`;
+
+      if (!occupiedPositions.has(posKey)) {
+        position = { x, y };
+        occupiedPositions.add(posKey);
+        break;
+      }
+
+      attempts++;
+    }
+
+    nodes.push({
+      id: `node_${nodeType}_${Date.now()}_${Math.random()}`,
+      type: nodeType,
+      position,
+      harvestsRemaining: 3,
+      maxHarvests: 3,
+      cooldownRemaining: 0,
+    });
+  }
+
+  return nodes;
+}
 
 /**
  * Check if player has required resources

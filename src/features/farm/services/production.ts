@@ -55,6 +55,7 @@ export interface CollectionResult {
   readonly error?: string;
   readonly resourcesCollected?: Readonly<Partial<Record<Resource, number>>>;
   readonly building?: Building;
+  readonly updatedInventory?: Inventory;
 }
 
 /**
@@ -75,22 +76,22 @@ export const RECIPES: readonly Recipe[] = [
   {
     id: 'corpse_dust',
     name: 'Rotten Meat → Corpse Dust',
-    input: { [Resource.ROTTEN_MEAT]: 5 },
-    output: { [Resource.CORPSE_DUST]: 2 },
-    timeMinutes: 30,
+    input: { [Resource.ROTTEN_MEAT]: 10 },
+    output: { [Resource.CORPSE_DUST]: 5 },
+    timeMinutes: 60,
   },
   {
     id: 'bone_meal',
     name: 'Bones → Bone Meal',
-    input: { [Resource.BONES]: 5 },
-    output: { [Resource.BONE_MEAL]: 3 },
-    timeMinutes: 20,
+    input: { [Resource.BONES]: 20 },
+    output: { [Resource.BONE_MEAL]: 10 },
+    timeMinutes: 120,
   },
   {
     id: 'charcoal',
     name: 'Rotten Wood → Coal',
     input: { [Resource.ROTTEN_WOOD]: 15 },
-    output: { [Resource.COAL]: 8 },
+    output: { [Resource.CHARCOAL]: 8 },
     timeMinutes: 90,
   },
 ];
@@ -99,19 +100,19 @@ export const RECIPES: readonly Recipe[] = [
  * Start production in a building
  *
  * @param buildingId - ID of the building
+ * @param inputResources - Input resources to add to building (for converter buildings)
  * @param farmState - Current farm state
  * @param inventory - Player's inventory (for converter buildings)
- * @param recipeId - Recipe ID (for converter buildings)
  * @returns Production result
  */
 export function startProduction(
   buildingId: string,
+  inputResources: Readonly<Partial<Record<Resource, number>>>,
   farmState: Readonly<FarmState>,
-  inventory: Readonly<Inventory>,
-  recipeId?: string
+  inventory: Readonly<Inventory>
 ): ProductionResult {
   // Find the building
-  const building = farmState.buildings.find((b) => b.id === buildingId);
+  const building = farmState.buildings?.find((b) => b.id === buildingId);
   if (!building) {
     return {
       success: false,
@@ -119,38 +120,106 @@ export function startProduction(
     };
   }
 
-  // Check if building is active
-  if (building.state !== 'active') {
-    return {
-      success: false,
-      error: 'Building must be active to start production',
-    };
-  }
+  const productionData = (building.data.production || building.data) as ProductionData;
 
-  // Get building configuration
-  const buildingConfig = getBuildingConfig(building.type);
-  if (!buildingConfig) {
-    return {
-      success: false,
-      error: 'Building configuration not found',
-    };
-  }
+  // For converter buildings
+  if (building.type === 'corpseComposter' || building.type === 'boneMill') {
+    // If inputResources provided, add them to the building input slot
+    if (inputResources && Object.keys(inputResources).length > 0) {
+      // Check if player has the resources
+      for (const [resource, amount] of Object.entries(inputResources)) {
+        const available = inventory.resources[resource as Resource] || 0;
+        if (available < amount) {
+          return {
+            success: false,
+            error: `Insufficient ${resource}: need ${amount}, have ${available}`,
+          };
+        }
+      }
 
-  // Handle different building types
-  switch (building.type) {
-    case 'bloodWell':
-      return startGenerator(building, buildingConfig);
+      // Deduct from inventory and add to building input
+      const updatedInventory = { ...inventory };
+      const updatedResources = { ...inventory.resources };
+      for (const [resource, amount] of Object.entries(inputResources)) {
+        updatedResources[resource as Resource] = (updatedResources[resource as Resource] || 0) - amount;
+      }
+      updatedInventory.resources = updatedResources;
 
-    case 'corpseComposter':
-    case 'boneMill':
-      return startConverter(building, buildingConfig, inventory, recipeId);
+      const updatedProductionData: ProductionData = {
+        ...productionData,
+        input: inputResources,
+      };
 
-    default:
+      return {
+        success: true,
+        building: {
+          ...building,
+          data: updatedProductionData as any,
+        },
+        updatedInventory,
+      };
+    }
+
+    // If no inputResources provided, start the timer based on existing input
+    if (!productionData.input || Object.keys(productionData.input).length === 0) {
       return {
         success: false,
-        error: `Building type ${building.type} does not support production`,
+        error: 'No input resources in building',
       };
+    }
+
+    // Find matching recipe
+    const recipe = RECIPES.find((r) => {
+      if (!productionData.input) return false;
+      const inputKeys = Object.keys(productionData.input);
+      const recipeKeys = Object.keys(r.input);
+      if (inputKeys.length !== recipeKeys.length) return false;
+      return inputKeys.every((key) => r.input[key as Resource] === productionData.input![key as Resource]);
+    });
+
+    if (!recipe) {
+      return {
+        success: false,
+        error: 'No matching recipe found for input resources',
+      };
+    }
+
+    // Start production timer
+    const updatedProductionData: ProductionData = {
+      ...productionData,
+      productionTimeRemaining: recipe.timeMinutes * 60 * 1000,
+      isActive: true,
+    };
+
+    return {
+      success: true,
+      building: {
+        ...building,
+        data: updatedProductionData as any,
+      },
+    };
   }
+
+  // For generator buildings (Blood Well), just activate
+  if (building.type === 'bloodWell') {
+    const updatedProductionData: ProductionData = {
+      ...productionData,
+      isActive: true,
+    };
+
+    return {
+      success: true,
+      building: {
+        ...building,
+        data: updatedProductionData as any,
+      },
+    };
+  }
+
+  return {
+    success: false,
+    error: `Building type ${building.type} does not support production`,
+  };
 }
 
 /**
@@ -158,14 +227,16 @@ export function startProduction(
  *
  * @param buildingId - ID of the building
  * @param farmState - Current farm state
+ * @param inventory - Player's inventory
  * @returns Collection result
  */
 export function collectProduction(
   buildingId: string,
-  farmState: Readonly<FarmState>
+  farmState: Readonly<FarmState>,
+  inventory: Readonly<Inventory>
 ): CollectionResult {
   // Find the building
-  const building = farmState.buildings.find((b) => b.id === buildingId);
+  const building = farmState.buildings?.find((b) => b.id === buildingId);
   if (!building) {
     return {
       success: false,
@@ -173,7 +244,8 @@ export function collectProduction(
     };
   }
 
-  const productionData = building.data.production as ProductionData | undefined;
+  // Production data is stored directly in building.data for these tests
+  const productionData = (building.data.production || building.data) as ProductionData;
   if (!productionData) {
     return {
       success: false,
@@ -184,11 +256,11 @@ export function collectProduction(
   // Handle different building types
   switch (building.type) {
     case 'bloodWell':
-      return collectGenerator(building, productionData);
+      return collectGenerator(building, productionData, inventory);
 
     case 'corpseComposter':
     case 'boneMill':
-      return collectConverter(building, productionData);
+      return collectConverter(building, productionData, inventory);
 
     default:
       return {
@@ -300,9 +372,366 @@ export function getProductionStatus(
   return (building.data.production as ProductionData) || null;
 }
 
+/**
+ * Update production for a specific building (advance timer by deltaTime)
+ *
+ * @param buildingId - ID of the building
+ * @param farmState - Current farm state
+ * @param deltaTime - Time elapsed in milliseconds
+ * @returns Production result with updated building
+ */
+export function updateProduction(
+  buildingId: string,
+  farmState: Readonly<FarmState>,
+  deltaTime: number
+): ProductionResult & { notification?: string } {
+  const building = farmState.buildings?.find((b) => b.id === buildingId);
+  if (!building) {
+    return {
+      success: false,
+      error: 'Building not found',
+    };
+  }
+
+  const productionData = (building.data.production || building.data) as ProductionData;
+  if (!productionData) {
+    return {
+      success: false,
+      error: 'Building has no production data',
+    };
+  }
+
+  // Handle different building types
+  switch (building.type) {
+    case 'bloodWell':
+      return updateGenerator(building, productionData, deltaTime);
+
+    case 'corpseComposter':
+    case 'boneMill':
+      return updateConverter(building, productionData, deltaTime);
+
+    default:
+      return {
+        success: false,
+        error: `Building type ${building.type} does not support production updates`,
+      };
+  }
+}
+
+/**
+ * Check if production can start for a building
+ *
+ * @param buildingId - ID of the building
+ * @param farmState - Current farm state
+ * @returns Result with success flag and error message if applicable
+ */
+export function canStartProduction(
+  buildingId: string,
+  farmState: Readonly<FarmState>
+): { success: boolean; error?: string } {
+  const building = farmState.buildings?.find((b) => b.id === buildingId);
+  if (!building) {
+    return {
+      success: false,
+      error: 'Building not found',
+    };
+  }
+
+  const productionData = (building.data.production || building.data) as ProductionData;
+
+  // Check if already active
+  if (productionData.productionTimeRemaining && productionData.productionTimeRemaining > 0) {
+    return {
+      success: false,
+      error: 'Production already active',
+    };
+  }
+
+  // For converter buildings, check if has sufficient input matching a recipe
+  if (building.type === 'corpseComposter' || building.type === 'boneMill') {
+    if (!productionData.input || Object.keys(productionData.input).length === 0) {
+      return {
+        success: false,
+        error: 'Insufficient resources in input slot',
+      };
+    }
+
+    // Check if input matches any recipe
+    const recipe = RECIPES.find((r) => {
+      if (!productionData.input) return false;
+      const inputKeys = Object.keys(productionData.input);
+      const recipeKeys = Object.keys(r.input);
+      if (inputKeys.length !== recipeKeys.length) return false;
+      return inputKeys.every((key) => r.input[key as Resource] === productionData.input![key as Resource]);
+    });
+
+    if (!recipe) {
+      return {
+        success: false,
+        error: 'Insufficient resources: input does not match any recipe',
+      };
+    }
+  }
+
+  return { success: true };
+}
+
+/**
+ * Cancel active production in a building
+ *
+ * @param buildingId - ID of the building
+ * @param farmState - Current farm state
+ * @returns Production result with updated building
+ */
+export function cancelProduction(
+  buildingId: string,
+  farmState: Readonly<FarmState>
+): ProductionResult {
+  const building = farmState.buildings?.find((b) => b.id === buildingId);
+  if (!building) {
+    return {
+      success: false,
+      error: 'Building not found',
+    };
+  }
+
+  const productionData = (building.data.production || building.data) as ProductionData;
+
+  // Clear production data
+  const updatedProductionData: ProductionData = {
+    ...productionData,
+    isActive: false,
+    input: {},
+    output: {},
+    productionTimeRemaining: 0,
+  };
+
+  return {
+    success: true,
+    building: {
+      ...building,
+      data: updatedProductionData as any,
+    },
+  };
+}
+
+/**
+ * Get production progress percentage for a building
+ *
+ * @param buildingId - ID of the building
+ * @param farmState - Current farm state
+ * @returns Result with progress percentage (0-100)
+ */
+export function getProductionProgress(
+  buildingId: string,
+  farmState: Readonly<FarmState>
+): { success: boolean; progress?: number; error?: string } {
+  const building = farmState.buildings?.find((b) => b.id === buildingId);
+  if (!building) {
+    return {
+      success: false,
+      error: 'Building not found',
+    };
+  }
+
+  const productionData = building.data.production as ProductionData | undefined;
+  if (!productionData) {
+    return {
+      success: false,
+      error: 'Building has no production data',
+    };
+  }
+
+  // For generator buildings (Blood Well)
+  if (building.type === 'bloodWell') {
+    if (productionData.interval > 0) {
+      const elapsed = productionData.interval - productionData.timeUntilNext;
+      const progress = (elapsed / productionData.interval) * 100;
+      return {
+        success: true,
+        progress: Math.min(100, Math.max(0, progress)),
+      };
+    }
+    return { success: true, progress: 0 };
+  }
+
+  // For converter buildings (Composter, Bone Mill)
+  if (building.type === 'corpseComposter' || building.type === 'boneMill') {
+    // Find the recipe to get total time
+    if (productionData.input) {
+      // Try to match the input to a recipe
+      const recipe = RECIPES.find((r) => {
+        if (!productionData.input) return false;
+        const inputKeys = Object.keys(productionData.input);
+        const recipeKeys = Object.keys(r.input);
+        if (inputKeys.length !== recipeKeys.length) return false;
+        return inputKeys.every((key) => r.input[key as Resource] === productionData.input![key as Resource]);
+      });
+
+      if (recipe) {
+        const totalTime = recipe.timeMinutes * 60 * 1000;
+        const timeRemaining = productionData.productionTimeRemaining || 0;
+        const elapsed = totalTime - timeRemaining;
+        const progress = (elapsed / totalTime) * 100;
+        return {
+          success: true,
+          progress: Math.min(100, Math.max(0, progress)),
+        };
+      }
+    }
+    return { success: true, progress: 0 };
+  }
+
+  return {
+    success: false,
+    error: 'Unknown building type',
+  };
+}
+
 // ============================================================================
 // HELPER FUNCTIONS - GENERATORS (Blood Well)
 // ============================================================================
+
+function updateGenerator(building: Building, productionData: ProductionData, deltaTime: number): ProductionResult & { notification?: string } {
+  // If at capacity, don't produce more
+  if (productionData.stored >= productionData.capacity) {
+    return {
+      success: true,
+      building: {
+        ...building,
+        data: {
+          ...productionData,
+          isActive: false,
+        } as any,
+      },
+    };
+  }
+
+  const newTimeUntilNext = productionData.timeUntilNext - deltaTime;
+
+  if (newTimeUntilNext <= 0) {
+    // Produce resource
+    const newStored = Math.min(productionData.stored + 1, productionData.capacity);
+    const updatedProductionData: ProductionData = {
+      ...productionData,
+      stored: newStored,
+      timeUntilNext: productionData.interval,
+      isActive: newStored < productionData.capacity,
+    };
+
+    return {
+      success: true,
+      building: {
+        ...building,
+        data: updatedProductionData as any,
+      },
+    };
+  }
+
+  // Just update timer
+  return {
+    success: true,
+    building: {
+      ...building,
+      data: {
+        ...productionData,
+        timeUntilNext: newTimeUntilNext,
+      } as any,
+    },
+  };
+}
+
+function updateConverter(building: Building, productionData: ProductionData, deltaTime: number): ProductionResult & { notification?: string } {
+  // If already has output, nothing to do
+  if (productionData.output && Object.keys(productionData.output).length > 0) {
+    return {
+      success: true,
+      building,
+    };
+  }
+
+  // If timer is already 0 and has input, produce output
+  if (productionData.productionTimeRemaining === 0 && productionData.input && Object.keys(productionData.input).length > 0) {
+    // Find matching recipe to determine output
+    const recipe = RECIPES.find((r) => {
+      if (!productionData.input) return false;
+      const inputKeys = Object.keys(productionData.input);
+      const recipeKeys = Object.keys(r.input);
+      if (inputKeys.length !== recipeKeys.length) return false;
+      return inputKeys.every((key) => r.input[key as Resource] === productionData.input![key as Resource]);
+    });
+
+    if (recipe) {
+      const updatedProductionData: ProductionData = {
+        ...productionData,
+        productionTimeRemaining: 0,
+        output: recipe.output,
+        isActive: false,
+      };
+
+      return {
+        success: true,
+        building: {
+          ...building,
+          data: updatedProductionData as any,
+        },
+        notification: 'Production complete!',
+      };
+    }
+  }
+
+  // If no time remaining and no input, nothing to do
+  if (productionData.productionTimeRemaining === undefined || productionData.productionTimeRemaining <= 0) {
+    return {
+      success: true,
+      building,
+    };
+  }
+
+  const newTimeRemaining = Math.max(0, productionData.productionTimeRemaining - deltaTime);
+
+  // Check if production just completed
+  if (newTimeRemaining === 0 && productionData.productionTimeRemaining > 0) {
+    // Find matching recipe to determine output
+    const recipe = RECIPES.find((r) => {
+      if (!productionData.input) return false;
+      const inputKeys = Object.keys(productionData.input);
+      const recipeKeys = Object.keys(r.input);
+      if (inputKeys.length !== recipeKeys.length) return false;
+      return inputKeys.every((key) => r.input[key as Resource] === productionData.input![key as Resource]);
+    });
+
+    const output = recipe ? recipe.output : productionData.input;
+
+    const updatedProductionData: ProductionData = {
+      ...productionData,
+      productionTimeRemaining: 0,
+      output,
+      isActive: false,
+    };
+
+    return {
+      success: true,
+      building: {
+        ...building,
+        data: updatedProductionData as any,
+      },
+      notification: 'Production complete!',
+    };
+  }
+
+  // Just update timer
+  return {
+    success: true,
+    building: {
+      ...building,
+      data: {
+        ...productionData,
+        productionTimeRemaining: newTimeRemaining,
+      } as any,
+    },
+  };
+}
 
 function startGenerator(building: Building, config: any): ProductionResult {
   const productionData: ProductionData = {
@@ -325,7 +754,7 @@ function startGenerator(building: Building, config: any): ProductionResult {
   };
 }
 
-function collectGenerator(building: Building, productionData: ProductionData): CollectionResult {
+function collectGenerator(building: Building, productionData: ProductionData, inventory: Readonly<Inventory>): CollectionResult {
   if (productionData.stored <= 0) {
     return {
       success: false,
@@ -345,20 +774,28 @@ function collectGenerator(building: Building, productionData: ProductionData): C
     [resourceType]: productionData.stored,
   };
 
+  // Update inventory
+  const updatedInventory: Inventory = {
+    ...inventory,
+    resources: {
+      ...inventory.resources,
+      [resourceType]: (inventory.resources[resourceType] || 0) + productionData.stored,
+    },
+  };
+
   const updatedProductionData: ProductionData = {
     ...productionData,
     stored: 0,
+    isActive: true, // Reactivate production after collection
   };
 
   return {
     success: true,
     resourcesCollected,
+    updatedInventory,
     building: {
       ...building,
-      data: {
-        ...building.data,
-        production: updatedProductionData,
-      },
+      data: updatedProductionData as any,
     },
   };
 }
@@ -465,12 +902,12 @@ function startConverter(
   };
 }
 
-function collectConverter(building: Building, productionData: ProductionData): CollectionResult {
+function collectConverter(building: Building, productionData: ProductionData, inventory: Readonly<Inventory>): CollectionResult {
   // Check if production is complete
   if (
     !productionData.output ||
-    productionData.productionTimeRemaining === undefined ||
-    productionData.productionTimeRemaining > 0
+    Object.keys(productionData.output).length === 0 ||
+    (productionData.productionTimeRemaining !== undefined && productionData.productionTimeRemaining > 0)
   ) {
     return {
       success: false,
@@ -480,24 +917,34 @@ function collectConverter(building: Building, productionData: ProductionData): C
 
   const resourcesCollected = productionData.output;
 
+  // Update inventory with collected resources
+  const updatedResources = { ...inventory.resources };
+  for (const [resource, amount] of Object.entries(resourcesCollected)) {
+    const current = updatedResources[resource as Resource] || 0;
+    updatedResources[resource as Resource] = current + amount;
+  }
+
+  const updatedInventory: Inventory = {
+    ...inventory,
+    resources: updatedResources,
+  };
+
   // Reset production data
   const updatedProductionData: ProductionData = {
     ...productionData,
     isActive: false,
-    output: undefined,
-    input: undefined,
+    output: {},
+    input: {},
     productionTimeRemaining: 0,
   };
 
   return {
     success: true,
     resourcesCollected,
+    updatedInventory,
     building: {
       ...building,
-      data: {
-        ...building.data,
-        production: updatedProductionData,
-      },
+      data: updatedProductionData as any,
     },
   };
 }

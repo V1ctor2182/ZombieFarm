@@ -308,6 +308,8 @@ export enum BuildingType {
   TRAINING_DUMMY = 'trainingDummy', // Zombies train here for XP
   STITCHING_STATION = 'stitchingStation', // Heals injured zombies
   GUARD_TOWER = 'guardTower', // Defense against raids
+  MUTATION_LAB = 'mutationLab', // Unlocks mutation research
+  NECROMANCER_HUT = 'necromancerHut', // Unlocks advanced necromancy
 
   // Decorations (boost happiness)
   BONFIRE = 'bonfire',
@@ -325,7 +327,9 @@ export enum BuildingType {
  */
 export enum BuildingState {
   BUILDING = 'building', // Under construction
+  CONSTRUCTING = 'building', // Alias for BUILDING
   ACTIVE = 'active', // Operational
+  OPERATIONAL = 'active', // Alias for ACTIVE
   DAMAGED = 'damaged', // Damaged, needs repair
   DISABLED = 'disabled', // Temporarily disabled
 }

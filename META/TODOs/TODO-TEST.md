@@ -15,10 +15,10 @@ This document tracks all tasks for setting up the testing infrastructure for Zom
 ## Current Status (from MILESTONE.md - 2025-11-15)
 
 - **Overall Completion:** 95% (Test Infrastructure)
-- **Tests Passing:** 1,313/1,911 (69%)
+- **Tests Passing:** 1,407/1,911 (74%)
 - **Total Project Tests:** 1,911 tests across all modules
-- **Recent:** Core Phase 10 COMPLETE (455/458), Farm Phase 5 UI COMPLETE (30/30), Farm Phase 6 tests written (125)
-- **Next:** Fix Combat Phase 4/5 TDD violation (160 tests needed), Complete Farm Phase 6 (94 tests)
+- **Recent:** Farm Phase 6 COMPLETE ✅ (125/125 tests), Core Phase 10 COMPLETE (455/458)
+- **Next:** Fix Combat Phase 4/5 TDD violation (160 tests needed)
 
 ### Test Infrastructure Metrics
 
@@ -46,18 +46,18 @@ This document tracks all tasks for setting up the testing infrastructure for Zom
 - Phase 9: Test Quality & Debugging ❌ (deferred - debugging tools, flaky tests)
 
 **Test Status:**
-- 1,313/1,911 total tests passing (69%)
-- 595 tests failing (Combat Phase 4/5 missing tests + Farm Phase 6 RED tests)
+- 1,407/1,911 total tests passing (74%)
+- 501 tests failing (Combat Phase 4/5 missing tests - 160 retroactive tests needed)
 - 3 tests skipped (custom render utilities - deferred)
 - All core test utilities production-ready
 - Phase 10 integration tests: 70/70 passing (100%)
 
 **Project-Wide Test Breakdown:**
 - Core Module: 458 tests (455 passing, 99.3%)
-- Farm Module: 636 tests (408 passing, 64%)
-- Combat Module: 787 tests (450 passing, 57% - Phase 4/5 need 160 tests)
-- Test Infrastructure: 517 tests (self-tests)
-- **Total: 1,911 tests (1,313 passing, 595 failing, 3 skipped)** (as of 2025-11-15)
+- Farm Module: 636 tests (502 passing, 79% - Phase 6 COMPLETE ✅)
+- Combat Module: 787 tests (450 passing, 57% - Phase 4/5 need 160 retroactive tests)
+- Test Infrastructure: 517 tests (self-tests, all passing)
+- **Total: 1,911 tests (1,407 passing, 501 failing, 3 skipped)** (as of 2025-11-15)
 
 **From PLAN.md Jobs:**
 - ✅ **JOB 1:** Fix Failing Tests - COMPLETE

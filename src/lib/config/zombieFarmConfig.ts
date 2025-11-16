@@ -703,7 +703,7 @@ export const gameConfig = {
       effect: {
         unlocksResearch: true,
       },
-      gridSize: { width: 3, height: 3 },
+      gridSize: { width: 4, height: 4 },
     },
 
     crypt: {
@@ -768,6 +768,9 @@ export const gameConfig = {
         capacity: 10,
       },
       gridSize: { width: 2, height: 2 },
+      prerequisites: {
+        buildings: [{ type: BuildingType.NECROMANCER_HUT, level: 1 }],
+      },
     },
 
     corpseComposter: {
@@ -827,19 +830,20 @@ export const gameConfig = {
       description: 'Increases active zombie capacity by 5.',
       cost: {
         resources: {
-          [Resource.ROTTEN_WOOD]: 40,
+          [Resource.ROTTEN_WOOD]: 50,
           [Resource.BONES]: 30,
         },
         currencies: {
           [Currency.DARK_COINS]: 80,
         },
       },
-      buildTimeMinutes: 10,
-      maxLevel: 10,
+      buildTime: 30 * 60 * 1000, // 30 minutes in ms
+      buildTimeMinutes: 30,
+      maxLevel: 3,
       effect: {
         zombieCapacityBonus: 5,
       },
-      gridSize: { width: 2, height: 2 },
+      gridSize: { width: 3, height: 3 },
     },
 
     cryptExpansion: {
@@ -930,6 +934,57 @@ export const gameConfig = {
         defenseBonus: 10,
       },
       gridSize: { width: 2, height: 3 },
+      prerequisites: {
+        buildings: [{ type: BuildingType.COMMAND_CENTER, level: 2 }],
+      },
+    },
+
+    mutationLab: {
+      type: BuildingType.MUTATION_LAB,
+      name: 'Mutation Lab',
+      description: 'Unlocks mutation research and experiments.',
+      cost: {
+        resources: {
+          [Resource.ROTTEN_WOOD]: 60,
+          [Resource.BONES]: 40,
+          [Resource.CORPSE_DUST]: 20,
+          [Resource.IRON_SCRAPS]: 25,
+        },
+        currencies: {
+          [Currency.DARK_COINS]: 200,
+        },
+      },
+      buildTimeMinutes: 20,
+      maxLevel: 3,
+      effect: {
+        unlocksMutations: true,
+      },
+      gridSize: { width: 3, height: 3 },
+      prerequisites: {
+        playerLevel: 10,
+      },
+    },
+
+    necromancerHut: {
+      type: BuildingType.NECROMANCER_HUT,
+      name: 'Necromancer Hut',
+      description: 'Unlocks advanced necromancy and dark magic.',
+      cost: {
+        resources: {
+          [Resource.ROTTEN_WOOD]: 50,
+          [Resource.BONES]: 35,
+          [Resource.SOUL_FRAGMENTS]: 10,
+        },
+        currencies: {
+          [Currency.DARK_COINS]: 150,
+        },
+      },
+      buildTimeMinutes: 15,
+      maxLevel: 5,
+      effect: {
+        unlocksNecromancy: true,
+      },
+      gridSize: { width: 2, height: 2 },
     },
 
     // ========== DECORATIONS ==========
