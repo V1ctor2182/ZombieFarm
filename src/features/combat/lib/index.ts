@@ -6,6 +6,7 @@
  * - Engagement system
  * - Battle state machine
  * - Battle engine
+ * - Visual effects (Phase 5.4)
  */
 
 // Movement System (Phase 3.3-3.4)
@@ -52,3 +53,6 @@ export {
   type BattleTickResult,
   type BattleTickEvent,
 } from './battleEngine';
+
+// Visual Effects (Phase 5.4)
+export { DamageNumber, type DamageNumberType } from './DamageNumber';

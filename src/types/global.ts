@@ -21,6 +21,7 @@ export enum GameMode {
   TUTORIAL = 'tutorial',
   FARM = 'farm',
   COMBAT = 'combat',
+  WORLD = 'world', // Island map/travel view (see LAYOUT-CORE.md for UI design)
   PAUSED = 'paused',
   GAME_OVER = 'gameOver',
 }
@@ -150,6 +151,12 @@ export interface PlayerStats {
 
   /** Total play time in seconds */
   readonly totalPlayTime: number;
+
+  /** Total zombies raised (for island unlock requirements) */
+  readonly totalZombiesRaised: number;
+
+  /** Total raids completed (for island unlock requirements) */
+  readonly raidsCompleted: number;
 }
 
 /**
@@ -183,8 +190,50 @@ export interface GameState {
   /** Time and weather state */
   readonly time: TimeState;
 
+  /** User settings and preferences */
+  readonly settings: SettingsState;
+
   /** Save metadata */
   readonly meta: SaveMetadata;
+}
+
+/**
+ * Settings State
+ *
+ * User preferences and game settings.
+ */
+export interface SettingsState {
+  /** Audio settings */
+  readonly audio: {
+    /** Music volume (0-100) */
+    readonly musicVolume: number;
+    /** Sound effects volume (0-100) */
+    readonly sfxVolume: number;
+    /** Master mute toggle */
+    readonly muted: boolean;
+  };
+
+  /** Graphics settings */
+  readonly graphics: {
+    /** Graphics quality preset */
+    readonly quality: 'low' | 'medium' | 'high';
+    /** Enable particle effects */
+    readonly particles: boolean;
+    /** Enable shadows */
+    readonly shadows: boolean;
+    /** Enable animations */
+    readonly animations: boolean;
+  };
+
+  /** Gameplay settings */
+  readonly gameplay: {
+    /** Enable autosave */
+    readonly autosave: boolean;
+    /** Enable notifications */
+    readonly notifications: boolean;
+    /** Tutorial completed flag */
+    readonly tutorialCompleted: boolean;
+  };
 }
 
 /**
@@ -224,6 +273,17 @@ export interface Position {
 export interface Dimensions {
   readonly width: number;
   readonly height: number;
+}
+
+/**
+ * Island Types for World Navigation
+ */
+export enum IslandType {
+  GRAVEYARD_FARM = 'graveyard_farm',
+  CURSED_FOREST = 'cursed_forest',
+  BLOOD_SWAMP = 'blood_swamp',
+  HAUNTED_MOUNTAINS = 'haunted_mountains',
+  NECROPOLIS = 'necropolis',
 }
 
 /**

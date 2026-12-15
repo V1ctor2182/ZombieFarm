@@ -16,6 +16,7 @@
 import React from 'react';
 import { Modal } from '@components/ui/Modal';
 import { Button } from '@components/ui/Button';
+import { ZombieStatBars } from '@components/ui';
 import type { Zombie, ZombieId } from '@types/farm';
 
 export interface CryptManagementModalProps {
@@ -101,13 +102,19 @@ export const CryptManagementModal: React.FC<CryptManagementModalProps> = ({
                     </p>
                   </div>
                 </div>
-                <div className="flex gap-4 mt-2 text-xs text-dark-textDim">
-                  <span>
-                    HP: {zombie.stats.hp}/{zombie.stats.maxHp}
-                  </span>
-                  <span>ATK: {zombie.stats.attack}</span>
-                  <span>DEF: {zombie.stats.defense}</span>
-                  <span>Happiness: {zombie.happiness}%</span>
+                <div className="flex gap-6 mt-2 items-center">
+                  <div className="flex-1 max-w-xs">
+                    <ZombieStatBars
+                      hp={zombie.stats.hp}
+                      maxHp={zombie.stats.maxHp}
+                      happiness={zombie.happiness}
+                      compact
+                    />
+                  </div>
+                  <div className="flex gap-4 text-xs text-dark-textDim">
+                    <span>ATK: {zombie.stats.attack}</span>
+                    <span>DEF: {zombie.stats.defense}</span>
+                  </div>
                 </div>
               </div>
 

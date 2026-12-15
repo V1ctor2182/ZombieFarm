@@ -8,14 +8,19 @@ Zombie Farm combines the addictive farming gameplay of games like Sunflower Land
 
 ### Key Features
 
+- **Character-Controlled Gameplay**: Control your Necromancer with WASD/Arrow keys and interact with E/Space
 - **Zombie Cultivation**: Plant zombie seeds, manage growth cycles, and harvest unique undead minions
 - **Living Farm Management**: Maintain an active zombie horde with happiness, feeding, and decay mechanics
-- **Strategic Auto-Battler Combat**: Deploy zombies in castle siege battles with real-time combat
+- **Multi-Island World Navigation**: Unlock and travel between 5 unique biomes with distinct resources and zombies
+- **Tutorial System**: Interactive 10-step tutorial guiding new players through core mechanics
+- **Strategic Auto-Battler Combat**: Deploy zombies in castle siege battles with real-time combat visual effects
+- **Building Placement**: Drag-and-drop construction with grid snapping and collision detection
 - **Resource Economy**: Gather dark resources like Rotten Wood, Bones, Blood Water, and Soul Essence
-- **Day/Night Cycles**: 30-minute real-time cycles affecting zombie and enemy stats
+- **Day/Night Cycles**: 30-minute real-time cycles affecting zombie growth and behavior
 - **Permadeath Stakes**: Zombies lost in battle are gone forever - strategic risk/reward
+- **Combat Visual Effects**: Floating damage numbers, status effect indicators, particle effects, camera shake
 - **Progressive Unlocks**: Expand your farm, discover mutations, unlock new zombie types
-- **Offline Progress**: Your farm continues while you're away
+- **Offline Progress**: Your farm continues while you're away (up to 7 days)
 
 ## Tech Stack
 
@@ -32,11 +37,11 @@ Zombie Farm combines the addictive farming gameplay of games like Sunflower Land
 ```
 ZombieFarm/
 ├── src/
-│   ├── features/          # Feature modules (domain logic)
-│   │   ├── game/         # Core game state machine and orchestration
+│   ├── features/          # Feature modules (domain + state machines)
+│   │   ├── game/         # Global XState machine + Phaser scenes (farm/combat/world)
 │   │   ├── farm/         # Farming mechanics (planting, zombies, decay)
 │   │   ├── combat/       # Battle system (auto-battler, damage, AI)
-│   │   └── world/        # Phaser world rendering
+│   │   └── world/        # Documentation stub (points to game/scenes for rendering)
 │   ├── components/       # Reusable UI components
 │   ├── lib/             # Shared libraries
 │   │   ├── config/      # Game configuration and balance
@@ -44,13 +49,7 @@ ZombieFarm/
 │   │   └── utils/       # Utilities (math, formatting, validation)
 │   ├── types/           # TypeScript type definitions
 │   └── assets/          # Static assets (sprites, audio, data)
-├── META/                # Documentation
-│   ├── ARCHITECTURE.md  # System architecture
-│   ├── DOMAIN-FARM.md   # Farm mechanics specification
-│   ├── DOMAIN-COMBAT.md # Combat mechanics specification
-│   ├── TESTING.md       # Testing standards
-│   ├── WORKFLOW.md      # Development process (TDD)
-│   └── TODOs/           # Task tracking
+├── META/                # Documentation + layout/test specs (see META/README.md)
 ├── CLAUDE.md            # AI agent documentation directory
 └── Zombie-Farm-PRD.md   # Complete game design document
 ```
@@ -148,9 +147,15 @@ See [META/WORKFLOW.md](META/WORKFLOW.md) for detailed development process.
 - **Corpse Dust**: Advanced crafting material
 - **Soul Fragments**: Rare mutation material
 
+### Phaser Scene Boundaries
+
+Phaser world exploration, farm rendering, and combat scenes all live under `src/features/game/scenes`. The legacy `src/features/world` directory exists only as a pointer—see `src/features/world/README.md` for guidance when working on traversal or island content.
+
 ## Documentation
 
 - **[CLAUDE.md](CLAUDE.md)** - AI agent documentation directory
+- **[META/README.md](META/README.md)** - Documentation index & quick links
+- **[AGENT_STATUS.md](AGENT_STATUS.md)** - Current blockers, failing suites, and agent ownership
 - **[Zombie-Farm-PRD.md](Zombie-Farm-PRD.md)** - Complete game design document
 - **[META/ARCHITECTURE.md](META/ARCHITECTURE.md)** - System architecture
 - **[META/DOMAIN-FARM.md](META/DOMAIN-FARM.md)** - Farm mechanics specification
@@ -179,9 +184,23 @@ See [META/WORKFLOW.md](META/WORKFLOW.md) for detailed development process.
 
 ## Current Status
 
-**Phase**: Project Initialization (Phase 1)
-**Next Milestone**: Core infrastructure setup complete
-**See**: [META/TODOs/TODO-CORE.md](META/TODOs/TODO-CORE.md) for detailed progress
+**Phase**: Phase 5 - Polish & Launch (Character Movement Refactor Complete)
+**Tests**: 2,897 passing (332 failing - XState v5 React compatibility issues)
+**Coverage**: 80%+ overall, ~100% for critical logic
+**Next Milestone**: Phase 11 - Final polish (particle effects, audio implementation)
+
+**Recent Completions:**
+
+- Character-controlled gameplay (WASD + proximity interactions)
+- Tutorial system (10-step guided onboarding)
+- Multi-island world with travel system
+- Combat visual effects (damage numbers, status indicators)
+- Zombie AI with roaming, idle behaviors, and commands
+- Building placement system foundation
+- Day/night cycle + weather systems
+- Offline progress (7-day cap)
+
+**See**: [META/TODOs/](META/TODOs/) for detailed progress tracking
 
 ## Contributing
 

@@ -6,12 +6,15 @@
  * - Offline progress calculation
  * - Growth completion detection
  * - Quality determination
+ * - Island-specific growth modifiers (Phase 2)
  */
 
-import type { FarmState, Plot, ZombieQuality } from '../../../types/farm';
+import type { FarmState, Plot, ZombieQuality, ZombieType } from '../../../types/farm';
 import type { SeedType } from '../../../types/resources';
+import type { IslandType } from '../../../types/island';
 import { PlotState } from '../../../types/farm';
 import { gameConfig } from '../../../lib/config/zombieFarmConfig';
+import { calculateGrowthSpeed, calculateWaterEfficiency } from '../../../lib/config/islandGrowthModifiers';
 
 /**
  * Result type for service operations
@@ -27,6 +30,9 @@ export type Result<T, E = string> = { success: true; data: T } | { success: fals
  *
  * Reduces growthTimeRemaining by deltaTime for all PLANTED plots.
  * Does not transition plots to READY state - that's handled by harvesting logic.
+ *
+ * NOTE: This is the basic version without island modifiers.
+ * Use updateGrowthWithIsland() for island-aware growth.
  *
  * @param farmState - Current farm state
  * @param deltaTime - Time elapsed in milliseconds
@@ -208,4 +214,144 @@ export function determineQuality(seedType: SeedType, conditions: QualityConditio
   }
   // Diamond is the remainder
   return 'diamond' as ZombieQuality;
+}
+
+// ============================================================================
+// ISLAND-AWARE GROWTH (Phase 2)
+// ============================================================================
+
+/**
+ * Updates growth progress with island modifiers applied
+ *
+ * Enhanced version of updateGrowth that accounts for:
+ * - Island growth speed multipliers
+ * - Zombie type bonuses per island
+ * - Time-of-day modifiers (night bonuses, etc.)
+ * - Water efficiency bonuses
+ *
+ * @param farmState - Current farm state
+ * @param deltaTime - Time elapsed in milliseconds
+ * @param currentIsland - Current island the farm is on
+ * @param isNightTime - Whether it's currently night (for time-based bonuses)
+ * @returns Updated farm state or error
+ */
+export function updateGrowthWithIsland(
+  farmState: FarmState,
+  deltaTime: number,
+  currentIsland: IslandType,
+  isNightTime?: boolean
+): Result<FarmState> {
+  // Validate delta time
+  if (deltaTime < 0) {
+    return {
+      success: false,
+      error: 'Delta time cannot be negative',
+    };
+  }
+
+  // If no time passed, return unchanged state
+  if (deltaTime === 0) {
+    return { success: true, data: farmState };
+  }
+
+  // Update each planted plot with island modifiers
+  const updatedPlots = farmState.plots.map((plot) => {
+    // Only update PLANTED plots
+    if (plot.state !== PlotState.PLANTED || plot.growthTimeRemaining === null) {
+      return plot;
+    }
+
+    // Get zombie type from planted seed
+    const zombieType = getZombieTypeFromSeed(plot.plantedSeed);
+    if (!zombieType) {
+      // If we can't determine zombie type, use standard growth
+      const newRemaining = Math.max(0, plot.growthTimeRemaining - deltaTime);
+      return { ...plot, growthTimeRemaining: newRemaining };
+    }
+
+    // Calculate island growth speed modifier
+    const growthSpeedMultiplier = calculateGrowthSpeed(currentIsland, zombieType, isNightTime);
+
+    // Apply water efficiency if watered
+    let effectiveDeltaTime = deltaTime;
+    if (plot.isWatered) {
+      const waterEfficiency = calculateWaterEfficiency(currentIsland);
+      // Water efficiency affects how much the watering bonus applies
+      const wateringBoost = gameConfig.ZOMBIE_GROWTH.wateringSpeedBoost * waterEfficiency;
+      effectiveDeltaTime *= 1 + wateringBoost;
+    }
+
+    // Apply island growth speed modifier
+    effectiveDeltaTime *= growthSpeedMultiplier;
+
+    // Calculate new remaining time (don't go below 0)
+    const newRemaining = Math.max(0, plot.growthTimeRemaining - effectiveDeltaTime);
+
+    return {
+      ...plot,
+      growthTimeRemaining: newRemaining,
+    };
+  });
+
+  return {
+    success: true,
+    data: {
+      ...farmState,
+      plots: updatedPlots,
+    },
+  };
+}
+
+/**
+ * Helper: Get zombie type from seed type
+ *
+ * Maps SeedType to ZombieType for growth calculations.
+ *
+ * @param seedType - Seed type (or null)
+ * @returns Corresponding ZombieType or null
+ */
+function getZombieTypeFromSeed(seedType: SeedType | null): ZombieType | null {
+  if (!seedType) return null;
+
+  // Map seed types to zombie types based on gameConfig.SEEDS
+  const seedConfig = gameConfig.SEEDS[seedType];
+  return seedConfig?.zombieType ?? null;
+}
+
+/**
+ * Calculate offline growth with island modifiers
+ *
+ * Enhanced version that applies island bonuses to offline growth.
+ *
+ * @param farmState - Current farm state
+ * @param offlineTime - Time elapsed offline in milliseconds
+ * @param currentIsland - Current island
+ * @param averageNightFraction - Fraction of time that was night (0-1), defaults to 0.33 (8hr/24hr)
+ * @returns Updated farm state or error
+ */
+export function calculateOfflineGrowthWithIsland(
+  farmState: FarmState,
+  offlineTime: number,
+  currentIsland: IslandType,
+  averageNightFraction: number = 0.33
+): Result<FarmState> {
+  // Validate offline time
+  if (offlineTime < 0) {
+    return {
+      success: false,
+      error: 'Offline time cannot be negative',
+    };
+  }
+
+  // Split offline time into day/night portions
+  const nightTime = offlineTime * averageNightFraction;
+  const dayTime = offlineTime * (1 - averageNightFraction);
+
+  // Apply day growth
+  let result = updateGrowthWithIsland(farmState, dayTime, currentIsland, false);
+  if (!result.success) return result;
+
+  // Apply night growth
+  result = updateGrowthWithIsland(result.data, nightTime, currentIsland, true);
+  return result;
 }

@@ -68,3 +68,15 @@ export type { SkeletonProps } from './Skeleton';
 
 export { ErrorBoundary } from './ErrorBoundary';
 export type { ErrorBoundaryProps } from './ErrorBoundary';
+
+// Sunflowerland-inspired Components (Phase 1 Quick Wins)
+export { Label } from './Label';
+export type { LabelProps, LabelType } from './Label';
+
+export { Box } from './Box';
+export type { BoxProps } from './Box';
+
+export { SquareIcon } from './SquareIcon';
+
+export { ZombieStatBars } from './ZombieStatBars';
+export type { ZombieStatBarsProps } from './ZombieStatBars';

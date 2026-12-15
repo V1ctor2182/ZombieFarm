@@ -212,7 +212,11 @@ export type WorldEvent =
       type: 'location.raided';
       payload: { locationId: LocationId; success: boolean; timestamp: number };
     }
-  | { type: 'world.regionUnlocked'; payload: { regionId: string; timestamp: number } };
+  | { type: 'world.regionUnlocked'; payload: { regionId: string; timestamp: number } }
+  // Island Events
+  | { type: 'island.unlocked'; payload: { island: string; timestamp: number } }
+  | { type: 'island.traveled'; payload: { island: string; timestamp: number } }
+  | { type: 'island.discovered'; payload: { island: string; timestamp: number } };
 
 // ============================================================================
 // SYSTEM EVENTS
@@ -243,6 +247,9 @@ export type SystemEvent =
   | { type: 'achievement.unlocked'; payload: { achievementId: string; timestamp: number } }
   | { type: 'quest.started'; payload: { questId: string; timestamp: number } }
   | { type: 'quest.completed'; payload: { questId: string; rewards: unknown; timestamp: number } }
+
+  // Settings
+  | { type: 'settings.updated'; payload: { settings: Partial<import('./global').SettingsState>; timestamp: number } }
   | { type: 'tech.researched'; payload: { techId: string; timestamp: number } }
 
   // Offline Progress

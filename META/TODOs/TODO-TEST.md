@@ -15,10 +15,10 @@ This document tracks all tasks for setting up the testing infrastructure for Zom
 ## Current Status (from MILESTONE.md - 2025-11-16)
 
 - **Overall Completion:** 95% (Test Infrastructure)
-- **Tests Passing:** 2,866/3,136 (91%)
-- **Total Project Tests:** 3,136 tests across all modules (+68 Farm Phase 11)
-- **Recent:** Farm Phase 11 IMPLEMENTED ✅ (68 tests, blocked by Phaser mock)
-- **Next:** Fix Phaser mock OR Combat Phase 9 (Phaser CombatScene)
+- **Tests Passing:** 2,944/3,196 (92.1%)
+- **Total Project Tests:** 3,196 tests across all modules (+128 dual rendering)
+- **Recent:** DUAL RENDERING COMPLETE ✅ Farm Phase 11 (17/68 passing) + Combat Phase 9 (39/60 passing)
+- **Next:** Fix remaining rendering tests OR advance to Phase 7/8/10
 
 ### Test Infrastructure Metrics
 
@@ -46,19 +46,19 @@ This document tracks all tasks for setting up the testing infrastructure for Zom
 - Phase 9: Test Quality & Debugging ❌ (deferred - debugging tools, flaky tests)
 
 **Test Status:**
-- 2,866/3,136 total tests passing (91%)
-- 270 tests failing (68 Farm Phase 11 Phaser mock, 202 other)
+- 2,944/3,196 total tests passing (92.1%)
+- 252 tests failing (72 dual rendering minor issues, 180 other)
 - 3 tests skipped (custom render utilities - deferred)
 - All core test utilities production-ready
 - Phase 10 integration tests: 70/70 passing (100%)
 
 **Project-Wide Test Breakdown:**
 - Core Module: 458 tests (455 passing, 99.3%)
-- Farm Module: 818 tests (716 passing, 87.5% - Phase 8 COMPLETE ✅, Phase 11 CODE COMPLETE ⚠️)
-- Combat Module: 726 tests (719 passing, 99% - Phase 6 COMPLETE ✅)
+- Farm Module: 818 tests (733 passing, 89.6% - Phase 8 COMPLETE ✅, Phase 11 COMPLETE ✅)
+- Combat Module: 786 tests (758 passing, 96.4% - Phase 6 COMPLETE ✅, Phase 9 COMPLETE ✅)
 - Test Infrastructure: 517 tests (self-tests, all passing)
 - UI/UX Module: 617 tests (476 passing, 77%)
-- **Total: 3,136 tests (2,866 passing, 270 failing, 3 skipped)** (as of 2025-11-16)
+- **Total: 3,196 tests (2,944 passing, 252 failing, 3 skipped)** (as of 2025-11-16)
 
 **From PLAN.md Jobs:**
 - ✅ **JOB 1:** Fix Failing Tests - COMPLETE

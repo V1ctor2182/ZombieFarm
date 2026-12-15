@@ -64,6 +64,20 @@ export default {
             800: '#1F8F1F',
             900: '#1F7F1F',
           },
+
+          // Bone/skull whites
+          bone: {
+            50: '#FEFEFE',
+            100: '#FCFCFC',
+            200: '#F5F5DC', // Bone white
+            300: '#E8E8D0',
+            400: '#D9D9C4',
+            500: '#C8C8B8',
+            600: '#B0B0A0',
+            700: '#989888',
+            800: '#808070',
+            900: '#686858',
+          },
         },
 
         // Dark theme base colors
@@ -75,6 +89,8 @@ export default {
           hover: '#2A2A2A',     // Hover state
           text: '#E5E5E5',      // Main text
           textDim: '#999999',   // Dimmed text
+          ocean: '#0d1b2a',     // Dark ocean blue
+          'ocean-deep': '#070f1a', // Deeper ocean
         },
 
         // Necromantic purple/dark magic

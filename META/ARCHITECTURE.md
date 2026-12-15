@@ -76,6 +76,156 @@ This example shows how different parts (UI, game logic, animation, persistence) 
 
 ---
 
+## Component Library & UI Architecture
+
+### Sunflowerland-Adapted Components (Phase 1)
+
+Zombie Farm incorporates pixel-art UI components adapted from Sunflowerland's proven library, providing battle-tested patterns while maintaining our dark zombie aesthetic.
+
+**Integrated Components:**
+- **Label** - Colored badges for resources, stats, status indicators
+- **Box** - Item containers with hover states, counts, interactive features
+- **ProgressBar** - Multiple variants for health, timers, quantities
+- **SquareIcon** - Icon rendering utility
+- **ZombieStatBars** - Zombie-specific stat wrapper (Label + ProgressBar)
+
+**Integration Details:**
+
+All Sunflowerland components have been fully restyled for Zombie Farm:
+- Removed blockchain/Web3 dependencies (NFT minting, wallets, etc.)
+- Theme colors translated to dark zombie palette
+- Pixel-art borders adapted for necro aesthetic
+- Accessibility features preserved (ARIA labels, keyboard navigation)
+
+**Reference:** See `META/UIUX.md` "Sunflowerland Component Library Integration" for full documentation.
+
+### Modal Event Flow
+
+Zombie Farm uses an event-driven architecture for modal management through the XState game machine:
+
+```
+User Action (Click)
+  ↓
+React Component (e.g., CryptIcon) calls dispatch()
+  ↓
+gameMachine receives OPEN_MODAL event
+  ↓
+gameMachine updates context.ui.activeModal
+  ↓
+ModalLayer component subscribes to context changes
+  ↓
+ModalLayer renders appropriate modal based on activeModal
+  ↓
+Modal displays with fade-in animation
+```
+
+**Implementation Pattern:**
+
+```typescript
+// 1. In component: dispatch event to game machine
+const { dispatch } = useGameDispatch();
+
+const handleOpenCrypt = () => {
+  dispatch({ type: 'OPEN_MODAL', modalName: 'crypt' });
+};
+
+// 2. In gameMachine: handle event and update context
+on: {
+  OPEN_MODAL: {
+    actions: assign({
+      ui: ({ context, event }) => ({
+        ...context.ui,
+        activeModal: event.modalName,
+      }),
+    }),
+  },
+  CLOSE_MODAL: {
+    actions: assign({
+      ui: ({ context }) => ({
+        ...context.ui,
+        activeModal: null,
+      }),
+    }),
+  },
+}
+
+// 3. In ModalLayer: subscribe and render
+export function ModalLayer() {
+  const { activeModal } = useGameContext(s => s.ui);
+
+  return createPortal(
+    <>
+      {activeModal === 'crypt' && <CryptManagementModal />}
+      {activeModal === 'plant' && <PlantModal />}
+      {activeModal === 'settings' && <SettingsModal />}
+    </>,
+    document.body
+  );
+}
+```
+
+**Benefits:**
+- **Centralized state:** All modal states in game machine
+- **Typed events:** Full TypeScript support for event dispatch
+- **Testable:** Mock game machine for unit tests
+- **Scalable:** Easy to add new modals
+
+### Component Hierarchy
+
+Zombie Farm's UI follows a layered component architecture:
+
+```
+GameContainer (full-screen viewport)
+├── TopBar (fixed height, HUD data - resources, time, status)
+│   ├── ResourceCounter (Dark Coins, Soul Essence)
+│   ├── StatusIndicator (Day/Night, Mode, Save status)
+│   ├── SettingsButton
+│   └── MenuButton
+│
+├── MainCanvas (flex-grow, Phaser game world)
+│   └── PhaserGame (initializes and manages Phaser instance)
+│       ├── FarmScene (top-down farm view)
+│       ├── CombatScene (side-scrolling battles)
+│       ├── WorldScene (island map)
+│       └── PreloadScene (asset loading)
+│
+├── BottomBar (fixed height, context-aware actions)
+│   ├── Farm Mode:
+│   │   ├── ZombieCounter
+│   │   ├── PlotCounter
+│   │   ├── CryptIcon (opens modal)
+│   │   └── ActionBar (Plant, Feed, Harvest buttons)
+│   ├── Combat Mode:
+│   │   ├── SquadStatusBar
+│   │   ├── EnemyStatusBar
+│   │   └── ActionBar (Retreat, Speed toggle)
+│   └── World Mode:
+│       ├── LocationCounter
+│       └── NavButtons
+│
+├── ModalLayer (portal to document.body)
+│   ├── Backdrop (semi-transparent overlay)
+│   └── Modal Content:
+│       ├── CryptManagementModal
+│       ├── PlantModal
+│       ├── FeedModal
+│       ├── SettingsModal
+│       ├── InventoryModal
+│       └── [other modals as needed]
+│
+└── NotificationStack (portal to document.body)
+    ├── Toast 1 (auto-dismiss)
+    ├── Toast 2
+    └── Toast N (max 5)
+```
+
+**Depth Layering (z-index):**
+- Game World: 0 (Phaser canvas)
+- HUD Components: 10 (TopBar, BottomBar)
+- Modals: 40 (with semi-transparent backdrop)
+- Notifications: 50 (toasts at top-right)
+- Tooltips/Popovers: 60 (highest, for contextual help)
+
 ## Testing Infrastructure
 
 ### Test-Driven Development Approach
@@ -585,5 +735,1009 @@ All game actions flow through the state machine:
 
 ---
 
+## Island/World State Management
+
+### Multi-Island Architecture
+
+Zombie Farm implements a **multi-island system** where players can unlock and travel between different biomes, each with unique zombie types, resources, and gameplay features. This system adds strategic depth and vertical progression to the game.
+
+### WorldState Structure
+
+**Location:** `src/types/global.ts` (extended in Phase 3)
+
+**Purpose:** Manages all islands, their unlock status, and the player's current location.
+
+```typescript
+enum IslandType {
+  GRAVEYARD_FARM = 'graveyard_farm',      // Starter island (always unlocked)
+  CURSED_FOREST = 'cursed_forest',        // Level 3+ (dark woods)
+  BLOOD_SWAMP = 'blood_swamp',            // Level 6+ (toxic marshland)
+  HAUNTED_MOUNTAINS = 'haunted_mountains', // Level 10+ (snowy peaks)
+  NECROPOLIS = 'necropolis',              // Level 15+ (endgame city)
+}
+
+interface IslandState {
+  id: IslandType;
+  unlocked: boolean;            // Player has paid unlock cost
+  discovered: boolean;          // Player has visited at least once
+  visitCount: number;           // Number of times traveled to this island
+  farmState: FarmState | null;  // Farm data for this island (null if never visited)
+}
+
+interface WorldState {
+  islands: Record<IslandType, IslandState>;  // All 5 islands
+  currentIsland: IslandType;                 // Where player currently is
+  unlockedIslands: IslandType[];             // List of accessible islands
+  travelHistory: TravelLog[];                // Log of all island travels
+}
+
+interface TravelLog {
+  timestamp: number;
+  fromIsland: IslandType;
+  toIsland: IslandType;
+  travelCost: { darkCoins: number };
+}
+```
+
+### Island-Specific Configuration
+
+**Location:** `src/lib/config/islands.ts`
+
+**Purpose:** Define each island's unlock requirements, costs, available content, and theme.
+
+```typescript
+interface IslandConfig {
+  name: string;
+  description: string;
+  theme: string;                        // Visual theme (graveyard, forest, swamp, etc.)
+  unlockRequirements: UnlockRequirements | null;
+  unlockCost: ResourceCost | null;      // One-time cost to unlock island
+  travelCost: ResourceCost | null;      // Recurring cost per travel
+  availableZombieTypes: ZombieType[];   // Zombie types that can be grown here
+  availableResources: ResourceType[];   // Resources that can be gathered here
+  plotCount: { base: number; max: number }; // Plot limits for this island
+  raidDifficulty: string;               // Easy, Medium, Hard, Very Hard, Extreme
+  specialFeatures: SpecialFeature[];    // Unique buildings/NPCs/mechanics
+}
+
+interface UnlockRequirements {
+  zombiesRaised?: number;      // Total zombies player has harvested
+  raidsCompleted?: number;     // Total successful raids
+  playerLevel?: number;        // Minimum necromancer level
+  buildings?: BuildingType[];  // Required buildings (on any island)
+}
+
+export const ISLAND_CONFIG: Record<IslandType, IslandConfig> = {
+  [IslandType.GRAVEYARD_FARM]: {
+    name: 'Graveyard Farm',
+    description: 'Your humble beginnings in a forgotten cemetery.',
+    theme: 'graveyard',
+    unlockRequirements: null,  // Always unlocked (starter island)
+    unlockCost: null,
+    travelCost: null,          // Free to return to starting island
+    availableZombieTypes: [ZombieType.SHAMBLER, ZombieType.RUNNER],
+    availableResources: [ResourceType.BONES, ResourceType.ROTTED_WOOD],
+    plotCount: { base: 10, max: 20 },
+    raidDifficulty: 'Easy',
+    specialFeatures: ['Tutorial Area', 'Necromancer Hut'],
+  },
+
+  [IslandType.CURSED_FOREST]: {
+    name: 'Cursed Forest',
+    description: 'Dark woods shrouded in mist where rare zombies emerge.',
+    theme: 'forest',
+    unlockRequirements: {
+      zombiesRaised: 5,
+      playerLevel: 3,
+    },
+    unlockCost: { darkCoins: 500 },
+    travelCost: { darkCoins: 100 },
+    availableZombieTypes: [
+      ZombieType.SHAMBLER, ZombieType.RUNNER,
+      ZombieType.BRUTE, ZombieType.SPITTER,
+    ],
+    availableResources: [
+      ResourceType.CURSED_TIMBER,
+      ResourceType.WITCH_MOSS,
+      ResourceType.BLOOD_BERRIES,
+    ],
+    plotCount: { base: 15, max: 30 },
+    raidDifficulty: 'Medium',
+    specialFeatures: ['Ancient Tree', 'Witch Hut Vendor'],
+  },
+
+  // ... (other islands defined similarly)
+};
+```
+
+### Multi-Farm Architecture
+
+**Design Decision:** Each island has its **own independent FarmState**.
+
+**Why:**
+- **Progression Isolation:** Players can't transfer zombies between islands (each island is its own farm)
+- **Resource Management:** Each island has its own resource pools (encourages travel for specific resources)
+- **Strategic Choices:** Players decide which island to develop based on needs
+
+**Active vs Inactive Farms:**
+
+- **Active Farm:** The farm on the island where the player is currently located
+  - Zombies decay normally
+  - Time progresses
+  - Player can interact with plots, buildings, zombies
+
+- **Inactive Farm:** Farms on other islands when player is elsewhere
+  - **Preservation Mode:** Zombies do NOT decay (saved in stasis)
+  - Time does NOT progress (no offline progress on inactive islands)
+  - Cannot interact (must travel to island to access)
+
+**State Machine Integration:**
+
+```typescript
+// In gameMachine.ts context
+context: {
+  world: {
+    islands: {
+      [IslandType.GRAVEYARD_FARM]: {
+        unlocked: true,
+        discovered: true,
+        visitCount: 15,
+        farmState: { /* full farm state */ },
+      },
+      [IslandType.CURSED_FOREST]: {
+        unlocked: true,
+        discovered: true,
+        visitCount: 3,
+        farmState: { /* full farm state */ },
+      },
+      // ... other islands
+    },
+    currentIsland: IslandType.GRAVEYARD_FARM,
+  },
+}
+```
+
+### Island Unlock & Travel Mechanics
+
+**Unlock Flow:**
+
+1. **Check Prerequisites:** Player meets zombiesRaised, raidsCompleted, playerLevel requirements
+2. **Island Becomes Unlockable:** Visual state changes on world map (yellow glow)
+3. **Player Pays Unlock Cost:** Deducts Dark Coins/Soul Essence from inventory
+4. **Island Unlocked:** Island state changes to `unlocked: true`, added to `unlockedIslands[]`
+5. **First Travel Free:** Player can travel to newly unlocked island without travel cost (first time only)
+
+**Travel Flow:**
+
+1. **Player Initiates Travel:** Opens TravelModal from dock/portal or world map
+2. **Select Destination:** Chooses an unlocked island
+3. **Pay Travel Cost:** Deducts Dark Coins (unless traveling to Graveyard Farm - always free)
+4. **Save Current Farm:** Current island's farm state is saved
+5. **Switch Current Island:** `world.currentIsland` updates to destination
+6. **Load Destination Farm:** Load farm state for destination island (or create new if first visit)
+7. **Scene Transition:** WorldScene fades out → FarmScene (new island) fades in
+
+**Event-Driven Island Navigation:**
+
+```typescript
+// Events in gameMachine.ts
+events: {
+  // Island unlocking
+  ISLAND_UNLOCKED: { islandId: IslandType, cost: ResourceCost },
+
+  // Island travel
+  TRAVEL_INITIATED: { fromIsland: IslandType, toIsland: IslandType },
+  TRAVEL_CONFIRMED: { toIsland: IslandType, cost: ResourceCost },
+  TRAVEL_COMPLETED: { newIsland: IslandType },
+
+  // World discovery
+  WORLD_DISCOVERED: { discoveryType: string, details: object },
+}
+
+// Transitions
+states: {
+  farm: {
+    on: {
+      OPEN_WORLD_MAP: {
+        target: 'worldMap',
+        actions: ['saveCurrentFarm'],
+      },
+    }
+  },
+  worldMap: {
+    on: {
+      TRAVEL_CONFIRMED: {
+        actions: [
+          'deductTravelCost',
+          'saveCurrentFarmState',
+          'updateCurrentIsland',
+          'loadDestinationFarm',
+        ],
+        target: 'farm',
+      },
+      RETURN_TO_FARM: {
+        target: 'farm',
+      },
+    }
+  }
+}
+```
+
+### Scene Hierarchy with World Map
+
+**Updated Scene Flow:**
+
+```
+Loading Scene
+  │
+  v
+Tutorial Scene (first-time only)
+  │
+  v
+┌─────────────┐
+│ Farm Scene  │ ←──────┐
+│ (Island A)  │        │
+└──────┬──────┘        │
+       │               │
+       │ (open world)  │ (travel)
+       v               │
+┌─────────────┐        │
+│ World Scene │ ───────┘
+│ (Map View)  │
+└──────┬──────┘
+       │ (select different island)
+       v
+┌─────────────┐
+│ Farm Scene  │
+│ (Island B)  │
+└─────────────┘
+```
+
+**Scene Responsibilities:**
+
+- **FarmScene:** Renders a specific island's farm, manages plot interactions, active zombies
+- **WorldScene:** Renders world map with all islands, handles island selection and travel UI
+- **CombatScene:** Handles battles (launched from any farm, returns to that farm after combat)
+
+### Event-Driven Island State Updates
+
+**Example: Unlocking Cursed Forest**
+
+```typescript
+// 1. User clicks "Unlock Island" in TravelModal
+dispatch({
+  type: 'ISLAND_UNLOCKED',
+  islandId: IslandType.CURSED_FOREST,
+  cost: { darkCoins: 500 },
+});
+
+// 2. Machine processes event
+actions: {
+  unlockIsland: assign(({ context, event }) => {
+    const { islandId, cost } = event;
+
+    // Deduct cost
+    const newInventory = {
+      ...context.inventory,
+      darkCoins: context.inventory.darkCoins - cost.darkCoins,
+    };
+
+    // Update island state
+    const newIsland = {
+      ...context.world.islands[islandId],
+      unlocked: true,
+    };
+
+    return {
+      inventory: newInventory,
+      world: {
+        ...context.world,
+        islands: {
+          ...context.world.islands,
+          [islandId]: newIsland,
+        },
+        unlockedIslands: [...context.world.unlockedIslands, islandId],
+      },
+    };
+  }),
+}
+
+// 3. React UI updates automatically
+// - TravelModal shows "Travel to Island" button (instead of "Unlock")
+// - World map island sprite changes to unlocked state (full color)
+// - Notification: "Cursed Forest unlocked!"
+```
+
+### Integration with Farm Module
+
+**Island-Specific Farm Features:**
+
+Each island's farm has unique characteristics defined by its `IslandConfig`:
+
+- **Available Zombie Types:** Only certain zombie seeds can be planted on each island
+- **Resource Nodes:** Each island has unique resource gathering points
+- **Plot Count Limits:** Starter islands have fewer plots; endgame islands support more
+- **Environmental Effects:** Some islands boost growth speed, mutation chance, etc.
+
+**Example Integration:**
+
+```typescript
+// In FarmScene.create()
+create() {
+  const currentIslandType = this.gameState.world.currentIsland;
+  const islandConfig = ISLAND_CONFIG[currentIslandType];
+
+  // Apply island-specific theme
+  this.loadIslandTheme(islandConfig.theme); // Loads graveyard, forest, or swamp visuals
+
+  // Load available zombie types
+  this.availableZombieTypes = islandConfig.availableZombieTypes;
+
+  // Load resource nodes
+  this.createResourceNodes(islandConfig.availableResources);
+
+  // Set plot limits
+  this.maxPlots = islandConfig.plotCount.max;
+
+  // Apply special features
+  this.applySpecialFeatures(islandConfig.specialFeatures);
+}
+```
+
+### Persistence & Save System
+
+**Saving Multi-Island State:**
+
+When saving the game, all island states are persisted:
+
+```typescript
+// In localSaveSystem.ts
+function saveGame(gameState: GameState) {
+  const saveData = {
+    player: gameState.player,
+    inventory: gameState.inventory,
+    world: gameState.world, // Includes all island states
+    time: gameState.time,
+    ui: gameState.ui,
+  };
+
+  localStorage.setItem('zombie_farm_save', JSON.stringify(saveData));
+}
+
+function loadGame(): GameState {
+  const saveData = JSON.parse(localStorage.getItem('zombie_farm_save'));
+
+  // Restore all islands
+  return {
+    ...saveData,
+    world: {
+      islands: saveData.world.islands, // All 5 islands with their farm states
+      currentIsland: saveData.world.currentIsland,
+      unlockedIslands: saveData.world.unlockedIslands,
+      travelHistory: saveData.world.travelHistory,
+    },
+  };
+}
+```
+
+**Autosave Triggers:**
+
+- Before traveling to a new island (preserve current farm state)
+- After unlocking a new island
+- On scene transitions (WorldScene ↔ FarmScene)
+- Periodically every 5 minutes during gameplay
+
+### Performance Considerations
+
+**Lazy Loading Farm States:**
+
+- **Strategy:** Only load active farm's full state into memory
+- **Inactive Farms:** Store minimal serialized state, deserialize only when traveled to
+- **Benefit:** Reduces memory footprint (don't need all 5 farms fully loaded simultaneously)
+
+**Scene Asset Management:**
+
+- **WorldScene:** Loads lightweight island preview sprites (not full farm assets)
+- **FarmScene:** Loads island-specific tilesets, zombie sprites, resource node sprites only for current island
+- **Benefit:** Faster scene transitions, lower memory usage
+
+---
+
+---
+
+## Character Movement System
+
+### BaseScene Architecture
+
+**Location:** `/src/features/game/scenes/BaseScene.ts`
+
+**Purpose:** Abstract base class providing common functionality for all game scenes (FarmScene, WorldScene, CombatScene).
+
+**Key Features:**
+
+- **Player Character Management:** Manages NecromancerContainer (player sprite and controls)
+- **Input Handling:** Unified WASD/arrow key controls + virtual joystick for mobile
+- **Proximity Detection:** Detects nearby interactable objects
+- **Camera System:** Smooth camera follow and scene transitions
+- **Interaction System:** Press E/Space to interact with nearby objects
+
+**Architecture Pattern:**
+
+```typescript
+abstract class BaseScene extends Phaser.Scene {
+  // Core systems
+  public player?: Phaser.GameObjects.Container; // NecromancerContainer
+  public inputManager: InputManager;
+  public proximityDetector: ProximityDetector;
+  public interactables: Interactable[];
+
+  // Lifecycle
+  init() // Load game state from registry
+  create() // Initialize systems (input, proximity, camera)
+  update(delta) // Movement, proximity checks, action handling
+
+  // Abstract methods
+  protected abstract onInteract(interactable): void; // Subclass implements
+}
+```
+
+**Interaction Flow:**
+
+1. Player walks near object (WASD/arrows)
+2. ProximityDetector finds nearest interactable within 32px radius
+3. Interaction prompt appears ("Press E to Plant")
+4. Player presses E/Space
+5. `onInteract()` called → scene-specific behavior executes
+
+**Scene Implementations:**
+
+- **FarmScene:** Interacts with plots, zombies, buildings, resource nodes
+- **WorldScene:** Interacts with Necro Portals for island travel
+- **CombatScene:** Interacts with raid locations (minimal movement, mostly auto-battler)
+
+---
+
+### InputManager
+
+**Location:** `/src/features/game/lib/InputManager.ts`
+
+**Purpose:** Unified input handling for keyboard and virtual joystick.
+
+**Supported Inputs:**
+
+- **Movement:** WASD keys, Arrow keys, Virtual joystick (mobile)
+- **Action:** E key, Space key (interact)
+- **Dead Zone:** Joystick force < 0.1 ignored
+
+**API:**
+
+```typescript
+class InputManager {
+  getMovementDirection(joystick?): MovementDirection // { x: -1/0/1, y: -1/0/1 }
+  isActionPressed(): boolean
+  clearActionPressed(): void
+  destroy(): void
+}
+```
+
+**Usage in BaseScene:**
+
+```typescript
+// In update loop
+const direction = this.inputManager.getMovementDirection(this.joystick);
+if (direction.x !== 0 || direction.y !== 0) {
+  // Move player
+  this.player.x += direction.x * speed * delta;
+  this.player.y += direction.y * speed * delta;
+}
+
+if (this.inputManager.isActionPressed()) {
+  this.handleAction(); // Interact with nearest object
+  this.inputManager.clearActionPressed(); // Prevent repeat firing
+}
+```
+
+---
+
+### ProximityDetector
+
+**Location:** `/src/features/game/lib/ProximityDetector.ts`
+
+**Purpose:** Detect nearby interactable objects and find nearest one.
+
+**Configuration:**
+
+- **Interaction Radius:** 32 pixels (configurable)
+- **Distance Calculation:** Euclidean distance
+- **Priority:** Nearest object wins
+
+**API:**
+
+```typescript
+class ProximityDetector {
+  findNearest(playerPos, interactables): Interactable | undefined
+  findAllInRange(playerPos, interactables): Interactable[]
+  isWithinRange(pos1, pos2): boolean
+  setRadius(radius): void
+}
+```
+
+**Interactable Interface:**
+
+```typescript
+interface Interactable {
+  id: string;
+  type: 'plot' | 'zombie' | 'building' | 'resource' | 'portal';
+  x: number;
+  y: number;
+  sprite?: Phaser.GameObjects.Sprite | Phaser.GameObjects.Container;
+}
+```
+
+**Interaction Workflow:**
+
+1. Scene registers interactables via `registerInteractable()`
+2. Every frame: `proximityDetector.findNearest()` checks distance
+3. Nearest object stored in `this.nearestInteractable`
+4. UI layer shows/hides "Press E" prompt based on proximity
+5. Player presses E → `onInteract(nearestInteractable)` called
+
+---
+
+### NecromancerContainer
+
+**Location:** `/src/features/game/containers/NecromancerContainer.ts`
+
+**Purpose:** Player character sprite with animations and state.
+
+**Features:**
+
+- **Animations:** Walk (4-directional), Idle, Attack (future)
+- **Facing Direction:** Left/Right flip based on movement
+- **Sprite Management:** Loads necromancer sprite sheet
+- **Container Structure:** Sprite + optional effects/particles
+
+**Integration with BaseScene:**
+
+```typescript
+// In FarmScene.create()
+this.player = new NecromancerContainer(this, spawnX, spawnY);
+this.add.existing(this.player);
+
+// Camera follows player
+this.setCameraFollow(this.player);
+
+// In update loop
+const direction = this.inputManager.getMovementDirection();
+if (direction.x !== 0 || direction.y !== 0) {
+  this.player.walk(); // Trigger walk animation
+  if (direction.x < 0) this.player.faceLeft();
+  else if (direction.x > 0) this.player.faceRight();
+} else {
+  this.player.idle(); // Trigger idle animation
+}
+```
+
+---
+
+### Phaser-React Integration Patterns
+
+**Event Communication:**
+
+**Phaser → React:**
+
+```typescript
+// In Phaser scene
+this.events.emit('zombie-clicked', { zombieId: 'zombie-123' });
+
+// In React component
+<PhaserGame
+  onSceneEvent={(eventName, data) => {
+    if (eventName === 'zombie-clicked') {
+      setSelectedZombie(data.zombieId);
+    }
+  }}
+/>
+```
+
+**React → Phaser:**
+
+```typescript
+// In React component
+const sceneRef = useRef<Phaser.Scene>();
+
+const plantSeed = () => {
+  sceneRef.current?.events.emit('plant-seed', { plotId: 'plot-0' });
+};
+
+// In Phaser scene
+this.events.on('plant-seed', (data) => {
+  this.plantSeedAtPlot(data.plotId);
+});
+```
+
+**State Synchronization:**
+
+- **Game State:** XState machine (source of truth)
+- **Phaser Scenes:** Read state from `this.registry.get('gameState')`
+- **React UI:** Subscribes to XState machine via context
+- **Updates:** Game state changes → React re-renders + Phaser listens to state events
+
+---
+
+## Tutorial System Architecture
+
+### TutorialOverlay Component
+
+**Location:** `/src/features/game/components/TutorialOverlay.tsx`
+
+**Purpose:** Interactive 10-step tutorial guiding new players through core mechanics.
+
+**Features:**
+
+- **Spotlight Effect:** Highlights specific game objects (plots, zombies, portals)
+- **Instruction Panel:** Shows title, description, step counter (Step X of 10)
+- **Arrow Indicators:** Points to highlighted elements (up/down/left/right)
+- **Next/Skip Buttons:** Manual progression or skip tutorial
+- **Auto-Advance:** Some steps advance automatically when action completed
+- **State Persistence:** Resume tutorial if game closed mid-tutorial
+
+**Tutorial Steps:**
+
+1. **Welcome:** Introduce WASD movement
+2. **Walk to Plot:** Navigate to glowing plot
+3. **Plant Seed:** Select and plant Shambler seed
+4. **Wait for Growth:** Zombie growth explanation (tutorial speeds up growth)
+5. **Harvest Zombie:** Harvest matured zombie
+6. **Feed Zombie:** Keep zombies happy with feeding
+7. **Walk to Dock:** Travel to Necro Portal
+8. **World Map:** Explain island navigation
+9. **Raid Location:** Select and attack raid location
+10. **Complete:** Tutorial finished
+
+**Step Definition:**
+
+```typescript
+interface TutorialStep {
+  id: string;
+  title: string;
+  description: string;
+  targetElement?: string; // Phaser object to highlight
+  targetPosition?: { x: number; y: number }; // Screen position
+  action?: string; // Required action ('MOVE', 'PRESS_E', 'PLANT', etc.)
+  autoAdvance?: boolean; // Advance automatically when action done
+  skipAction?: boolean; // Allow manual Next button
+  arrowDirection?: 'up' | 'down' | 'left' | 'right';
+}
+```
+
+**State Management:**
+
+```typescript
+// Hook for persistence
+const { tutorialCompleted, currentStep, completeTutorial, resetTutorial, saveStep } = useTutorialState();
+
+// Saves to localStorage
+localStorage.setItem('zombiefarm.tutorialCompleted', 'true');
+localStorage.setItem('zombiefarm.tutorialStep', '3');
+```
+
+**Phaser Integration:**
+
+```typescript
+// React emits highlight event
+onPhaserEvent('tutorial.highlight', { target: 'plot-0' });
+
+// Phaser scene listens
+this.events.on('tutorial.highlight', (data) => {
+  const plot = this.plots.find(p => p.id === data.target);
+  this.highlightObject(plot); // Add glow effect
+});
+```
+
+---
+
+## Animation and VFX Pipeline
+
+### Phaser Tween-Based Animations
+
+**Zombie Farm uses Phaser's tween system for all animations:**
+
+**Growth Animations (Plots):**
+
+```typescript
+// Seed sprout animation
+this.tweens.add({
+  targets: seedSprite,
+  scaleX: { from: 0, to: 1 },
+  scaleY: { from: 0, to: 1 },
+  duration: 500,
+  ease: 'Bounce.easeOut',
+});
+
+// Zombie emergence (harvest)
+this.tweens.add({
+  targets: zombieSprite,
+  y: { from: plot.y + 30, to: plot.y }, // Rise from ground
+  alpha: { from: 0, to: 1 },
+  duration: 1000,
+  ease: 'Cubic.easeOut',
+});
+```
+
+**Damage Number Animations:**
+
+**Location:** `/src/features/combat/lib/damageNumbers.ts`
+
+**Features:**
+
+- **Floating Text:** Damage/healing numbers rise and fade
+- **Color Coding:** Red (damage), Green (healing), Gold (critical), Purple (status)
+- **Stacking:** Multiple numbers offset vertically to prevent overlap
+- **Critical Hits:** Larger font size for critical damage
+
+**Configuration:**
+
+```typescript
+const DAMAGE_NUMBER_CONFIG = {
+  FONT_SIZE: 24,
+  FONT_SIZE_CRIT: 36,
+  DURATION: 1500,
+  RISE_DISTANCE: 80,
+  FADE_START: 500,
+  STACK_SPACING: 30,
+};
+```
+
+**Usage:**
+
+```typescript
+// In CombatScene
+const damageManager = new DamageNumbersManager(this);
+
+// Show damage
+damageManager.showDamage({ x: unit.x, y: unit.y }, 50, isCritical);
+
+// Show healing
+damageManager.showHealing({ x: unit.x, y: unit.y }, 20);
+
+// Show status damage
+damageManager.showStatusDamage({ x: unit.x, y: unit.y }, 10, 'Poison');
+```
+
+---
+
+### Particle Effects Architecture
+
+**Location:** `/src/features/game/lib/particleEffects.ts` (to be implemented in Phase 11)
+
+**Planned Effects:**
+
+- **Blood Splatter:** On hit, death
+- **Fire Particles:** Burning status effect
+- **Poison Cloud:** Toxic damage over time
+- **Holy Light:** Divine attacks against zombies
+- **Explosion Burst:** Explosive damage AoE
+- **Soul Particles:** Soul Essence collection
+
+**Configuration Pattern:**
+
+```typescript
+const bloodEmitter = this.add.particles(x, y, 'blood', {
+  speed: { min: 50, max: 150 },
+  angle: { min: 0, max: 360 },
+  scale: { start: 1, end: 0 },
+  lifespan: 800,
+  quantity: 15,
+  blendMode: 'ADD',
+});
+
+bloodEmitter.explode(); // One-shot burst
+```
+
+---
+
+### Sound Effect Hooks (Placeholders)
+
+**All sound hooks currently placeholder (muted for development):**
+
+```typescript
+// In AudioManager (future implementation)
+class AudioManager {
+  playSound(soundId: string, volume: number = 1): void {
+    // TODO: Implement when audio assets ready
+    // this.scene.sound.play(soundId, { volume });
+  }
+
+  playMusic(trackId: string, loop: boolean = true): void {
+    // TODO: Implement
+  }
+}
+```
+
+**Planned Sounds:**
+
+- **Farm:** Planting, watering, harvesting, zombie groans
+- **Combat:** Sword hits, spells, death screams, victory fanfare
+- **UI:** Button clicks, modal open/close, notifications
+
+---
+
+### Performance Considerations
+
+**Object Pooling:**
+
+```typescript
+// Reuse damage number text objects instead of creating/destroying
+class DamageNumberPool {
+  private pool: Phaser.GameObjects.Text[] = [];
+
+  acquire(): Phaser.GameObjects.Text {
+    return this.pool.pop() || this.create();
+  }
+
+  release(text: Phaser.GameObjects.Text): void {
+    text.setVisible(false);
+    this.pool.push(text);
+  }
+}
+```
+
+**Batched Updates:**
+
+- **Zombie AI:** Process all zombies in single loop (avoid nested iterations)
+- **Damage Calculations:** Batch damage application per frame
+- **Particle Effects:** Limit max particles (cap at 500 per emitter)
+
+**Depth Sorting:**
+
+- **Background Layer:** 0-9 (tiles, terrain)
+- **Game Objects:** 10-49 (zombies, buildings, resources)
+- **Combat Units:** 50-69 (units, projectiles)
+- **Effects Layer:** 70-89 (particles, animations)
+- **UI Layer:** 90-99 (damage numbers, prompts)
+
+---
+
+## Building Placement System
+
+### BuildingContainer Architecture
+
+**Location:** `/src/features/game/containers/BuildingContainer.ts` (to be implemented)
+
+**Purpose:** Drag-and-drop building placement with collision detection.
+
+**Features:**
+
+- **Placement Preview:** Ghost building follows cursor
+- **Grid Snapping:** Snap to 32x32 tile grid
+- **Collision Detection:** Check for overlapping objects
+- **Validation:** Check resources, prerequisites, buildable area
+- **Confirmation:** Click to place, Esc to cancel
+
+**Placement Flow:**
+
+1. Player opens build menu → selects building type
+2. BuildingContainer spawned in "preview mode" (semi-transparent)
+3. Container follows cursor, snaps to grid
+4. ProximityDetector checks for collisions (red tint if invalid)
+5. Player clicks → validate resources + placement
+6. If valid → building placed, resources deducted
+7. If invalid → show error message
+
+**Collision Detection:**
+
+```typescript
+function isValidPlacement(building: Building, position: Position): boolean {
+  // Check bounds
+  if (!isWithinFarmBounds(position, building.size)) return false;
+
+  // Check overlap with other buildings
+  for (const existingBuilding of buildings) {
+    if (overlaps(building, existingBuilding)) return false;
+  }
+
+  // Check overlap with plots
+  for (const plot of plots) {
+    if (overlaps(building, plot)) return false;
+  }
+
+  return true;
+}
+```
+
+**Grid Snapping:**
+
+```typescript
+function snapToGrid(position: Position, gridSize: number = 32): Position {
+  return {
+    x: Math.floor(position.x / gridSize) * gridSize,
+    y: Math.floor(position.y / gridSize) * gridSize,
+  };
+}
+```
+
+---
+
+## Scene Hierarchy and Transitions
+
+### Updated Scene Flow
+
+```
+PreloadScene (Asset Loading)
+  │
+  v
+TutorialScene (first-time only)
+  │
+  v
+┌─────────────┐
+│ FarmScene   │ ←──────┐
+│ (Island X)  │        │
+└──────┬──────┘        │
+       │               │
+       │ (press E at Necro Portal)
+       v               │
+┌─────────────┐        │
+│ WorldScene  │ ───────┘ (select island → travel)
+│ (World Map) │
+└──────┬──────┘
+       │ (walk to raid location)
+       v
+┌─────────────┐
+│ CombatScene │
+│ (Auto-Battle)│
+└──────┬──────┘
+       │ (victory/defeat)
+       v
+    Return to FarmScene (same island)
+```
+
+**Scene Transitions:**
+
+```typescript
+// Fade out → switch → fade in
+protected switchScene(sceneKey: string, data?: any): void {
+  this.cameras.main.fadeOut(500); // 500ms fade
+  this.time.delayedCall(500, () => {
+    this.scene.start(sceneKey, data); // New scene fades in automatically
+  });
+}
+```
+
+**Data Passing Between Scenes:**
+
+```typescript
+// From FarmScene
+this.switchScene('WorldScene', { fromIsland: IslandType.GRAVEYARD_FARM });
+
+// In WorldScene.init()
+init(data: { fromIsland: IslandType }): void {
+  this.previousIsland = data.fromIsland;
+}
+```
+
+**Scene Lifecycle:**
+
+1. **init(data):** Receive data from previous scene, load state from registry
+2. **preload():** Load assets (if not already loaded)
+3. **create():** Initialize scene (spawn objects, set up camera)
+4. **update(time, delta):** Game loop (movement, AI, animations)
+5. **shutdown():** Cleanup (remove listeners, destroy objects)
+
+---
+
 ## Conclusion
-The architecture of Zombie Farm emphasizes modularity, clarity, and reuse. By leveraging the Sunflower Land codebase and adhering to a test-driven approach, we can build a robust game where farm simulation and auto-battler combat coexist seamlessly. The structure outlined above will support ongoing development as new zombie types, mechanics, or UI improvements are introduced, keeping the code maintainable and scalable.
+
+The architecture of Zombie Farm emphasizes modularity, clarity, and reuse. By leveraging the Sunflower Land codebase and adhering to a test-driven approach, we can build a robust game where farm simulation and auto-battler combat coexist seamlessly. The multi-island system adds strategic depth and vertical progression, allowing players to unlock new biomes with unique content as they advance.
+
+**Character Movement Refactor (Phase 5) Complete:**
+
+- **BaseScene architecture** provides shared functionality for all scenes
+- **InputManager** unifies keyboard + joystick controls
+- **ProximityDetector** enables proximity-based interactions
+- **TutorialOverlay** guides new players through 10 tutorial steps
+- **DamageNumbersManager** displays floating combat text
+- **Animation pipeline** uses Phaser tweens for smooth effects
+- **Building placement system** (to be fully implemented) supports drag-and-drop construction
+
+The structure outlined above will support ongoing development as new zombie types, mechanics, or UI improvements are introduced, keeping the code maintainable and scalable.

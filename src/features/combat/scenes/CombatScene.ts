@@ -305,7 +305,35 @@ export class CombatScene extends Phaser.Scene {
     // Set up input
     this.setupInputHandlers();
 
+    // Auto-start battle with pre-selected squad
+    this.autoStartBattle();
+
     console.log('[CombatScene] Scene created successfully');
+  }
+
+  /**
+   * Auto-start battle with pre-selected squad
+   *
+   * Gets squad data from scene init data and automatically begins the battle.
+   */
+  private autoStartBattle(): void {
+    // Get squad data from scene init (passed from SquadSelectionUI)
+    const sceneData = this.scene.settings.data as any;
+    const squad = sceneData?.squad;
+    const targetLocation = sceneData?.targetLocation;
+
+    if (!squad || squad.length === 0) {
+      console.warn('[CombatScene] No squad data found in scene init, cannot start battle');
+      return;
+    }
+
+    console.log(`[CombatScene] Auto-starting battle with ${squad.length} zombies at ${targetLocation}`);
+
+    // Emit battle started event
+    this.emitEvent({ type: 'battle.started' });
+
+    // Note: Actual battle state initialization is handled by React CombatService
+    // This scene just renders the visual representation
   }
 
   /**
@@ -341,16 +369,22 @@ export class CombatScene extends Phaser.Scene {
    * Set up all input event handlers
    */
   private setupInputHandlers(): void {
-    // Pointer events
+    // Pointer events (for unit selection only, no spawning)
     this.input.on('pointerdown', this.handlePointerDown, this);
     this.input.on('pointerup', this.handlePointerUp, this);
+
+    // Keyboard controls
+    this.input.keyboard?.on('keydown-R', this.handleRetreat, this);
+    this.input.keyboard?.on('keydown-P', this.handlePause, this);
+    this.input.keyboard?.on('keydown-ONE', this.handleSpeed1x, this);
+    this.input.keyboard?.on('keydown-TWO', this.handleSpeed2x, this);
 
     // Disable right-click context menu
     this.input.mouse?.disableContextMenu();
   }
 
   /**
-   * Handle pointer down (click)
+   * Handle pointer down (click) - unit selection only
    */
   private handlePointerDown(pointer: Phaser.Input.Pointer): void {
     const worldPoint = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
@@ -368,6 +402,38 @@ export class CombatScene extends Phaser.Scene {
    */
   private handlePointerUp(pointer: Phaser.Input.Pointer): void {
     // Currently unused, placeholder for future interactions
+  }
+
+  /**
+   * Handle retreat button (R key)
+   */
+  private handleRetreat(): void {
+    console.log('[CombatScene] Retreat requested');
+    this.emitEvent({ type: 'retreat.requested' });
+  }
+
+  /**
+   * Handle pause button (P key)
+   */
+  private handlePause(): void {
+    console.log('[CombatScene] Pause requested');
+    this.emitEvent({ type: 'pause.requested' });
+  }
+
+  /**
+   * Handle 1x speed (1 key)
+   */
+  private handleSpeed1x(): void {
+    console.log('[CombatScene] Speed set to 1x');
+    this.game.loop.timeScale = 1.0;
+  }
+
+  /**
+   * Handle 2x speed (2 key)
+   */
+  private handleSpeed2x(): void {
+    console.log('[CombatScene] Speed set to 2x');
+    this.game.loop.timeScale = 2.0;
   }
 
   // ==========================================================================
@@ -1161,6 +1227,143 @@ export class CombatScene extends Phaser.Scene {
   }
 
   // ==========================================================================
+  // CAMERA EFFECTS
+  // ==========================================================================
+
+  /**
+   * Shake camera (on big hits or explosions)
+   *
+   * @param intensity - Shake intensity (0-1, default 0.01)
+   * @param duration - Shake duration in ms (default 200)
+   */
+  public shakeCamera(intensity: number = 0.01, duration: number = 200): void {
+    this.cameras.main.shake(duration, intensity);
+  }
+
+  /**
+   * Flash screen (on critical hits or special events)
+   *
+   * @param color - Flash color (default 0xffffff white)
+   * @param duration - Flash duration in ms (default 100)
+   * @param alpha - Flash alpha (default 0.5)
+   */
+  public flashScreen(color: number = 0xffffff, duration: number = 100, alpha: number = 0.5): void {
+    const r = (color >> 16) & 0xff;
+    const g = (color >> 8) & 0xff;
+    const b = color & 0xff;
+
+    this.cameras.main.flash(duration, r, g, b, false, undefined, alpha);
+  }
+
+  /**
+   * Flash red (on damage taken)
+   */
+  public flashRed(): void {
+    this.flashScreen(0xff0000, 100, 0.3);
+  }
+
+  /**
+   * Flash white (on critical hit)
+   */
+  public flashWhite(): void {
+    this.flashScreen(0xffffff, 150, 0.6);
+  }
+
+  /**
+   * Flash gold (on holy damage)
+   */
+  public flashGold(): void {
+    this.flashScreen(0xffeb3b, 200, 0.4);
+  }
+
+  /**
+   * Slow motion effect (on victory or dramatic moments)
+   *
+   * @param duration - Duration in ms (default 1000)
+   * @param timeScale - Time scale (default 0.5 = half speed)
+   */
+  public slowMotion(duration: number = 1000, timeScale: number = 0.5): void {
+    this.game.loop.timeScale = timeScale;
+
+    this.time.delayedCall(duration, () => {
+      this.game.loop.timeScale = 1.0; // Restore normal speed
+    });
+  }
+
+  /**
+   * Zoom in effect (on boss entrance or dramatic moment)
+   *
+   * @param target - Target position to zoom to
+   * @param zoomLevel - Zoom level (default 1.5)
+   * @param duration - Zoom duration in ms (default 1000)
+   */
+  public zoomIn(target: { x: number; y: number }, zoomLevel: number = 1.5, duration: number = 1000): void {
+    this.tweens.add({
+      targets: this.cameras.main,
+      zoom: zoomLevel,
+      scrollX: target.x - this.cameras.main.width / 2 / zoomLevel,
+      scrollY: target.y - this.cameras.main.height / 2 / zoomLevel,
+      duration: duration,
+      ease: 'Cubic.easeInOut',
+    });
+  }
+
+  /**
+   * Zoom out (restore default zoom)
+   *
+   * @param duration - Zoom duration in ms (default 1000)
+   */
+  public zoomOut(duration: number = 1000): void {
+    this.tweens.add({
+      targets: this.cameras.main,
+      zoom: CAMERA_CONFIG.DEFAULT_ZOOM,
+      scrollX: this.battlefieldWidth / 2 - this.cameras.main.width / 2,
+      scrollY: this.battlefieldHeight / 2 - this.cameras.main.height / 2,
+      duration: duration,
+      ease: 'Cubic.easeInOut',
+    });
+  }
+
+  /**
+   * Fade to black (on defeat)
+   *
+   * @param duration - Fade duration in ms (default 1000)
+   * @param callback - Callback when fade completes
+   */
+  public fadeToBlack(duration: number = 1000, callback?: () => void): void {
+    this.cameras.main.fadeOut(duration, 0, 0, 0);
+
+    if (callback) {
+      this.cameras.main.once('camerafadeoutcomplete', callback);
+    }
+  }
+
+  /**
+   * Fade from black (on battle start)
+   *
+   * @param duration - Fade duration in ms (default 1000)
+   * @param callback - Callback when fade completes
+   */
+  public fadeFromBlack(duration: number = 1000, callback?: () => void): void {
+    this.cameras.main.fadeIn(duration, 0, 0, 0);
+
+    if (callback) {
+      this.cameras.main.once('camerafadeincomplete', callback);
+    }
+  }
+
+  /**
+   * Pan camera to position
+   *
+   * @param x - Target X position
+   * @param y - Target Y position
+   * @param duration - Pan duration in ms (default 1000)
+   */
+  public panCamera(x: number, y: number, duration: number = 1000): void {
+    this.cameras.main.pan(x, y, duration, 'Cubic.easeInOut');
+  }
+
+  // ==========================================================================
   // CLEANUP
   // ==========================================================================
 
@@ -1201,6 +1404,12 @@ export class CombatScene extends Phaser.Scene {
     this.activeEffects = [];
 
     this.spriteGroups.clear();
+
+    // Remove keyboard listeners
+    this.input.keyboard?.off('keydown-R', this.handleRetreat, this);
+    this.input.keyboard?.off('keydown-P', this.handlePause, this);
+    this.input.keyboard?.off('keydown-ONE', this.handleSpeed1x, this);
+    this.input.keyboard?.off('keydown-TWO', this.handleSpeed2x, this);
 
     super.shutdown();
   }

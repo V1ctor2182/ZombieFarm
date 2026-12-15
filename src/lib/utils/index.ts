@@ -79,3 +79,27 @@ export {
   type DiffRemoved,
   type DiffResult,
 } from './collections';
+
+// Performance Utilities
+export {
+  PerformanceProfiler,
+  PERFORMANCE_THRESHOLDS,
+  type PerformanceStats,
+} from './performanceProfiler';
+
+// Memory Leak Detection
+export {
+  MemoryLeakChecker,
+  MEMORY_THRESHOLDS,
+  type MemorySnapshot,
+  type SceneMemoryInfo,
+  type MemoryLeakReport,
+} from './memoryLeakChecker';
+
+// Mobile Optimization
+export {
+  MobileOptimization,
+  type DeviceType,
+  type PerformanceTier,
+  type MobileOptimizationConfig,
+} from './mobileOptimization';

@@ -4,9 +4,10 @@
  * Defines types for the world map, locations, and exploration.
  */
 
-import type { LocationId, Position } from './global';
+import type { LocationId, Position, IslandType } from './global';
 import type { EnemyType } from './combat';
 import type { ResourceReward } from './resources';
+import type { IslandState } from './island';
 
 /**
  * World State
@@ -28,6 +29,21 @@ export interface WorldState {
 
   /** Unlocked region IDs */
   readonly unlockedRegions: ReadonlyArray<string>;
+
+  /** Island states (multi-island navigation system) */
+  readonly islands: Readonly<Record<IslandType, IslandState>>;
+
+  /** Current island player is on */
+  readonly currentIsland: IslandType;
+
+  /** Unlocked island IDs */
+  readonly unlockedIslands: ReadonlyArray<IslandType>;
+
+  /** Discovered island IDs (visited at least once) */
+  readonly discoveredIslands: ReadonlyArray<IslandType>;
+
+  /** Total number of island travels */
+  readonly totalTravels: number;
 }
 
 /**

@@ -10,12 +10,36 @@ This document describes the user interface and user experience guidelines for Zo
 
 ## Design System
 
-**Color Palette:** Zombie Farm’s color scheme leans into dark, spooky tones while maintaining sufficient contrast for clarity:
+**Color Palette:** Zombie Farm's color scheme leans into dark, spooky tones while maintaining sufficient contrast for clarity:
 - **Primary Background:** Very dark gray or black (#101010, for example) as the base, creating a night-time mood on the farm.
 - **Secondary Accents:** Eerie neon green and purple are used for highlights (e.g., progress bars, selection outlines) to evoke a necromantic feel. Green often indicates positive actions (growth, available resources) and purple for magical or special elements.
 - **Alert Colors:** Use blood red (#B00000) for errors or critical warnings (like health low or a zombie dying), and a sickly yellow/orange for cautionary alerts (e.g., a zombie is hungry or an action not possible).
 - **Text Colors:** Mostly light gray or white for standard text on dark backgrounds, to ensure readability (meet a11y contrast guidelines). Important keywords or values might be highlighted in the neon accent colors for emphasis.
-- These colors should be defined in a central CSS (or Tailwind theme) so they remain consistent. We follow Sunflower Land’s practice of customizing Tailwind for our theme, replacing its brighter farm palette with our darker zombie palette.
+- These colors should be defined in a central CSS (or Tailwind theme) so they remain consistent. We follow Sunflower Land's practice of customizing Tailwind for our theme, replacing its brighter farm palette with our darker zombie palette.
+
+### Zombie Farm Theme Colors (Phase 1 Implementation)
+
+The Zombie Farm theme has been fully implemented in `tailwind.config.js` with the following color system:
+
+**Primary Colors:**
+- **Zombie flesh:** `#3A4A2D` - putrid green for zombie sprites
+- **Zombie rot:** `#1A1108` - deep rot brown for decay effects
+- **Zombie blood:** `#3A0303` - dark blood red for health/damage indicators
+- **Zombie toxic:** `#1FBF1F` - bright toxic green for positive actions
+
+**Dark Theme Base:**
+- **Background:** `dark-bg` (#0F0F0F) - almost black
+- **Surface:** `dark-surface` (#1A1A1A) - slightly lighter
+- **Panel:** `dark-panel` (#242424) - panel background
+- **Border:** `dark-border` (#333333) - border color
+- **Text:** `dark-text` (#E5E5E5) - main text
+- **Text Dim:** `dark-textDim` (#999999) - dimmed text
+
+**Accent Colors:**
+- **Necro purple:** `#5B21B6` - dark magic and special elements
+- **Soul blue:** `#0EA5E9` - ethereal essence and information
+
+All components use these colors consistently, creating a cohesive dark zombie aesthetic throughout the game UI.
 
 **Typography:** 
 - We use a legible **pixel-art font** for in-game text to match the retro aesthetic (for example, a font similar to Press Start 2P or a bitmap font). All text (UI labels, dialog text, numbers) should use this game font for consistency.
@@ -109,6 +133,146 @@ When entering a combat (castle siege) scene, the UI shifts focus to battle-relat
 
 The combat UI is designed to communicate the tactical situation clearly, without the need for the player to micro-manage. Since the combat is an auto-battler, the UI’s job is mostly to display information (health, progress, results) and allow a couple of strategic inputs (like retreat or special ability). It should be even more minimalist than the farm UI, focusing the player’s attention on the battle animation itself.
 
+## Sunflowerland Component Library Integration (Phase 1 - COMPLETE)
+
+Zombie Farm incorporates carefully adapted components from Sunflowerland's proven pixel-art UI library. These components provide battle-tested patterns and visual polish while maintaining compatibility with our dark zombie aesthetic.
+
+### Phase 1: Quick Wins - Core Components Integrated
+
+The following components have been successfully adapted from Sunflowerland to Zombie Farm:
+
+#### 1. Label Component
+**Status:** ✅ INTEGRATED (100%)
+**File:** `src/components/ui/Label.tsx`
+**Purpose:** Colored badge labels for resources, stats, and status indicators
+
+**Features:**
+- 7 color variants: default, success, danger, warning, info, necro, toxic
+- Optional left/right icons for visual emphasis
+- Pixel-art borders with dark zombie theme
+- Full accessibility support (ARIA labels, keyboard navigation)
+
+**Zombie Farm Usage:**
+- Resource displays (Dark Coins, Soul Essence)
+- Stat indicators (HP, ATK, DEF)
+- Status badges (Saved, Day/Night)
+- Quality tier indicators (Bronze, Silver, Gold, Diamond)
+
+**Color Mapping:**
+- `success` → Toxic Green (#1FBF1F) - positive effects, growth
+- `danger` → Blood Red (#3A0303) - damage, critical
+- `warning` → Corpse Yellow (#FCD34D) - warnings
+- `info` → Soul Blue (#0EA5E9) - information
+- `necro` → Necro Purple (#5B21B6) - magic/special
+- `default` → Bone Gray (#E5E5E5) - neutral
+- `toxic` → Bright Green (#4ADE80) - toxic effects
+
+#### 2. Box Component
+**Status:** ✅ INTEGRATED (100%)
+**File:** `src/components/ui/Box.tsx`
+**Purpose:** Item container with hover states, count labels, and interactive features
+
+**Features:**
+- Pixel-art dark borders with corner bracket selection states
+- Count label in top-right corner (auto-positioned)
+- Hover state with visual feedback
+- Long-press support for repeat actions
+- Locked/cooldown overlay states
+- Progress bar integration (bottom of box)
+
+**Zombie Farm Usage:**
+- Zombie cards in Crypt Management Modal
+- Inventory items (seeds, resources)
+- Equipment selections
+- Building placement preview
+
+**Adaptations:**
+- Replaced Sunflowerland brown background with dark zombie theme (#242424)
+- Updated corner bracket styling to match necro aesthetic
+- Added zombie-specific locked state (skull icon overlay)
+- Integrated with ZF's zombie quality system (color-coded borders)
+
+#### 3. SquareIcon Component
+**Status:** ✅ INTEGRATED (100%)
+**File:** `src/components/ui/SquareIcon.tsx`
+**Purpose:** Utility component for rendering icons in square containers
+
+**Features:**
+- Responsive sizing (adjusts to container)
+- Optional background color
+- Hover scale animation
+- Support for both image and emoji icons
+
+**Zombie Farm Usage:**
+- Icon rendering in Box components
+- Resource counters in HUD
+- Status indicators
+
+#### 4. ZombieStatBars Component
+**Status:** ✅ INTEGRATED (100%)
+**File:** `src/components/ui/ZombieStatBars.tsx`
+**Purpose:** Zombie-specific stat display wrapper combining Label + ProgressBar
+
+**Features:**
+- Horizontal stat display (label + progress bar)
+- Color-coded by stat type (HP, ATK, DEF, Happiness)
+- Responsive layout
+- Keyboard accessible
+
+**Zombie Farm Usage:**
+- Crypt Management Modal zombie cards
+- Zombie detail panels
+- Combat unit displays
+- Farm zombie status
+
+#### 5. ProgressBar Component
+**Status:** ✅ INTEGRATED (partial - variants available)
+**File:** `src/components/ui/ProgressBar.tsx`
+**Purpose:** Multiple progress bar variants for health, timers, and quantities
+
+**Features:**
+- Static Bar component (15x7 game pixels)
+- ResizableBar for custom dimensions
+- AnimatedBar with smooth transitions
+- LiveProgressBar for self-updating timers
+- Pixel-perfect rendering with proper scaling
+
+**Zombie Farm Usage:**
+- Zombie HP bars (combat, Crypt modal)
+- Happiness/stat decay visualization
+- Growth timers on plots
+- Building construction progress
+- Resource gathering timers
+
+**Type Mapping:**
+- `health` → Soul Blue - zombie HP
+- `progress` → Toxic Green - growth, happiness
+- `error` → Blood Red - decay, damage
+- `buff` → Necro Purple - buffs, boosts
+- `quantity` → Corpse Yellow - resources
+
+### Component Library Structure
+
+The integrated components follow a consistent structure:
+
+```
+src/components/ui/
+├── primitives/
+│   ├── Box.tsx              # Item container
+│   ├── Label.tsx            # Badge labels
+│   ├── ProgressBar.tsx      # Progress bars
+│   └── SquareIcon.tsx       # Icon helper
+├── wrappers/
+│   └── ZombieStatBars.tsx   # Zombie stat display
+└── [existing components]
+```
+
+### Sunflowerland Attribution & Licensing
+
+Components adapted from Sunflowerland project maintain compatibility with original design patterns while being fully restyled for Zombie Farm's dark aesthetic. All blockchain/Web3 dependencies have been removed. Components are used under fair-use principles for farming game mechanics and UI patterns.
+
+**Reference:** `/Sunflowerland-ref/` directory contains the original components used as inspiration.
+
 ## Conclusion
 
-By adhering to these UI/UX standards, we aim for a coherent experience where the player can intuitively interact with the game and get feedback from it. Consistency in design and layout means once a player learns one part of the interface, that knowledge carries over to other parts (e.g., modal dialogs all look alike and have the same close behavior). The mix of Sunflower Land’s proven patterns with Zombie Farm’s unique theme will produce a UI that is both familiar to farming game veterans and fresh in its undead twist. We will continue to refine the UI with user testing, ensuring that it remains accessible and enjoyable on both desktop and mobile platforms.
+By adhering to these UI/UX standards and integrating proven Sunflowerland patterns, we achieve a coherent experience where the player can intuitively interact with the game and get clear feedback. Consistency in design and layout means once a player learns one part of the interface, that knowledge carries over to other parts (e.g., modal dialogs all look alike and have the same close behavior). The mix of Sunflower Land's proven patterns with Zombie Farm's unique dark theme produces a UI that is both familiar to farming game veterans and fresh in its undead twist. We continue to refine the UI with rigorous testing, ensuring that it remains accessible and enjoyable on both desktop and mobile platforms.

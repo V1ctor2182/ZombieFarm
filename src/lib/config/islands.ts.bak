@@ -1,0 +1,254 @@
+/**
+ * Island Configuration
+ *
+ * Static configuration for all islands in the game.
+ * Defines unlock requirements, costs, available zombies, and resources.
+ */
+
+import { IslandType, IslandConfig, IslandTheme, IslandState } from '../../types/island';
+import { ZombieType } from '../../types/farm';
+import { Resource as Resource } from '../../types/resources';
+
+/**
+ * Island Configuration Database
+ *
+ * Complete configuration for all 5 islands.
+ */
+export const ISLAND_CONFIG: Record<IslandType, IslandConfig> = {
+  [IslandType.GRAVEYARD_FARM]: {
+    id: IslandType.GRAVEYARD_FARM,
+    name: 'Graveyard Farm',
+    description:
+      'Your humble beginnings. A small graveyard farm where you first learned the dark arts of necromancy.',
+    theme: IslandTheme.GRAVEYARD,
+    themeConfig: {
+      backgroundColor: '#1a1a1a',
+      fogColor: '#888888',
+      ambientSound: 'wind_howl',
+      musicTrack: 'graveyard_theme',
+      tileset: 'graveyard_tiles',
+    },
+    unlockRequirements: null, // Always unlocked
+    unlockCost: null, // Free
+    travelCost: null, // Free travel
+    availableZombieTypes: [ZombieType.SHAMBLER, ZombieType.RUNNER],
+    availableResources: [Resource.BONES, Resource.ROTTEN_WOOD, Resource.CORPSE_DUST],
+    plotCount: 10,
+    raidDifficulty: null,
+    mapPosition: { x: 300, y: 400 },
+    lore: 'The old graveyard where it all began. Simple tombstones and shallow graves, perfect for a novice necromancer.',
+  },
+
+  [IslandType.CURSED_FOREST]: {
+    id: IslandType.CURSED_FOREST,
+    name: 'Cursed Forest',
+    description:
+      'A dark woodland cursed by ancient magic. Twisted trees hide rare zombie types and valuable resources.',
+    theme: IslandTheme.FOREST,
+    themeConfig: {
+      backgroundColor: '#0d1a0d',
+      fogColor: '#2a4d2a',
+      ambientSound: 'forest_ambient',
+      musicTrack: 'forest_theme',
+      tileset: 'forest_tiles',
+    },
+    unlockRequirements: {
+      zombiesRaised: 5,
+    },
+    unlockCost: {
+      darkCoins: 100,
+    },
+    travelCost: {
+      darkCoins: 50,
+    },
+    availableZombieTypes: [
+      ZombieType.SHAMBLER,
+      ZombieType.RUNNER,
+      ZombieType.BRUTE,
+      ZombieType.SPITTER,
+    ],
+    availableResources: [
+      Resource.BONES,
+      Resource.ROTTEN_WOOD,
+      Resource.CORPSE_DUST,
+      Resource.GRAVE_DIRT,
+    ],
+    plotCount: 15,
+    raidDifficulty: 'easy',
+    mapPosition: { x: 550, y: 350 },
+    lore: 'Once a sacred grove, now corrupted by dark energies. The trees themselves seem to whisper secrets of death.',
+  },
+
+  [IslandType.BLOOD_SWAMP]: {
+    id: IslandType.BLOOD_SWAMP,
+    name: 'Blood Swamp',
+    description:
+      'A putrid swamp where blood pools instead of water. Tank zombies and rare resources await.',
+    theme: IslandTheme.SWAMP,
+    themeConfig: {
+      backgroundColor: '#1a0a0a',
+      fogColor: '#4d1a1a',
+      ambientSound: 'swamp_ambient',
+      musicTrack: 'swamp_theme',
+      tileset: 'swamp_tiles',
+    },
+    unlockRequirements: {
+      zombiesRaised: 10,
+    },
+    unlockCost: {
+      darkCoins: 500,
+    },
+    travelCost: {
+      darkCoins: 100,
+    },
+    availableZombieTypes: [
+      ZombieType.SHAMBLER,
+      ZombieType.RUNNER,
+      ZombieType.BRUTE,
+      ZombieType.GHOUL, // Changed from TANK (which doesn't exist in ZombieType)
+      ZombieType.SPITTER,
+    ],
+    availableResources: [
+      Resource.BONES,
+      Resource.CORPSE_DUST,
+      Resource.BLOOD_WATER,
+      Resource.ROTTEN_MEAT,
+      Resource.TAR,
+    ],
+    plotCount: 20,
+    raidDifficulty: 'medium',
+    mapPosition: { x: 750, y: 500 },
+    lore: 'A fetid swamp where the stench of decay is overwhelming. Blood bubbles up from underground springs, perfect for raising the toughest zombies.',
+  },
+
+  [IslandType.HAUNTED_MOUNTAINS]: {
+    id: IslandType.HAUNTED_MOUNTAINS,
+    name: 'Haunted Mountains',
+    description:
+      'Towering peaks shrouded in mist. Home to legendary undead and precious Soul Fragments.',
+    theme: IslandTheme.MOUNTAINS,
+    themeConfig: {
+      backgroundColor: '#0a0a1a',
+      fogColor: '#2a2a4d',
+      ambientSound: 'mountain_wind',
+      musicTrack: 'mountain_theme',
+      tileset: 'mountain_tiles',
+    },
+    unlockRequirements: {
+      zombiesRaised: 20,
+      playerLevel: 15,
+    },
+    unlockCost: {
+      darkCoins: 2000,
+    },
+    travelCost: {
+      darkCoins: 200,
+    },
+    availableZombieTypes: [
+      ZombieType.SHAMBLER,
+      ZombieType.RUNNER,
+      ZombieType.BRUTE,
+      ZombieType.GHOUL,
+      ZombieType.ABOMINATION,
+      ZombieType.LICH,
+    ],
+    availableResources: [
+      Resource.BONES,
+      Resource.CORPSE_DUST,
+      Resource.SOUL_FRAGMENTS,
+      Resource.CURSED_TIMBER,
+      Resource.IRON_SCRAPS,
+    ],
+    plotCount: 25,
+    raidDifficulty: 'hard',
+    mapPosition: { x: 900, y: 250 },
+    lore: 'Ancient peaks where fallen warriors rest. The souls of heroes linger here, waiting to be bound to undead vessels.',
+  },
+
+  [IslandType.NECROPOLIS]: {
+    id: IslandType.NECROPOLIS,
+    name: 'Necropolis',
+    description:
+      'The legendary city of the dead. All zombie types and the toughest raids await the master necromancer.',
+    theme: IslandTheme.NECROPOLIS,
+    themeConfig: {
+      backgroundColor: '#0a0a0a',
+      fogColor: '#1a1a2a',
+      ambientSound: 'necropolis_ambient',
+      musicTrack: 'necropolis_theme',
+      tileset: 'necropolis_tiles',
+    },
+    unlockRequirements: {
+      raidsCompleted: 10,
+      zombiesRaised: 50,
+      playerLevel: 25,
+    },
+    unlockCost: {
+      darkCoins: 5000,
+    },
+    travelCost: {
+      darkCoins: 500,
+    },
+    availableZombieTypes: Object.values(ZombieType), // All zombie types
+    availableResources: Object.values(Resource), // All resource types
+    plotCount: 50,
+    raidDifficulty: 'extreme',
+    mapPosition: { x: 1100, y: 400 },
+    lore: 'A vast city entirely populated by the undead. Here, the most powerful necromancers conduct their darkest experiments.',
+  },
+};
+
+/**
+ * Create initial island state
+ *
+ * Generates default island state with Graveyard Farm unlocked.
+ */
+export function createInitialIslandStates(): Record<IslandType, IslandState> {
+  const islands: Partial<Record<IslandType, IslandState>> = {};
+
+  for (const islandType of Object.values(IslandType)) {
+    const isGraveyardFarm = islandType === IslandType.GRAVEYARD_FARM;
+
+    islands[islandType] = {
+      id: islandType,
+      unlocked: isGraveyardFarm,
+      discovered: isGraveyardFarm,
+      visitCount: isGraveyardFarm ? 1 : 0,
+      zombiesRaised: 0,
+      discoveries: [],
+      unlockedAt: isGraveyardFarm ? Date.now() : null,
+      lastVisit: isGraveyardFarm ? Date.now() : null,
+    };
+  }
+
+  return islands as Record<IslandType, IslandState>;
+}
+
+/**
+ * Get island unlock order
+ *
+ * Returns islands in recommended unlock order.
+ */
+export function getIslandUnlockOrder(): IslandType[] {
+  return [
+    IslandType.GRAVEYARD_FARM,
+    IslandType.CURSED_FOREST,
+    IslandType.BLOOD_SWAMP,
+    IslandType.HAUNTED_MOUNTAINS,
+    IslandType.NECROPOLIS,
+  ];
+}
+
+/**
+ * Get island by theme
+ */
+export function getIslandByTheme(theme: IslandTheme): IslandConfig | undefined {
+  return Object.values(ISLAND_CONFIG).find((config) => config.theme === theme);
+}
+
+/**
+ * Get all unlocked island configs
+ */
+export function getUnlockedIslandConfigs(unlockedIslands: readonly IslandType[]): IslandConfig[] {
+  return unlockedIslands.map((id) => ISLAND_CONFIG[id]);
+}

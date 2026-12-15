@@ -14,11 +14,15 @@ import { MainCanvas } from './MainCanvas';
 import { BottomBar } from './BottomBar';
 import { ModalLayer } from './ModalLayer';
 import { NotificationStack } from './NotificationStack';
+import { useAutosave } from '../hooks/useAutosave';
 
 /**
  * GameContainer component - main game UI structure.
  */
 export const GameContainer: React.FC = () => {
+  // Enable autosave functionality
+  useAutosave();
+
   return (
     <div className="h-screen w-screen bg-dark-bg flex flex-col overflow-hidden">
       <TopBar />

@@ -52,13 +52,8 @@ Auto-battler combat system.
 
 ### world/
 
-Phaser-based world rendering and exploration.
-
-- Farm exploration scene
-- Combat battle scene
-- Map rendering
-- Character sprites and animations
-- Visual effects
+- Legacy entry point for world-specific helpers.
+- All active Phaser scenes (farm, combat, world map) live in `src/features/game/scenes`. See `src/features/world/README.md` for how that boundary works today.
 
 ## Guidelines
 
@@ -67,3 +62,12 @@ Phaser-based world rendering and exploration.
 3. **Event-Driven**: Emit events for cross-module communication.
 4. **Testability**: Write testable, pure functions. Mock Phaser and external dependencies in tests.
 5. **Reusability**: Extract common logic to `src/lib/` for sharing across features.
+
+## Where to Find Things
+
+| Module | Implementation Roots | Specs & Docs | Tests |
+| ------ | ------------------- | ------------ | ----- |
+| **game** | `src/features/game/*` (actors, scenes, hooks, GameProvider) | `META/ARCHITECTURE.md`, `META/WORKFLOW.md` | `src/features/game/__tests__/*` |
+| **farm** | `src/features/farm` (components, services, lib/plotActions) | `META/DOMAIN-FARM.md`, `META/TODOs/TODO-FARM.md` | `src/features/farm/__tests__/*` |
+| **combat** | `src/features/combat` (lib/battle*, components) | `META/DOMAIN-COMBAT.md`, `META/COMBAT_UI_PLAN.md` | `src/features/combat/__tests__/*` |
+| **world** | `src/features/game/scenes/WorldScene.ts` (Phaser world map) | `META/DOMAIN-WORLD.md`, `src/features/world/README.md` | `src/features/game/__tests__/islandSystem.test.ts` |

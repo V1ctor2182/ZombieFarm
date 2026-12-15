@@ -1,7 +1,7 @@
 ---
 title: 'Layout Documents Index'
-last updated: 2025-11-12
-version: 1.0
+last updated: 2025-11-16
+version: 1.1
 ---
 
 # Layout Documents - Visual Design & UI Architecture
@@ -93,6 +93,36 @@ Layout documents provide:
 - Status effect visual feedback
 - Wave progress indicator
 - Post-battle summary screen
+
+---
+
+### LAYOUT-WORLD.md
+**Island Navigation & World Map**
+
+- World map dimensions and camera settings (2400x1600px scrollable)
+- Island node positions and connections (5 islands)
+- Island visual states (locked, unlockable, unlocked, current, discovered)
+- TravelModal layout design (two-column 800x600px)
+- Unlock flow diagrams and cost deduction
+- Phaser WorldScene structure and lifecycle
+- React UI overlay positioning (modals, prompts)
+- Island progression map and unlock requirements
+
+**Use This When:**
+- Implementing the Phaser WorldScene
+- Building the TravelModal UI component
+- Creating island unlock and travel systems
+- Designing world map navigation
+- Implementing proximity-based travel prompts
+- Handling scene transitions between islands
+
+**Key Systems:**
+- Large scrollable world map with island nodes
+- Island state visualization (5 visual states)
+- Two-column TravelModal (selection + details)
+- Prerequisite checking and cost validation
+- Multi-island farm state management
+- Scene transitions (WorldScene ↔ FarmScene)
 
 ---
 
@@ -215,6 +245,13 @@ All layout documents identify which Sunflower Land components can be reused:
 - Status effect icons
 - Progress bars
 
+**From LAYOUT-WORLD.md:**
+- World map scene pattern (`World.tsx`)
+- Travel modal (`BoatModal.tsx` adapted to `TravelModal.tsx`)
+- Animated ocean background (`Ocean.tsx`)
+- Island unlock system patterns
+- Scene navigation and transitions
+
 ---
 
 ## How to Read Layout Documents
@@ -269,6 +306,12 @@ Layout documents should be updated when:
 ---
 
 ## Version History
+
+- **v1.1** (2025-11-16) - World Map and Island Navigation
+  - LAYOUT-WORLD.md created (45,938 bytes, 1,066 lines)
+  - Added island/world navigation system documentation
+  - Updated README.md to include LAYOUT-WORLD.md
+  - Added Sunflower Land world map component references
 
 - **v1.0** (2025-11-12) - Initial creation
   - LAYOUT-CORE.md created

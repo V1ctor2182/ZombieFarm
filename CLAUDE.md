@@ -1,6 +1,6 @@
 ---
 title: 'Zombie Farm - Claude Agent Documentation Directory'
-last updated: 2025-11-14
+last updated: 2025-11-17
 author: Claude (AI Assistant)
 version: 1.2
 ---
@@ -31,6 +31,7 @@ This document serves as the central reference guide for all Claude AI subagents 
 | **WORKFLOW.md**        | `/META/WORKFLOW.md`     | Development process & TDD methodology     | All agents                   |
 | **TESTING.md**         | `/META/TESTING.md`      | Testing standards & practices             | Test agent, all dev agents   |
 | **GLOSSARY.md**        | `/META/GLOSSARY.md`     | Terminology definitions                   | All agents                   |
+| **AGENT_STATUS.md**    | `/AGENT_STATUS.md`      | Live blockers & ownership snapshot        | All agents                   |
 
 ### Domain-Specific Documents
 
@@ -38,7 +39,7 @@ This document serves as the central reference guide for all Claude AI subagents 
 | -------------------- | ------------------------ | ------------------------ | ----------------------------- |
 | **DOMAIN-FARM.md**   | `/META/DOMAIN-FARM.md`   | Farm mechanics & rules   | Farm agent, Test agent        |
 | **DOMAIN-COMBAT.md** | `/META/DOMAIN-COMBAT.md` | Combat mechanics & rules | Combat agent, Test agent      |
-| **UIUX.md**          | `/META/UIUX.md`          | UI/UX design guidelines  | UI/UX agent (currently empty) |
+| **UIUX.md**          | `/META/UIUX.md`          | UI/UX design system + Sunflowerland integration | UI/UX agent                  |
 
 ### Layout Documents
 
@@ -55,6 +56,14 @@ This document serves as the central reference guide for all Claude AI subagents 
 | **sunflowerland-ref.md**         | `/sunflowerland-ref.md` | Directory structure of reference codebase  |
 | **Sunflowerland-ref/**           | `/Sunflowerland-ref/`   | Complete Sunflower Land reference codebase |
 | **PHASE-8-UTILITY-LIBRARIES.md** | `/META/TEST-SPECS/`     | Test specifications for utility libraries  |
+
+### Sunflowerland Component References
+
+| Document | Location | Purpose |
+| -------- | -------- | ------- |
+| **UI Component Integration Guide** | `/META/UIUX.md` | Theme tokens, component mapping strategy, phase status |
+| **Sunflowerland Adaptation Notes** | `/src/components/ui/README-SUNFLOWERLAND.md` | File-by-file port history, usage examples, accessibility notes |
+| **UI Test Suites** | `/src/components/ui/__tests__/` | React Testing Library coverage for Label, Box, Panel, ProgressBar, etc. |
 
 ### Utility Libraries (Core Infrastructure)
 

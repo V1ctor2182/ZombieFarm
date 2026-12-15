@@ -149,6 +149,21 @@ export type {
 export { LocationType, RegionBiome, NodeVisualState } from './world';
 
 // ============================================================================
+// ISLAND TYPES
+// ============================================================================
+
+export type {
+  IslandState,
+  IslandConfig,
+  IslandThemeConfig,
+  IslandUnlockRequirements,
+  IslandCost,
+  IslandWorldState,
+} from './island';
+
+export { IslandType, IslandTheme } from './island';
+
+// ============================================================================
 // UI TYPES
 // ============================================================================
 

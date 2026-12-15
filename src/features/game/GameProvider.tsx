@@ -61,6 +61,13 @@ export function GameProvider({ children }: GameProviderProps): JSX.Element {
   const [actor] = React.useState(() => {
     const newActor = createActor(gameMachine);
     newActor.start();
+
+    // Dispatch game.started event to transition from loading to farm
+    newActor.send({
+      type: 'game.started',
+      payload: { timestamp: Date.now() },
+    });
+
     return newActor;
   });
 
@@ -434,4 +441,45 @@ export function useUIState() {
  */
 export function useFarmState() {
   return useGameSelector((state) => state.context.farm);
+}
+
+/**
+ * useWorldState Hook
+ *
+ * Returns the world/island state from game context.
+ * Provides access to island unlocks, current island, and world exploration.
+ *
+ * @returns World state
+ *
+ * @example
+ * ```tsx
+ * function IslandIndicator() {
+ *   const worldState = useWorldState();
+ *   return <div>Current Island: {worldState.islands.currentIsland}</div>;
+ * }
+ * ```
+ */
+export function useWorldState() {
+  return useGameSelector((state) => state.context.world);
+}
+
+/**
+ * useGameService Hook
+ *
+ * Returns the game actor/service for direct event sending.
+ * Use this when you need to pass the service to child components.
+ *
+ * @returns Game actor
+ *
+ * @example
+ * ```tsx
+ * function ParentComponent() {
+ *   const gameService = useGameService();
+ *   return <ChildComponent gameService={gameService} />;
+ * }
+ * ```
+ */
+export function useGameService() {
+  const { actor } = useGameContext();
+  return actor;
 }

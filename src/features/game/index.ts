@@ -51,3 +51,28 @@ export {
   useSelectedZombie,
   useCanAfford,
 } from './hooks';
+
+// Scenes
+export { BaseScene } from './scenes/BaseScene';
+export { WorldScene } from './scenes/WorldScene';
+export type { Interactable } from './scenes/BaseScene';
+
+// Components
+export { TravelModal } from './components/TravelModal';
+export { DarkOcean } from './components/DarkOcean';
+export type { TravelModalProps } from './components/TravelModal';
+export type { DarkOceanProps } from './components/DarkOcean';
+
+// Island Management
+export {
+  checkIslandUnlocked,
+  canAffordUnlock,
+  canAffordTravel,
+  getIslandPrerequisites,
+  getUnlockCostString,
+  getTravelCostString,
+  meetsPrerequisites,
+  getIslandUnlockStatus,
+  unlockIsland,
+  travelToIsland,
+} from './lib/islandManager';

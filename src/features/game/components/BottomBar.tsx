@@ -16,8 +16,12 @@ import React, { useState } from 'react';
 import { ActionBar } from './hud/ActionBar';
 import { ActionButton } from './hud/ActionButton';
 import { CryptIcon } from './hud/CryptIcon';
+import { TravelButton } from './hud/TravelButton';
 import { CryptManagementModal } from '@features/farm/components/CryptManagementModal';
-import { useGameMode, useFarmState, useGameDispatch } from '../GameProvider';
+import { InventoryModal } from './InventoryModal';
+import { TravelModal } from './TravelModal';
+import { HudContainer } from '@components/ui/HudContainer';
+import { useGameMode, useFarmState, useGameDispatch, useGameState, useGameService } from '../GameProvider';
 import { GameMode } from '@types/global';
 
 /**
@@ -26,10 +30,14 @@ import { GameMode } from '@types/global';
 export const BottomBar: React.FC = () => {
   const gameMode = useGameMode();
   const farmState = useFarmState();
+  const gameState = useGameState();
+  const gameService = useGameService();
   const dispatch = useGameDispatch();
 
   // Modal state
   const [isCryptOpen, setIsCryptOpen] = useState(false);
+  const [isInventoryOpen, setIsInventoryOpen] = useState(false);
+  const [isTravelOpen, setIsTravelOpen] = useState(false);
 
   // Count active zombies and plots
   const activeZombies = farmState.activeZombies.length;
@@ -52,11 +60,13 @@ export const BottomBar: React.FC = () => {
                 Plots: {usedPlots}/{totalPlots}
               </span>
               <CryptIcon cryptCount={cryptCount} onClick={() => setIsCryptOpen(true)} />
+              <TravelButton onClick={() => setIsTravelOpen(true)} />
             </div>
             <ActionBar>
               <ActionButton icon="🌱" label="Plant" onClick={() => {}} shortcut="P" />
               <ActionButton icon="🍖" label="Feed" onClick={() => {}} shortcut="F" />
               <ActionButton icon="✂️" label="Harvest" onClick={() => {}} shortcut="H" />
+              <ActionButton icon="🎒" label="Inventory" onClick={() => setIsInventoryOpen(true)} shortcut="I" />
             </ActionBar>
           </>
         );
@@ -107,9 +117,11 @@ export const BottomBar: React.FC = () => {
 
   return (
     <>
-      <footer className="hud-element h-12 px-6 flex items-center justify-center space-x-8">
-        {renderContent()}
-      </footer>
+      <HudContainer zIndex="z-20">
+        <footer className="hud-element h-12 px-6 flex items-center justify-center space-x-8">
+          {renderContent()}
+        </footer>
+      </HudContainer>
 
       {/* Crypt Management Modal */}
       <CryptManagementModal
@@ -119,6 +131,17 @@ export const BottomBar: React.FC = () => {
         maxCapacity={maxZombies}
         onClose={() => setIsCryptOpen(false)}
         onDeploy={handleDeploy}
+      />
+
+      {/* Inventory Modal */}
+      <InventoryModal open={isInventoryOpen} onClose={() => setIsInventoryOpen(false)} />
+
+      {/* Travel Modal */}
+      <TravelModal
+        open={isTravelOpen}
+        onClose={() => setIsTravelOpen(false)}
+        gameState={gameState.context}
+        gameService={gameService}
       />
     </>
   );

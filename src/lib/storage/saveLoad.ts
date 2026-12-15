@@ -9,14 +9,41 @@
  * - JSON serialization with versioning
  * - Migration support for old saves
  * - Error handling and recovery
+ *
+ * @see src/lib/storage/stateMigration.ts for migration logic
  */
 
 import type { GameState, SaveMetadata } from '../../types';
+import { migrateGameState, CURRENT_STATE_VERSION, compareVersions } from './stateMigration';
+
+// Re-export for backward compatibility
+export { compareVersions } from './stateMigration';
 
 /**
- * Current save version (semantic versioning)
+ * Wrapper for backward compatibility with old tests
+ * Old signature: migrateSaveData(data, fromVersion)
+ * New implementation uses migrateGameState which reads version from data.meta.version
+ *
+ * @deprecated Use migrateGameState from stateMigration.ts directly
  */
-export const CURRENT_SAVE_VERSION = '1.0.0';
+export function migrateSaveData(data: GameState, fromVersion?: string): GameState {
+  // If fromVersion is provided, set it in the data for the new migration system
+  if (fromVersion) {
+    data = {
+      ...data,
+      meta: {
+        ...data.meta,
+        version: fromVersion,
+      },
+    };
+  }
+  return migrateGameState(data);
+}
+
+/**
+ * Current save version (re-exported from migration module)
+ */
+export const CURRENT_SAVE_VERSION = CURRENT_STATE_VERSION;
 
 /**
  * localStorage key for save data
@@ -179,12 +206,13 @@ export function loadGame(): SaveLoadResult<GameState> {
       );
     }
 
-    // Migrate if necessary
-    const version = parsed.meta?.version || '0.0.0';
+    // Migrate if necessary using new migration system
+    const version = parsed.meta?.version || '1.0.0';
     let gameState = parsed.state;
     if (version !== CURRENT_SAVE_VERSION) {
       try {
-        gameState = migrateSaveData(gameState, version);
+        console.log(`[SaveLoad] Migrating save from ${version} to ${CURRENT_SAVE_VERSION}`);
+        gameState = migrateGameState(gameState);
       } catch (error) {
         throw new SaveLoadError(
           `Failed to migrate save from version ${version}: ${error instanceof Error ? error.message : 'Unknown error'}`,
@@ -274,91 +302,13 @@ export function validateSaveData(data: any): ValidationResult {
 }
 
 /**
- * Migrates save data from an old version to current version
+ * Legacy migration functions (deprecated - use stateMigration.ts instead)
  *
- * @param data - The old save data
- * @param fromVersion - The version to migrate from
- * @returns Migrated game state
- */
-export function migrateSaveData(data: GameState, fromVersion: string): GameState {
-  let migrated = { ...data };
-
-  // If already current version, return as-is
-  if (fromVersion === CURRENT_SAVE_VERSION) {
-    return migrated;
-  }
-
-  // Migration from 0.8.x to 0.9.x
-  if (compareVersions(fromVersion, '0.9.0') < 0) {
-    migrated = migrate_0_8_to_0_9(migrated);
-  }
-
-  // Migration from 0.9.x to 1.0.0
-  if (compareVersions(fromVersion, '1.0.0') < 0) {
-    migrated = migrate_0_9_to_1_0(migrated);
-  }
-
-  return migrated;
-}
-
-/**
- * Migration: 0.8.x → 0.9.x
- */
-function migrate_0_8_to_0_9(data: GameState): GameState {
-  const migrated = { ...data };
-
-  // Add player stats if missing
-  if (!migrated.player.stats) {
-    migrated.player = {
-      ...migrated.player,
-      stats: {
-        totalZombiesHarvested: 0,
-        totalBattlesWon: 0,
-        totalBattlesLost: 0,
-        totalDarkCoinsEarned: 0,
-        totalPlayTime: 0,
-      },
-    };
-  }
-
-  return migrated;
-}
-
-/**
- * Migration: 0.9.x → 1.0.0
- */
-function migrate_0_9_to_1_0(data: GameState): GameState {
-  const migrated = { ...data };
-
-  // Update metadata version
-  if (migrated.meta) {
-    migrated.meta.version = '1.0.0';
-  }
-
-  return migrated;
-}
-
-/**
- * Compares two semantic version strings
+ * These are kept for reference but no longer used.
+ * All migration logic is now in src/lib/storage/stateMigration.ts
  *
- * @param v1 - First version
- * @param v2 - Second version
- * @returns -1 if v1 < v2, 0 if equal, 1 if v1 > v2
+ * @deprecated Use migrateGameState from stateMigration.ts
  */
-function compareVersions(v1: string, v2: string): number {
-  const parts1 = v1.split('.').map(Number);
-  const parts2 = v2.split('.').map(Number);
-
-  for (let i = 0; i < Math.max(parts1.length, parts2.length); i++) {
-    const num1 = parts1[i] || 0;
-    const num2 = parts2[i] || 0;
-
-    if (num1 < num2) return -1;
-    if (num1 > num2) return 1;
-  }
-
-  return 0;
-}
 
 /**
  * Clears all save data from localStorage

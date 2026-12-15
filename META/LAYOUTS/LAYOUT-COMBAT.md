@@ -3226,9 +3226,175 @@ By leveraging Sunflower Land components, we gain:
 
 ---
 
+## 22. Sunflowerland Component Mapping (Phase 3 Prep)
+
+### Overview
+
+To accelerate Phase 3 Combat UI implementation, we reuse proven Sunflowerland components adapted for zombie theme.
+
+**See:** `/META/COMBAT_UI_PLAN.md` for detailed component strategy
+**See:** `/META/UIUX.md` (Sunflowerland integration) for component patterns
+
+### Pre-Battle UI Components
+
+| Combat Component | Sunflowerland Base | Adaptation | Purpose |
+|---|---|---|---|
+| **RaidTargetModal** | Modal + Panel | Location details UI | Raid target selection |
+| **SquadSelectionModal** | Modal + Box + Panel | Zombie card display | Squad deployment |
+| **FormationPreview** | Grid layout | Deployment visualization | Show zombie order |
+
+### Battle UI Components
+
+| Combat Component | Sunflowerland Base | Adaptation | Purpose |
+|---|---|---|---|
+| **BattleHUD** | Label + ProgressBar | Status display | Real-time combat info |
+| **ZombieHealthBar** | ProgressBar | Health visualization | HP display (type: 'health') |
+| **EnemyHealthBar** | ProgressBar | Health visualization | Enemy HP display |
+| **StatusEffectIcon** | Label or Icon | Effect indicators | Poison, burn, stun, etc. |
+| **ActionLog** | Text list | Event display | Recent combat actions |
+| **ControlPanel** | Button | Action buttons | Pause, Retreat, Speed |
+
+### Post-Battle UI Components
+
+| Combat Component | Sunflowerland Base | Adaptation | Purpose |
+|---|---|---|---|
+| **BattleResultsModal** | Modal + Panel | Victory/defeat display | Results summary |
+| **SurvivorsList** | Box + ProgressBar | Zombie cards | Survivors with XP |
+| **CasualtiesList** | Box + Label | Zombie cards | Fallen zombies |
+| **RewardsPanel** | InnerPanel + Label | Reward display | Loot breakdown |
+| **StatisticsPanel** | InnerPanel + Label | Stats display | Battle stats |
+
+### Zombie Theme Color Mapping
+
+**Sunflowerland → Zombie Farm Colors:**
+
+```typescript
+// Progress bars
+type ProgressType = 'health' | 'progress' | 'error' | 'buff' | 'quantity';
+
+// Zombie Farm mapping:
+'health'   → Soul Blue (#0EA5E9)     // Zombie HP bars
+'progress' → Toxic Green (#1FBF1F)   // Happiness, growth
+'error'    → Blood Red (#3A0303)     // Decay, damage taken
+'buff'     → Necro Purple (#5B21B6)  // Buffs, enhancements
+'quantity' → Corpse Yellow (#F0D700) // Resources, counts
+```
+
+**Label Types:**
+
+```typescript
+type LabelType =
+  | 'default'    // Gray - info
+  | 'success'    // Toxic Green - positive
+  | 'danger'     // Blood Red - negative
+  | 'warning'    // Corpse Yellow - caution
+  | 'vibrant'    // Necro Purple - special
+  | 'info'       // Soul Blue - information;
+
+// Zombie Farm usage:
+'success'  → Zombie alive, buffs, healing
+'danger'   → Damage taken, debuffs, permadeath
+'warning'  → Low health, enemy incoming
+'vibrant'  → Special abilities, loot drops
+'info'     → Wave info, cooldowns
+```
+
+### Button Variants
+
+**Sunflowerland Button variants adapted:**
+
+```typescript
+variant 'primary'   → Toxic Green buttons (primary actions)
+variant 'secondary' → Blood Red buttons (secondary actions)
+variant 'ghost'     → Transparent buttons (cancel/back)
+
+// Combat-specific buttons:
+Attack/Ready    → variant='primary'   (green)
+Retreat/Cancel  → variant='secondary' (red)
+Back            → variant='ghost'     (transparent)
+Pause           → variant='primary'   (green)
+```
+
+### Border Styling
+
+**Sunflowerland border patterns adapted:**
+
+- **Dark Panel Border** → Used for modals (dark gray #1A1A1A)
+- **Light Panel Border** → Used for info panels (medium gray #242424)
+- **ButtonPanel Border** → Clickable sections (with press states)
+- **Pixel-art style** → 8px border with sliced image (or CSS fallback)
+
+### Implementation Priority
+
+**Phase 3 Component Priorities:**
+
+1. **P1 - Foundation (Week 1-2)**
+   - [ ] Panel (all variants) - base for all modals
+   - [ ] Label - for badges and stats
+   - [ ] ProgressBar - for health/happiness visualization
+   - [ ] Button - action buttons
+
+2. **P2 - UI Components (Week 2-3)**
+   - [ ] Box - zombie cards
+   - [ ] Tab - tabbed interfaces
+   - [ ] Modal (if upgrading from Headless UI)
+
+3. **P3 - Polish (Week 3-4)**
+   - [ ] TextInput - zombie naming
+   - [ ] Dropdown - filters/sorting
+   - [ ] Confirmation dialog - destructive actions
+
+### Asset Requirements
+
+**Custom Zombie-Themed Assets Needed:**
+
+1. **Border Images** (9-slice PNG)
+   - Dark panel border (3-4 images)
+   - Button borders (4 variants × 2 states = 8 images)
+   - Box borders (2-3 images)
+
+2. **Color Scheme**
+   - Background: #0F0F0F (almost black)
+   - Panels: #242424 (dark gray)
+   - Text: #E5E5E5 (off-white)
+   - Accents: Green, Red, Blue, Purple (as mapped above)
+
+3. **Icons** (when moving away from emojis)
+   - Zombie type icons
+   - Stat icons (ATK, DEF, HP, Speed)
+   - Status effect icons
+   - Reward item icons
+
+### Testing Strategy
+
+**See:** `/META/TEST-SPECS/PHASE-3-COMBAT-UI-SPECS.md` for complete test specifications
+
+- 250+ test cases covering all UI components
+- Unit tests for individual components
+- Integration tests for modal flows
+- Accessibility tests for WCAG compliance
+- Visual regression tests for theming
+
+### Migration Checklist
+
+When adapting each Sunflowerland component:
+
+- [ ] Copy component file to `/src/components/ui/`
+- [ ] Remove blockchain/Web3 imports
+- [ ] Update color theme mapping
+- [ ] Replace border images with zombie theme
+- [ ] Update TypeScript types for ZF data structures
+- [ ] Verify accessibility (ARIA, keyboard nav)
+- [ ] Test with dark background
+- [ ] Ensure responsive behavior
+- [ ] Add to component exports
+
+---
+
 **Document Metadata:**
 
-- **Version:** 1.0
-- **Last Updated:** 2025-11-12
+- **Version:** 1.1 (Updated with Component Mapping)
+- **Last Updated:** 2025-11-16
 - **Author:** Combat Mechanics Specialist (AI Agent)
 - **Status:** Complete - Ready for Implementation
+- **Related:** `/META/COMBAT_UI_PLAN.md`, `/META/UIUX.md`, `/META/TEST-SPECS/PHASE-3-COMBAT-UI-SPECS.md`

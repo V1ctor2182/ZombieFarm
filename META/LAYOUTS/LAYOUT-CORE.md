@@ -78,6 +78,7 @@ This document defines the primary layout structure for the Zombie Farm game, est
 
 - **Left Section**:
   - Game title / logo
+  - **Current island indicator** (Phase 2 - shows active island)
   - Current scene indicator (Farm/Combat/World)
   - Day/Night indicator with time
 - **Center Section**:
@@ -92,10 +93,20 @@ This document defines the primary layout structure for the Zombie Farm game, est
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│ [🧟 Zombie Farm] | Day 5 - 🌙 Night     💰 1,250  👻 45    │
-│ [Farm Mode]                                        [⚙️] [☰] │
+│ [🧟 Zombie Farm] | 🏝️ Graveyard Farm                        │
+│ [Farm Mode] | Day 5 - 🌙 Night     💰 1,250  👻 45   [⚙️] [☰] │
 └─────────────────────────────────────────────────────────────┘
 ```
+
+**Island Indicator** (Phase 2 Addition):
+- Displays current island name (e.g., "🏝️ Graveyard Farm", "🌲 Cursed Forest")
+- Clickable - opens TravelModal when clicked
+- Color-coded by island theme:
+  - Graveyard: Gray (#888888)
+  - Cursed Forest: Dark Green (#2a4d2a)
+  - Blood Swamp: Blood Red (#8b0000)
+  - Haunted Mountains: Ice Blue (#4682b4)
+  - Necropolis: Dark Purple (#4b0082)
 
 #### 2. Main Canvas Area
 
@@ -128,8 +139,14 @@ This document defines the primary layout structure for the Zombie Farm game, est
 **In Farm Mode**:
 
 ```
-[🧟 Zombies: 12/20] | [🌾 Plots: 8/15] | [⚙️ Actions: Plant | Feed | Harvest | Crypt]
+[🧟 Zombies: 12/20] | [🌾 Plots: 8/15] | [Actions: Plant | Feed | Harvest | Crypt | 🗺️ Travel]
 ```
+
+**Phase 2 Addition - Travel Button:**
+- **🗺️ Travel** button added to farm mode bottom bar
+- Opens TravelModal when clicked
+- Shows current island and allows travel to unlocked islands
+- Hotkey: T (for Travel)
 
 **In Combat Mode**:
 
@@ -140,7 +157,7 @@ This document defines the primary layout structure for the Zombie Farm game, est
 **In World Mode**:
 
 ```
-[📍 Locations: 15] | [🗺️ Explored: 8/15] | [Actions: Raid | Scout | Return]
+[📍 Locations: 15] | [🗺️ Explored: 8/15] | [Actions: Raid | Scout | Return to Farm]
 ```
 
 ---

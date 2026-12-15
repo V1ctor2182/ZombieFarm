@@ -14,6 +14,7 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { useUIState } from '../GameProvider';
+import { PlantModal } from '@features/farm/components/PlantModal';
 
 /**
  * ModalLayer component - renders active modals via portal.
@@ -61,17 +62,16 @@ export const ModalLayer: React.FC = () => {
   }
 
   // Render appropriate modal based on type
-  // For now, modals are not implemented (Phase 9 was UI components, not specific modals)
-  // This is a placeholder structure for future modal implementations
   const renderModal = () => {
-    // Future: Switch on activeModal.type and render specific modal components
-    // For example:
-    // switch (activeModal.type) {
-    //   case ModalType.ZOMBIE_DETAILS: return <ZombieDetailsModal {...activeModal.data} />;
-    //   case ModalType.SETTINGS: return <SettingsModal />;
-    //   ...
-    // }
-    return null;
+    switch (activeModal) {
+      case 'plant':
+        return <PlantModal />;
+      // Future modals:
+      // case 'zombieDetails': return <ZombieDetailsModal />;
+      // case 'settings': return <SettingsModal />;
+      default:
+        return null;
+    }
   };
 
   return createPortal(

@@ -22,13 +22,15 @@ This document defines the game mechanics and rules that govern the **Farm** part
 - A harvested zombie is now a **living undead** on the farm. It will wander around the farm autonomously unless given commands (creating that “living farm” feel).
 - Harvesting yields not only the zombie itself but sometimes by-products. According to design, certain zombies or actions might drop resources on harvest (e.g. a chance to get **Rotten Wood** or **Bones** when a zombie crawls out, as flavor). Such drops feed into the resource system (see Resources section).
 
-**Living Zombies on the Farm:** Once active, farm zombies follow simple AI behavior:
-- They roam the farm area freely (though generally staying within the farm boundaries). Some personality variations exist (aggressive ones patrol, lazy ones idle more) – see “Zombie Personalities” for flavor differences, but core mechanics below apply to all.
+**Living Zombies on the Farm:** Once active, farm zombies follow AI behavior patterns:
+- They roam the farm area freely (though generally staying within the farm boundaries). Some personality variations exist (aggressive ones patrol, lazy ones idle more) – see "Zombie AI Behavior" section for details.
 - Zombies will automatically perform minor tasks if available: e.g., they might attack intruding enemies (like wild animals or an invading human raider) if that system is in scope, or help in resource gathering (design suggests possible small resource finds when happy).
-- The player can interact with active zombies:
-  - **Petting:** The player can approach and "pet" or otherwise affectionately interact with a zombie periodically. This increases the zombie’s **Happiness** (see Happiness section) but has a cooldown (e.g., each zombie can be pet once per in-game day).
-  - **Feeding:** The player can feed a zombie with a resource (usually **Rotten Meat** or similar). Feeding immediately satisfies the zombie’s hunger for the day, preventing stat decay (covered below) and boosting happiness.
-  - **Commands:** Players can give simple commands. In design, commands include “Follow me” (zombie follows the player character), “Go to Crypt” (stow the zombie away), or context-specific tasks like “Guard this area” or “Train at dummy”. These interactions don’t change core rules but allow the player to organize zombies. For instance, a commanded zombie to guard will stay near a spot (useful if raids happen).
+- The player can interact with active zombies using the **character-controlled interaction model**:
+  - **Proximity-Based Interaction:** Walk your Necromancer near a zombie (within 32 pixels)
+  - **Interaction Prompt:** When close enough, an action button appears ("Press E to Feed")
+  - **Petting:** Walk near and press E to "pet" or otherwise affectionately interact with a zombie. This increases the zombie's **Happiness** (see Happiness section) but has a cooldown (e.g., each zombie can be pet once per in-game day).
+  - **Feeding:** Walk near and press E to feed a zombie with a resource (usually **Rotten Meat** or similar). Feeding immediately satisfies the zombie's hunger for the day, preventing stat decay (covered below) and boosting happiness.
+  - **Commands:** Walk near and press E to give simple commands. Commands include "Follow me" (zombie follows the player character), "Go to Crypt" (stow the zombie away), or context-specific tasks like "Guard this area" or "Train at dummy". These interactions don't change core rules but allow the player to organize zombies. For instance, a commanded zombie to guard will stay near a spot (useful if raids happen).
 
 **Death on Farm:** It’s actually difficult for a zombie to die while on the farm under normal conditions (since battles happen off-farm). However:
 - If a raid or wild threat occurs on the farm and a zombie’s HP hits zero, that zombie is destroyed (true death). Farm defense mechanics (like base defense structures) are being considered, but currently, we assume minimal lethal threats on the farm.
@@ -226,8 +228,677 @@ No severe penalties imposed, but players can optimize by timing activities:
 - Day is worse for both growth and zombie activity
 - **Player Progression:** While primarily covered in player progression docs, as it pertains to farm:
   - **Necromancer Level:** The player gains XP for farm actions (harvesting zombies, building structures, completing farm quests). Leveling up can unlock new buildings or increase cap. For example, reaching Necro Level 5 might unlock the Crypt upgrade structure.
-  - **Quests:** The farm will have quests (possibly delivered by NPCs or a quest board) like “Harvest 10 zombies” or “Collect 100 Rotten Wood.” Completing these yields rewards (resources, Dark Coins, maybe a unique seed) and guides the early game.
-  - **Achievements:** Long-term goals like “Harvest 1000 zombies” give cosmetic rewards or small boosts. This encourages continued farm engagement even in late game.
+  - **Quests:** The farm will have quests (possibly delivered by NPCs or a quest board) like "Harvest 10 zombies" or "Collect 100 Rotten Wood." Completing these yields rewards (resources, Dark Coins, maybe a unique seed) and guides the early game.
+  - **Achievements:** Long-term goals like "Harvest 1000 zombies" give cosmetic rewards or small boosts. This encourages continued farm engagement even in late game.
   - **Tech Tree / Research:** The Command Center building could allow researching improvements (like faster growth rituals, improved fertilizers, etc.), which the Farm agent would implement as passive bonuses once unlocked.
-  
+
+---
+
+## Island-Specific Mechanics
+
+### Multi-Island System Overview
+
+Zombie Farm features a **multi-island progression system** where players unlock and travel between 5 distinct biomes, each with unique farm characteristics. This system adds vertical progression, strategic resource management, and content gating.
+
+**Island List (in unlock order):**
+
+1. **Graveyard Farm** - Starter island (always unlocked)
+2. **Cursed Forest** - Level 3+ (dark woods)
+3. **Blood Swamp** - Level 6+ (toxic marshland)
+4. **Haunted Mountains** - Level 10+ (snowy peaks)
+5. **Necropolis** - Level 15+ (endgame undead city)
+
+### Island-Specific Zombie Types
+
+**Restriction:** Only certain zombie types can be planted on each island.
+
+**Rationale:**
+- **Progression Gating:** Early-game players can't access powerful zombie types until they unlock later islands
+- **Strategic Choices:** Players must travel to specific islands to grow certain zombie types
+- **Island Identity:** Each island has a unique "roster" of zombies
+
+**Zombie Type Availability:**
+
+| Zombie Type     | Graveyard Farm | Cursed Forest | Blood Swamp | Haunted Mountains | Necropolis |
+| --------------- | -------------- | ------------- | ----------- | ----------------- | ---------- |
+| Shambler        | ✓              | ✓             | ✓           | ✓                 | ✓          |
+| Runner          | ✓              | ✓             | ✓           | ✓                 | ✓          |
+| Brute           | ✗              | ✓             | ✓           | ✓                 | ✓          |
+| Spitter         | ✗              | ✓             | ✓           | ✓                 | ✓          |
+| Ghoul           | ✗              | ✗             | ✓           | ✓                 | ✓          |
+| Bloater         | ✗              | ✗             | ✓           | ✓                 | ✓          |
+| Wraith          | ✗              | ✗             | ✗           | ✓                 | ✓          |
+| Bone Giant      | ✗              | ✗             | ✗           | ✓                 | ✓          |
+| Lich            | ✗              | ✗             | ✗           | ✗                 | ✓          |
+| Abomination     | ✗              | ✗             | ✗           | ✗                 | ✓          |
+| Reaper          | ✗              | ✗             | ✗           | ✗                 | ✓          |
+
+**Implementation:**
+
+- **Seed Availability:** Only zombie seeds for available types appear in shop/loot when on that island
+- **Planting Validation:** Attempting to plant an unavailable seed type shows error: "This zombie cannot grow on [Island Name]"
+- **Cross-Island Transfer:** Zombies themselves (after harvest) cannot be transferred between islands (each island has separate active zombie roster)
+
+### Island-Specific Resource Nodes
+
+**Restriction:** Each island has unique resource gathering points.
+
+**Rationale:**
+- **Resource Variety:** Different islands yield different materials
+- **Strategic Travel:** Players travel to specific islands to gather needed resources
+- **Economy Balance:** Prevents resource flooding (can't get all resources on one island)
+
+**Resource Availability:**
+
+| Resource         | Graveyard Farm | Cursed Forest | Blood Swamp    | Haunted Mountains | Necropolis     |
+| ---------------- | -------------- | ------------- | -------------- | ----------------- | -------------- |
+| Bones            | ✓              | ✓             | ✓              | ✓                 | ✓              |
+| Rotten Wood      | ✓              | ✓             | ✓              | ✓                 | ✓              |
+| Cursed Timber    | ✗              | ✓             | ✗              | ✗                 | ✗              |
+| Witch Moss       | ✗              | ✓             | ✗              | ✗                 | ✗              |
+| Blood Berries    | ✗              | ✓             | ✓              | ✗                 | ✗              |
+| Blood Water      | ✗              | ✗             | ✓              | ✗                 | ✗              |
+| Corpse Mud       | ✗              | ✗             | ✓              | ✗                 | ✗              |
+| Swamp Gas        | ✗              | ✗             | ✓              | ✗                 | ✗              |
+| Soul Crystals    | ✗              | ✗             | ✗              | ✓                 | ✓              |
+| Frozen Bones     | ✗              | ✗             | ✗              | ✓                 | ✗              |
+| Mountain Herbs   | ✗              | ✗             | ✗              | ✓                 | ✗              |
+| Obsidian Shards  | ✗              | ✗             | ✗              | ✗                 | ✓              |
+| Ancient Scrolls  | ✗              | ✗             | ✗              | ✗                 | ✓              |
+
+**Common Resources:** Bones and Rotten Wood are available on all islands (basic materials).
+
+**Unique Resources:** Each island has 2-3 exclusive resources that incentivize travel.
+
+**Implementation:**
+
+- **Resource Nodes:** When FarmScene loads for an island, resource nodes are spawned based on `islandConfig.availableResources`
+- **Gathering Actions:** Players can only gather resources present on their current island
+- **Inventory Pooling:** Resources are stored in a **global inventory** (shared across all islands), so gathered resources travel with the player
+
+### Plot Count Scaling Per Island
+
+**Rule:** Each island has base plot count and maximum expandable plot count.
+
+**Rationale:**
+- **Progression Reward:** Unlocking new islands grants access to more plots (more zombie production)
+- **Farm Expansion:** Players can expand plot count on each island separately (using expansion purchases)
+- **Strategic Choices:** Players decide which island's farm to expand based on needs
+
+**Plot Count Limits:**
+
+| Island             | Base Plots | Maximum Plots | Expansion Cost Scaling        |
+| ------------------ | ---------- | ------------- | ----------------------------- |
+| Graveyard Farm     | 10         | 20            | 50 Coins per +5 plots         |
+| Cursed Forest      | 15         | 30            | 100 Coins per +5 plots        |
+| Blood Swamp        | 20         | 40            | 200 Coins per +5 plots        |
+| Haunted Mountains  | 25         | 50            | 400 Coins per +5 plots        |
+| Necropolis         | 30         | 100           | 1000 Coins per +10 plots      |
+
+**Base Plots:** Number of plots available when island is first unlocked/visited.
+
+**Maximum Plots:** Hard cap for plot expansion on that island.
+
+**Expansion Cost Scaling:** Cost increases with each expansion purchase (exponential scaling).
+
+**Implementation:**
+
+- **Farm State:** Each island's `farmState` tracks `plotCount` (current) and `maxPlotCount` (limit)
+- **Expansion Action:** `expandFarm(island, numPlots)` validates against max limit and deducts cost
+- **Cross-Island Independence:** Expanding Graveyard Farm does not affect Cursed Forest plot count (each island is separate)
+
+### Travel System Rules
+
+**Rule:** Players can travel between unlocked islands using the World Map.
+
+**Costs:**
+
+- **Unlock Cost:** One-time payment to unlock a new island (e.g., 500 Dark Coins for Cursed Forest)
+- **Travel Cost:** Recurring cost each time you travel to an island (e.g., 100 Dark Coins per trip)
+- **Free Returns:** Traveling back to Graveyard Farm is always free (home island)
+
+**Travel Costs by Island:**
+
+| Island             | Unlock Cost                     | Travel Cost (per trip) |
+| ------------------ | ------------------------------- | ---------------------- |
+| Graveyard Farm     | Free (starter island)           | Free (always)          |
+| Cursed Forest      | 500 Dark Coins                  | 100 Dark Coins         |
+| Blood Swamp        | 1,000 Dark Coins + 50 Soul Essence | 150 Dark Coins      |
+| Haunted Mountains  | 2,500 Dark Coins + 100 Soul Essence | 200 Dark Coins     |
+| Necropolis         | 5,000 Dark Coins + 200 Soul Essence | 250 Dark Coins     |
+
+**Unlock Prerequisites:**
+
+Each island (except Graveyard Farm) has prerequisites that must be met before it can be unlocked:
+
+- **Cursed Forest:** 5 Zombies Raised + Level 3 Necromancer
+- **Blood Swamp:** 10 Zombies Raised + 5 Raids Completed + Level 6 Necromancer
+- **Haunted Mountains:** 20 Zombies Raised + 15 Raids Completed + Level 10 Necromancer + Crypt Built (on any island)
+- **Necropolis:** 50 Zombies Raised + 30 Raids Completed + Level 15 Necromancer + Mutation Lab Built
+
+**Travel Flow:**
+
+1. Player walks to Necro Portal (dock) on their current farm
+2. Proximity prompt appears: "Press E to Travel"
+3. TravelModal opens, showing world map with all islands
+4. Player selects destination island:
+   - If locked: Shows unlock requirements and cost
+   - If unlockable: "Unlock Island" button (deducts unlock cost)
+   - If unlocked: "Travel to Island" button (deducts travel cost)
+5. After confirmation:
+   - Current farm state is saved
+   - Player's current island changes
+   - Scene transitions to new island's farm
+   - Destination farm state is loaded (or initialized if first visit)
+
+**Implementation:**
+
+- **Validation:** Travel action validates unlock status and sufficient resources before allowing travel
+- **Autosave:** Game autosaves before scene transition (preserves current farm state)
+- **Scene Transition:** WorldScene fades out → FarmScene (new island) fades in
+
+### Active vs Inactive Island Farms
+
+**Rule:** Only the farm on the player's **current island** is active. All other island farms are inactive (paused).
+
+**Active Farm Behavior:**
+
+- **Time Progression:** Day/night cycle advances, weather changes, zombie growth timers tick
+- **Decay:** Active zombies decay normally (daily decay percentage applies)
+- **Interaction:** Player can plant, harvest, feed zombies, build structures
+- **Resource Generation:** Resource nodes respawn after gathering (e.g., every 6 hours)
+
+**Inactive Farm Behavior (Preservation Mode):**
+
+- **Time Frozen:** No time progression (growth timers paused, no day/night changes)
+- **No Decay:** Zombies on inactive islands do NOT decay (preserved in stasis)
+- **No Interaction:** Player cannot interact with inactive farms (must travel to island first)
+- **State Preserved:** Farm state is saved exactly as it was when player left
+
+**Rationale:**
+
+- **Prevents Exploitation:** Players can't run multiple farms simultaneously to maximize zombie production
+- **Simplifies Management:** Players don't need to micromanage 5 farms at once
+- **Encourages Strategic Travel:** Players travel to specific islands for specific tasks (gather Blood Water, grow Brutes, etc.)
+- **Prevents Decay Punishment:** Inactive farms don't decay (fair since player can't interact with them)
+
+**Implementation:**
+
+- **Farm State Storage:** Each island's farm state is stored in `world.islands[islandType].farmState`
+- **Active Farm Selector:** `gameState.world.currentIsland` determines which farm state receives time updates
+- **Travel Action:** When traveling, current farm state is saved, new farm state is loaded and becomes active
+- **Offline Progress:** Only applies to the farm that was active when player went offline (inactive farms remain frozen)
+
+### Island-Specific Environmental Effects
+
+**Rule:** Some islands have passive bonuses or effects that modify farm mechanics.
+
+**Environmental Bonuses by Island:**
+
+| Island             | Environmental Effect                                             |
+| ------------------ | ---------------------------------------------------------------- |
+| **Graveyard Farm** | No special effects (balanced baseline)                           |
+| **Cursed Forest**  | +10% zombie growth speed at night                                |
+| **Blood Swamp**    | Plots auto-water once per day + +15% mutation chance            |
+| **Haunted Mountains** | +20% XP from harvests + rare artifact finds from resource nodes |
+| **Necropolis**     | +25% Soul Essence from all sources + Crypt storage doubled      |
+
+**Implementation:**
+
+- **Growth Speed Modifier:** Applied in zombie growth calculation based on `islandConfig.specialFeatures`
+- **Auto-Water:** Blood Swamp has a daily event that waters all plots automatically (saves player action)
+- **Mutation Chance:** Blood Swamp zombies roll mutation chance at 15% (instead of base 5%)
+- **XP Bonus:** Haunted Mountains multiplies XP rewards by 1.2x when harvesting zombies
+- **Soul Essence Bonus:** Necropolis multiplies Soul Essence drops by 1.25x
+
+**Balance Consideration:** These bonuses incentivize players to use specific islands for specific tasks:
+
+- **Graveyard Farm:** General-purpose, balanced
+- **Cursed Forest:** Best for fast zombie production (night farming)
+- **Blood Swamp:** Best for mutations (experimental zombie breeding)
+- **Haunted Mountains:** Best for leveling up Necromancer (XP farming)
+- **Necropolis:** Best for endgame resource grinding (Soul Essence)
+
+### Farm Module Responsibilities for Island System
+
+**Farm Agent must implement:**
+
+1. **Island Context Awareness:**
+   - Read `gameState.world.currentIsland` to determine which island player is on
+   - Load `islandConfig` for current island to apply island-specific rules
+
+2. **Zombie Type Validation:**
+   - Check `islandConfig.availableZombieTypes` before allowing seed planting
+   - Show error if player tries to plant unavailable zombie type
+
+3. **Resource Node Spawning:**
+   - Generate resource nodes based on `islandConfig.availableResources`
+   - Different islands have different resource node placements
+
+4. **Plot Count Management:**
+   - Respect `plotCount.max` limit for current island when expanding farm
+   - Track plot expansions separately per island
+
+5. **Environmental Effect Application:**
+   - Apply island-specific bonuses (growth speed, mutation chance, XP, etc.)
+   - Check time/weather interaction with island effects (e.g., Cursed Forest night bonus)
+
+6. **Farm State Isolation:**
+   - Each island's `farmState` is independent (separate zombie rosters, separate plot states, separate buildings)
+   - No cross-island data sharing (except global inventory for resources)
+
+7. **Active/Inactive Farm Handling:**
+   - Only update active farm's state (time, decay, growth)
+   - Freeze inactive farms (no state changes when player is on different island)
+
+**Integration with World Module:**
+
+- **Travel Events:** Listen for `TRAVEL_COMPLETED` event to switch active farm
+- **Save/Load Hooks:** Save current farm state before travel, load new farm state after travel
+- **Island Config Access:** Read from `src/lib/config/islands.ts` for island-specific parameters
+
+---
+
+## Character Interaction Model
+
+### Proximity-Based Interaction System
+
+**Authority:** Implemented in Phase 5 - Character Movement Refactor V2
+
+**Core Concept:** All farm interactions use a **character-controlled, proximity-based** model (adapted from Sunflower Land). The player controls the Necromancer character with WASD/arrow keys and interacts with nearby objects by pressing E or Space.
+
+**Interaction Workflow:**
+
+1. **Movement:** Player moves Necromancer character around farm using WASD/arrow keys
+2. **Proximity Detection:** System detects interactable objects within **32-pixel radius**
+3. **Interaction Prompt:** When near an object, UI shows prompt ("Press E to Plant", "Press E to Harvest", etc.)
+4. **Action Execution:** Player presses E or Space → action executes
+
+**Interactable Object Types:**
+
+- **Plots:** Plant, Water, Harvest
+- **Zombies:** Feed, Pet, Give Command
+- **Buildings:** Enter, Upgrade, Collect Resources
+- **Resource Nodes:** Gather (Chop wood, Dig bones, Collect Blood Water)
+- **NPCs:** Talk, Trade
+- **Necro Portal:** Travel to World Map
+
+**Interaction Radius:**
+
+- **Standard:** 32 pixels (1 tile)
+- **Large Buildings:** May use larger radius (48-64 pixels)
+- **Mobile Touch:** Virtual joystick + larger tap zones
+
+**Interaction Priority:**
+
+- If multiple objects within radius, **nearest object** takes priority
+- Ties broken by object type priority: Zombies > Plots > Buildings > Resources
+
+**Visual Feedback:**
+
+- **Highlighted Object:** Nearest interactable glows or has outline
+- **Prompt Display:** "Press E to [Action]" appears above object or in HUD
+- **Out of Range:** Prompt disappears when player moves away
+
+**Implementation:**
+
+- **InputManager:** Handles WASD/arrows + E/Space inputs
+- **ProximityDetector:** Finds nearest interactable within radius
+- **BaseScene:** Coordinates movement, proximity checks, action handling
+
+---
+
+## Zombie AI Behavior
+
+**Authority:** `/src/features/farm/services/zombieAI.ts` (Implemented Phase 7)
+
+### AI State Machine
+
+Each zombie has an **AI state** that determines behavior:
+
+**AI States:**
+
+- **IDLE:** Standing still, occasionally playing idle animations (yawn, scratch, look around)
+- **WANDERING:** Roaming farm randomly (default state for most zombies)
+- **FOLLOWING:** Following player character ("Follow me" command)
+- **GUARDING:** Standing watch at designated position ("Guard this area" command)
+- **WORKING:** Performing task (gathering resources, training at dummy)
+- **FLEEING:** Running away (during Bone Storm weather or low happiness)
+
+**State Transitions:**
+
+```
+IDLE → WANDERING (after idle timeout: 3-8 seconds)
+WANDERING → IDLE (random chance: 20% every 5 seconds)
+ANY STATE → FOLLOWING (player gives "Follow me" command)
+ANY STATE → GUARDING (player gives "Guard" command)
+FOLLOWING → IDLE (player cancels command or moves too far)
+GUARDING → IDLE (player cancels command)
+ANY STATE → FLEEING (Bone Storm weather event triggers)
+FLEEING → IDLE (Bone Storm ends)
+```
+
+### Roaming Behavior (WANDERING state)
+
+**Movement Pattern:**
+
+- Pick random destination within farm bounds
+- Walk toward destination at zombie's movement speed
+- Upon reaching destination, switch to IDLE for 3-8 seconds
+- Then pick new random destination
+
+**Speed Variations by Zombie Type:**
+
+- **Shambler:** 30 pixels/second (slow shuffle)
+- **Runner:** 80 pixels/second (fast sprint)
+- **Brute:** 20 pixels/second (lumbering walk)
+- **Ghoul:** 50 pixels/second (medium pace)
+- **Default:** 40 pixels/second
+
+**Boundary Constraints:**
+
+- Zombies stay within farm boundaries (defined by tilemap)
+- If zombie reaches edge, pick new destination toward farm center
+- Zombies avoid water/obstacles (basic pathfinding)
+
+### Idle Behaviors
+
+**Idle Animations (play randomly while in IDLE state):**
+
+- **Yawn:** Zombie opens mouth wide (2 seconds)
+- **Scratch:** Zombie scratches head or belly (1.5 seconds)
+- **Look Around:** Zombie turns head left/right (2 seconds)
+- **Groan:** Zombie emits sound effect + speech bubble (1 second)
+
+**Frequency:** Every 5-10 seconds while IDLE
+
+**Purpose:** Make zombies feel alive and characterful
+
+### Social Clustering Behavior
+
+**Clustering Rule:** Zombies prefer to stay near other zombies (optional, not always active)
+
+**Implementation:**
+
+- If zombie is alone (no other zombies within 100 pixels), bias movement toward nearest zombie
+- If zombie is in cluster (2+ zombies within 50 pixels), bias movement to stay in cluster
+- 30% weight on clustering, 70% weight on random roaming
+
+**Result:** Zombies naturally form small groups around farm, creating "horde clusters"
+
+### Personality Variations
+
+**Personality Types (assigned at harvest based on zombie type):**
+
+- **Aggressive:** Prefers patrol routes, moves in straight lines, more alert
+- **Lazy:** Idles more often (50% longer idle times), slower movement
+- **Curious:** Wanders more, explores edges of farm, investigates new buildings
+- **Social:** Strong clustering behavior, follows other zombies
+- **Solitary:** Avoids clusters, wanders to empty areas
+
+**Assignment:**
+
+- **Brutes:** Aggressive
+- **Shamblers:** Lazy or Social
+- **Runners:** Curious
+- **Ghouls:** Solitary
+- **Others:** Random
+
+**Effect:** Subtle visual differences in behavior (not major gameplay impact)
+
+### Command System
+
+**Player Commands:**
+
+1. **Follow Me:** Zombie enters FOLLOWING state
+   - Follows player within 50-pixel distance
+   - Stops if player stops
+   - Returns to IDLE if player goes too far (200+ pixels) or cancels command
+
+2. **Guard [Location]:** Zombie enters GUARDING state
+   - Moves to designated location
+   - Faces outward (alternates left/right every 5 seconds)
+   - Attacks any enemies that come within 100 pixels
+   - Returns to IDLE if command canceled
+
+3. **Go to Crypt:** Zombie is removed from active farm (moved to storage)
+
+4. **Work at [Building]:** Zombie enters WORKING state (future feature)
+   - Moves to building (training dummy, resource node, etc.)
+   - Plays working animation
+   - Gains XP or produces resources over time
+
+**Command UI:**
+
+- Walk near zombie → Press E → Command wheel appears (Follow, Guard, Crypt, Cancel)
+- Select command → Zombie acknowledges (animation + sound)
+- Icon appears above zombie head showing current command
+
+### AI Performance Optimization
+
+**Batched Updates:**
+
+- All zombie AI processed in single loop per frame (not individual callbacks)
+- AI updates capped at 10 FPS (AI thinks every 100ms, not every frame)
+- Pathfinding only recalculates every 500ms
+
+**State Caching:**
+
+- Nearest zombie/building positions cached per zombie
+- Recalculate only when zombie changes state or every 1 second
+
+**Culling:**
+
+- Zombies outside camera view have reduced AI update rate (5 FPS instead of 10 FPS)
+
+---
+
+## Building Placement Mechanics
+
+**Authority:** Phase 5 (partially implemented), to be completed Phase 11
+
+### Placement Flow
+
+1. **Open Build Menu:** Player presses B or clicks Build button
+2. **Select Building:** Choose from available building types (plots, mausoleums, training dummies, etc.)
+3. **Placement Mode:** Building "ghost" (semi-transparent sprite) follows cursor/player
+4. **Grid Snapping:** Ghost snaps to 32x32 tile grid
+5. **Validation:** System checks placement validity
+6. **Confirmation:** Player clicks or presses E to place, Esc to cancel
+
+### Grid Snapping
+
+**Grid Size:** 32x32 pixels (1 tile)
+
+**Snapping Logic:**
+
+```
+snappedX = Math.floor(cursorX / 32) * 32;
+snappedY = Math.floor(cursorY / 32) * 32;
+```
+
+**Multi-Tile Buildings:**
+
+- **Size 1x1:** Zombie plot, training dummy (single tile)
+- **Size 2x2:** Crypt entrance, blood well (4 tiles)
+- **Size 3x3:** Mausoleum, corpse composter (9 tiles)
+
+**Origin Point:** Top-left corner of building snaps to grid
+
+### Placement Validation Rules
+
+**Checks Performed:**
+
+1. **Bounds Check:** Is building fully within farm boundaries?
+2. **Collision Check:** Does building overlap with existing buildings, plots, or zombies?
+3. **Resource Check:** Does player have required resources (Dark Coins, Wood, Bones)?
+4. **Prerequisite Check:** Are required buildings/research unlocked?
+5. **Terrain Check:** Is terrain suitable? (Can't place on water, rocks)
+
+**Visual Feedback:**
+
+- **Valid Placement:** Ghost building tinted **green** (semi-transparent)
+- **Invalid Placement:** Ghost building tinted **red** (semi-transparent)
+- **Error Message:** "Cannot place here: [reason]" (overlapping, insufficient resources, etc.)
+
+### Collision Detection
+
+**Overlap Check:**
+
+```typescript
+function overlaps(buildingA: Building, buildingB: Building): boolean {
+  return !(
+    buildingA.x + buildingA.width <= buildingB.x ||
+    buildingA.x >= buildingB.x + buildingB.width ||
+    buildingA.y + buildingA.height <= buildingB.y ||
+    buildingA.y >= buildingB.y + buildingB.height
+  );
+}
+```
+
+**Exclusion Zones:**
+
+- **Plots:** 32-pixel exclusion zone (can't place buildings too close)
+- **Necro Portal:** 64-pixel exclusion zone (keep dock area clear)
+- **Farm Edges:** 16-pixel buffer from boundaries
+
+### Resource Requirements
+
+**Example Building Costs:**
+
+| Building            | Dark Coins | Rotten Wood | Bones | Prerequisites          |
+| ------------------- | ---------- | ----------- | ----- | ---------------------- |
+| Zombie Plot         | 50         | 10          | 5     | None                   |
+| Crypt Expansion     | 500        | 50          | 50    | 10 Zombies Raised      |
+| Mausoleum           | 1,000      | 100         | 100   | Level 5 Necromancer    |
+| Training Dummy      | 200        | 20          | 10    | None                   |
+| Corpse Composter    | 300        | 30          | 30    | Command Center Built   |
+| Blood Well          | 150        | 15          | 15    | None                   |
+
+### Drag-and-Drop (Desktop)
+
+**Mouse Controls:**
+
+- **Left Click:** Select building type from menu
+- **Move Mouse:** Ghost building follows cursor
+- **Left Click:** Confirm placement
+- **Right Click / Esc:** Cancel placement
+
+### Touch Controls (Mobile)
+
+**Touch Gestures:**
+
+- **Tap Building Icon:** Select building type
+- **Drag Finger:** Ghost building follows finger
+- **Tap:** Confirm placement
+- **Swipe Up:** Cancel placement
+
+### Placement Confirmation
+
+**On Successful Placement:**
+
+1. Resources deducted from inventory
+2. Building sprite spawned at position
+3. Building registered as interactable
+4. Construction animation plays (building "rises from ground")
+5. Confirmation sound + particle effect
+6. Building menu closes
+
+**On Failed Placement:**
+
+1. Error message displayed
+2. Ghost building remains in placement mode
+3. Player can adjust position or cancel
+
+---
+
+## Resource Gathering System
+
+**Authority:** Partially implemented Phase 6, fully detailed here
+
+### Resource Node Types
+
+**Resource Nodes:** Interactable objects on farm that yield resources when gathered.
+
+**Node Types:**
+
+1. **Dead Trees:** Yield Rotten Wood (chopping)
+2. **Bone Piles:** Yield Bones (digging)
+3. **Blood Wells:** Yield Blood Water (collecting)
+4. **Corpse Mounds:** Yield Corpse Dust (excavating)
+5. **Soul Fragments:** Yield Soul Essence (rare, random spawns)
+
+### Gathering Flow
+
+1. **Locate Node:** Player walks to resource node
+2. **Proximity Prompt:** "Press E to Chop Wood" appears when within 32 pixels
+3. **Action Initiation:** Player presses E
+4. **Animation:** Necromancer plays gathering animation (swing axe, dig, collect)
+5. **Progress Bar:** 2-5 second progress bar (depending on resource)
+6. **Yield Collection:** Resources added to inventory
+7. **Node Depletion:** Node either disappears or enters cooldown
+
+### Gathering Animations
+
+**Animation Types:**
+
+- **Chopping:** Necromancer swings axe (2 seconds)
+- **Digging:** Necromancer uses shovel (3 seconds)
+- **Collecting:** Necromancer reaches out and absorbs resource (1 second)
+- **Excavating:** Necromancer clears debris (4 seconds)
+
+**Interruptible:** Player can cancel by moving away (loses progress)
+
+### Resource Yields
+
+**Yield Amounts (per gathering action):**
+
+| Resource       | Min Yield | Max Yield | Average |
+| -------------- | --------- | --------- | ------- |
+| Rotten Wood    | 5         | 15        | 10      |
+| Bones          | 3         | 10        | 6       |
+| Blood Water    | 1         | 3         | 2       |
+| Corpse Dust    | 1         | 5         | 3       |
+| Soul Fragments | 1         | 1         | 1       |
+
+**Yield Variation:** Random within range (uniform distribution)
+
+### Node Depletion and Regeneration
+
+**Depletion:**
+
+- **Dead Trees:** Disappear after chopping, respawn after **6 hours** (real-time)
+- **Bone Piles:** Disappear after 3 gatherings, respawn after **12 hours**
+- **Blood Wells:** Refill continuously (1 Blood Water per **30 minutes**)
+- **Corpse Mounds:** Disappear after digging, respawn after **24 hours**
+- **Soul Fragments:** Disappear after collection, spawn randomly (low chance)
+
+**Regeneration Mechanics:**
+
+- Nodes regenerate even when player offline (offline progress applies)
+- Maximum 5 of each node type can exist on farm at once
+- New nodes spawn at random valid locations when count < 5
+
+### Gathering Bonuses
+
+**Happiness Bonus:** Happy zombies occasionally "find" bonus resources while roaming
+
+- 5% chance per day per zombie with Happiness > 75%
+- Yields 1-3 random resources (Bones, Wood, or Corpse Dust)
+- Notification: "[Zombie Name] found 2 Bones!"
+
+**Weather Bonus:**
+
+- **Blood Rain:** +50% resource yields from all gathering
+- **Clear:** Normal yields
+- **Fog:** +10% rare resource chance (Soul Fragments)
+
+**Island Bonus:**
+
+- **Cursed Forest:** +20% Rotten Wood yields
+- **Blood Swamp:** +30% Blood Water yields
+- **Haunted Mountains:** +50% Bone yields
+
+---
+
 Each of these rules will be enforced by the Farm systems in code. The Farm AI agent uses this document as the authoritative reference when implementing features or validating game state. Consistency with these rules ensures that the farm gameplay in Zombie Farm matches the design vision: a blend of a farming sim (with undead twists) and a strategic management game where preparing and maintaining your horde is key to overall success.
